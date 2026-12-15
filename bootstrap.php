@@ -10,7 +10,7 @@ use Main\Config\MainDbConfig;
 
 require __DIR__ . '/vendor/autoload.php';
 
-#[EnableHttp]
+#[EnableHttp(port: 9090)]
 final class Application extends WinterApplication
 {
     public static function main(array $argv): never
@@ -21,6 +21,8 @@ final class Application extends WinterApplication
     protected static function components(Components $components): void
     {
         $components->service(MainDbConfig::service());
-        $components->frontend(Nuxt::spa('frontend'));
+        $components->frontend(
+            Nuxt::spa('frontend', port: 9091, routes: '/admin')
+        );
     }
 }
