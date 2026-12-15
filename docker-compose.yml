@@ -8,6 +8,7 @@ services:
     environment:
       DEV: ${DEV:-false}
       LOG_LEVEL: debug
+      TRUSTED_PROXIES: ''
       PUBLIC_BASE_URL: ''
       ADMIN_API: ${ADMIN_API:-}
       ADMIN_UI: ${ADMIN_UI:-true}
