@@ -1,20 +1,18 @@
 {
     "name": "project/s5w",
-    "description": "Project S5W",
+    "description": "My Project s5w",
     "type": "project",
-    "license": "Apache-2.0",
     "autoload": {
         "psr-4": {
             "Main\\": "main/"
         }
     },
     "require": {
-        "php": ">=8.5",
-        "flytachi/winter-kernel": "^4.4",
-        "flytachi/winter-ppa": "^1.2",
-        "monolog/monolog": "@stable",
-        "ext-fileinfo": "*"
+        "php": ">=8.4",
+        "flytachi/winter-kernel": "^4.8"
     },
     "require-dev": {
+        "monolog/monolog": "@stable",
+        "flytachi/winter-ai": "^1.2"
     }
 }

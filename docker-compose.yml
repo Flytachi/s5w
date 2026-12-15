@@ -7,19 +7,18 @@ services:
       dockerfile: Dockerfile
     environment:
       DEV: ${DEV:-false}
-      LOG_LEVEL: debug
-      PUBLIC_BASE_URL: ''
-      ADMIN_API: ${ADMIN_API:-}
-      ADMIN_UI: ${ADMIN_UI:-true}
-      ADMIN_LOGIN: admin
-      ADMIN_PASSWORD: admin
-    stop_grace_period: 45s
+    stop_grace_period: 40s
+    # Healthy while every critical component runs: `call application health` exits 0, else 1 —
+    # what `depends_on: condition: service_healthy` waits for. Docker does not restart an
+    # unhealthy container; a liveness probe that does (k8s) asks `call application alive`.
+    healthcheck:
+      test: ["CMD", "php", "call", "application", "health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 5s
+      retries: 3
     ports:
-      - "9090:9090"   # API and delivery
-      - "9091:9091"   # admin panel
+      - "8000:8000"
     volumes:
       - ./:/app/
-      - s5w_data:/var/lib/s5w
-
-volumes:
-  s5w_data:

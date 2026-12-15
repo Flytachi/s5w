@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "70d7ceb404f5b9aa15aad314014cfc20",
+    "content-hash": "970eedb2a76238444b636281c08ef5c6",
     "packages": [
         {
             "name": "flytachi/file-store",
@@ -108,16 +108,16 @@
         },
         {
             "name": "flytachi/winter-cdo",
-            "version": "v4.0.1",
+            "version": "v4.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Flytachi/winter-cdo.git",
-                "reference": "6cfdbd4471d7938c5650b047d1f48f7cddb93a02"
+                "reference": "57ef47b5710c7b3dbf8e296f02c3d3642ff3c314"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-cdo/zipball/6cfdbd4471d7938c5650b047d1f48f7cddb93a02",
-                "reference": "6cfdbd4471d7938c5650b047d1f48f7cddb93a02",
+                "url": "https://api.github.com/repos/Flytachi/winter-cdo/zipball/57ef47b5710c7b3dbf8e296f02c3d3642ff3c314",
+                "reference": "57ef47b5710c7b3dbf8e296f02c3d3642ff3c314",
                 "shasum": ""
             },
             "require": {
@@ -166,67 +166,8 @@
                 "issues": "https://github.com/flytachi/winter-cdo/issues",
                 "source": "https://github.com/flytachi/winter-cdo"
             },
-            "time": "2026-08-17T14:00:10+00:00",
-            "published-time": "2026-08-17T15:11:05+00:00"
-        },
-        {
-            "name": "flytachi/winter-cpool",
-            "version": "v1.2.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Flytachi/winter-cpool.git",
-                "reference": "5cf9818fa41fdf0ec56b40bdf4abbe5b00496369"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-cpool/zipball/5cf9818fa41fdf0ec56b40bdf4abbe5b00496369",
-                "reference": "5cf9818fa41fdf0ec56b40bdf4abbe5b00496369",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.4"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "@stable",
-                "squizlabs/php_codesniffer": "@stable",
-                "swoole/ide-helper": "^6.0"
-            },
-            "suggest": {
-                "ext-swoole": "Required for coroutine-safe pooling; without it the pool degrades to a single shared connection"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Flytachi\\Winter\\CPool\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Flytachi",
-                    "email": "jason.khan.x@gmail.com"
-                }
-            ],
-            "description": "Driver-agnostic connection pool for PHP — coroutine-safe under Swoole, single-connection fallback everywhere else.",
-            "homepage": "https://winterframe.net",
-            "keywords": [
-                "connection-pool",
-                "coroutine",
-                "php",
-                "pool",
-                "swoole",
-                "winter"
-            ],
-            "support": {
-                "docs": "https://winterframe.net/packages/cpool",
-                "issues": "https://github.com/flytachi/winter-cpool/issues",
-                "source": "https://github.com/flytachi/winter-cpool"
-            },
-            "time": "2026-10-08T11:03:57+00:00",
-            "published-time": "2026-10-08T11:04:38+00:00"
+            "time": "2026-11-24T11:55:03+00:00",
+            "published-time": "2026-11-24T11:56:11+00:00"
         },
         {
             "name": "flytachi/winter-di",
@@ -290,16 +231,16 @@
         },
         {
             "name": "flytachi/winter-kernel",
-            "version": "v4.4.4",
+            "version": "v4.8.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Flytachi/winter-kernel.git",
-                "reference": "23ea127610a4abb67b2ff3ee6977beebeb7506a9"
+                "reference": "d365226023190fe3c43308f301445b748432a5ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-kernel/zipball/23ea127610a4abb67b2ff3ee6977beebeb7506a9",
-                "reference": "23ea127610a4abb67b2ff3ee6977beebeb7506a9",
+                "url": "https://api.github.com/repos/Flytachi/winter-kernel/zipball/d365226023190fe3c43308f301445b748432a5ff",
+                "reference": "d365226023190fe3c43308f301445b748432a5ff",
                 "shasum": ""
             },
             "require": {
@@ -308,16 +249,19 @@
                 "ext-posix": "*",
                 "flytachi/file-store": "^2.0",
                 "flytachi/winter-base": "^3.0",
-                "flytachi/winter-cdo": "^4.0",
+                "flytachi/winter-cdo": "^4.2",
                 "flytachi/winter-di": "^2.3",
                 "flytachi/winter-logger": "^1.0",
                 "flytachi/winter-thread": "^3.0",
                 "php": ">=8.4",
                 "vlucas/phpdotenv": "^5.6"
             },
+            "conflict": {
+                "flytachi/winter-ppa": "<2.0"
+            },
             "require-dev": {
-                "flytachi/winter-ppa": "^1.2",
-                "flytachi/winter-redis": "^1.0",
+                "flytachi/winter-ppa": "^2.0",
+                "flytachi/winter-redis": "^1.2",
                 "monolog/monolog": "@stable",
                 "phpunit/phpunit": "@stable",
                 "squizlabs/php_codesniffer": "@stable",
@@ -330,7 +274,7 @@
                 "ext-shmop": "Recommended for Swoole mode — enables PAYLOAD_SHM in Thread dispatch, avoiding fd conflicts with proc_open (fallback: PAYLOAD_PIPE)",
                 "ext-simplexml": "Required for XML file operations and XML body parsing in HTTP parameter resolution",
                 "ext-swoole": "Required for coroutine-based connection pooling (Swoole mode)",
-                "flytachi/winter-ppa": "The database layer: repositories, entity mapping, migrations and a coroutine connection pool.",
+                "flytachi/winter-ppa": "The database layer (^2.0): repositories, entity mapping, versioned schema migrations and a coroutine connection pool.",
                 "flytachi/winter-redis": "Pooled Redis: prefixed stores, hashes, lists and streams, with a coroutine-safe connection pool."
             },
             "bin": [
@@ -379,21 +323,21 @@
                 "issues": "https://github.com/flytachi/winter-kernel/issues",
                 "source": "https://github.com/flytachi/winter-kernel"
             },
-            "time": "2026-11-13T13:34:46+00:00",
-            "published-time": "2026-11-13T13:52:05+00:00"
+            "time": "2026-12-08T22:42:48+00:00",
+            "published-time": "2026-12-08T22:43:24+00:00"
         },
         {
             "name": "flytachi/winter-logger",
-            "version": "v1.1.2",
+            "version": "v1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Flytachi/winter-logger.git",
-                "reference": "b16d229ce5ca63b17eea84206ac78aee423d079b"
+                "reference": "9e31f0de0131761f7a697d50de4339f628f53b0e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-logger/zipball/b16d229ce5ca63b17eea84206ac78aee423d079b",
-                "reference": "b16d229ce5ca63b17eea84206ac78aee423d079b",
+                "url": "https://api.github.com/repos/Flytachi/winter-logger/zipball/9e31f0de0131761f7a697d50de4339f628f53b0e",
+                "reference": "9e31f0de0131761f7a697d50de4339f628f53b0e",
                 "shasum": ""
             },
             "require": {
@@ -441,79 +385,8 @@
                 "issues": "https://github.com/flytachi/winter-logger/issues",
                 "source": "https://github.com/flytachi/winter-logger"
             },
-            "time": "2026-08-17T15:17:19+00:00",
-            "published-time": "2026-08-17T15:21:12+00:00"
-        },
-        {
-            "name": "flytachi/winter-ppa",
-            "version": "v1.2.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Flytachi/winter-ppa.git",
-                "reference": "c0787bec2fcfeccec3323f405cca87c9b49f2c03"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-ppa/zipball/c0787bec2fcfeccec3323f405cca87c9b49f2c03",
-                "reference": "c0787bec2fcfeccec3323f405cca87c9b49f2c03",
-                "shasum": ""
-            },
-            "require": {
-                "flytachi/file-store": "^2.0",
-                "flytachi/winter-base": "^3.0",
-                "flytachi/winter-cdo": "^4.0",
-                "flytachi/winter-cpool": "^1.2",
-                "flytachi/winter-di": "^2.0",
-                "php": ">=8.4",
-                "psr/log": "^3.0"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "@stable",
-                "squizlabs/php_codesniffer": "@stable",
-                "swoole/ide-helper": "^6.0"
-            },
-            "suggest": {
-                "ext-pdo": "Required by the CDO driver this layer works through.",
-                "ext-swoole": "Enables the coroutine connection pool; without it one self-maintaining connection per config is used."
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Flytachi\\Winter\\Ppa\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Flytachi",
-                    "email": "jason.khan.x@gmail.com"
-                }
-            ],
-            "description": "PHP Persistence API — a pooled, coroutine-safe data layer for PHP: repositories, entity mapping and schema declarations over CDO.",
-            "homepage": "https://winterframe.net",
-            "keywords": [
-                "connection-pool",
-                "coroutine",
-                "database",
-                "migrations",
-                "mysql",
-                "orm",
-                "php",
-                "postgresql",
-                "repository",
-                "swoole",
-                "winter"
-            ],
-            "support": {
-                "docs": "https://winterframe.net/docs/ppa",
-                "issues": "https://github.com/flytachi/winter-ppa/issues",
-                "source": "https://github.com/flytachi/winter-ppa"
-            },
-            "time": "2026-10-09T11:09:19+00:00",
-            "published-time": "2026-10-09T11:11:48+00:00"
+            "time": "2026-11-14T22:23:54+00:00",
+            "published-time": "2026-11-14T22:26:45+00:00"
         },
         {
             "name": "flytachi/winter-thread",
@@ -651,112 +524,6 @@
             ],
             "time": "2026-08-24T09:06:52+00:00",
             "published-time": "2026-08-24T09:07:57+00:00"
-        },
-        {
-            "name": "monolog/monolog",
-            "version": "3.12.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Seldaek/monolog.git",
-                "reference": "d7059e4c691d05ea1222b5124bed0f961be46e15"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Seldaek/monolog/zipball/d7059e4c691d05ea1222b5124bed0f961be46e15",
-                "reference": "d7059e4c691d05ea1222b5124bed0f961be46e15",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.1",
-                "psr/log": "^2.0 || ^3.0"
-            },
-            "provide": {
-                "psr/log-implementation": "3.0.0"
-            },
-            "require-dev": {
-                "aws/aws-sdk-php": "^3.0",
-                "doctrine/couchdb": "~1.0@dev",
-                "elasticsearch/elasticsearch": "^7 || ^8",
-                "ext-json": "*",
-                "graylog2/gelf-php": "^1.4.2 || ^2.0",
-                "guzzlehttp/guzzle": "^7.4.5",
-                "guzzlehttp/psr7": "^2.2",
-                "mongodb/mongodb": "^1.8 || ^2.0",
-                "php-amqplib/php-amqplib": "~2.4 || ^3",
-                "php-console/php-console": "^3.1.8",
-                "phpstan/phpstan": "^2",
-                "phpstan/phpstan-deprecation-rules": "^2",
-                "phpstan/phpstan-strict-rules": "^2",
-                "phpunit/phpunit": "^10.5.17 || ^11.0.7",
-                "predis/predis": "^1.1 || ^2",
-                "psr/clock": "^1.0",
-                "rollbar/rollbar": "^4.0",
-                "ruflin/elastica": "^7 || ^8",
-                "symfony/mailer": "^5.4 || ^6",
-                "symfony/mime": "^5.4 || ^6"
-            },
-            "suggest": {
-                "aws/aws-sdk-php": "Allow sending log messages to AWS services like DynamoDB",
-                "doctrine/couchdb": "Allow sending log messages to a CouchDB server",
-                "elasticsearch/elasticsearch": "Allow sending log messages to an Elasticsearch server via official client",
-                "ext-amqp": "Allow sending log messages to an AMQP server (1.0+ required)",
-                "ext-curl": "Required to send log messages using the IFTTTHandler, the LogglyHandler, the SendGridHandler, the SlackWebhookHandler or the TelegramBotHandler",
-                "ext-mbstring": "Allow to work properly with unicode symbols",
-                "ext-mongodb": "Allow sending log messages to a MongoDB server (via driver)",
-                "ext-openssl": "Required to send log messages using SSL",
-                "ext-sockets": "Allow sending log messages to a Syslog server (via UDP driver)",
-                "graylog2/gelf-php": "Allow sending log messages to a GrayLog2 server",
-                "mongodb/mongodb": "Allow sending log messages to a MongoDB server (via library)",
-                "php-amqplib/php-amqplib": "Allow sending log messages to an AMQP server using php-amqplib",
-                "psr/clock": "Required to pass a clock to the Logger and control the timestamp of log records",
-                "rollbar/rollbar": "Allow sending log messages to Rollbar",
-                "ruflin/elastica": "Allow sending log messages to an Elastic Search server"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-main": "3.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Monolog\\": "src/Monolog"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Jordi Boggiano",
-                    "email": "j.boggiano@seld.be",
-                    "homepage": "https://seld.be"
-                }
-            ],
-            "description": "Sends your logs to files, sockets, inboxes, databases and various web services",
-            "homepage": "https://github.com/Seldaek/monolog",
-            "keywords": [
-                "log",
-                "logging",
-                "psr-3"
-            ],
-            "support": {
-                "issues": "https://github.com/Seldaek/monolog/issues",
-                "source": "https://github.com/Seldaek/monolog/tree/3.12.1"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/Seldaek",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/monolog/monolog",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2026-09-29T19:21:12+00:00",
-            "published-time": "2026-09-29T19:21:44+00:00"
         },
         {
             "name": "opis/closure",
@@ -1091,16 +858,16 @@
         },
         {
             "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -1152,7 +919,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -1172,8 +939,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -1262,16 +1029,16 @@
         },
         {
             "name": "vlucas/phpdotenv",
-            "version": "v5.8.0",
+            "version": "v5.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpdotenv/phpdotenv.git",
-                "reference": "96149103e62ac67e915f6d2ef59b72dee2e011e0"
+                "reference": "ba37876e98122ca15151247ce1187d20ee8bf4e0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/96149103e62ac67e915f6d2ef59b72dee2e011e0",
-                "reference": "96149103e62ac67e915f6d2ef59b72dee2e011e0",
+                "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/ba37876e98122ca15151247ce1187d20ee8bf4e0",
+                "reference": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
                 "shasum": ""
             },
             "require": {
@@ -1330,7 +1097,7 @@
             ],
             "support": {
                 "issues": "https://github.com/phpdotenv/phpdotenv/issues",
-                "source": "https://github.com/phpdotenv/phpdotenv/tree/v5.8.0"
+                "source": "https://github.com/phpdotenv/phpdotenv/tree/v5.8.1"
             },
             "funding": [
                 {
@@ -1342,11 +1109,168 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-25T16:26:19+00:00",
-            "published-time": "2026-10-25T16:26:50+00:00"
+            "time": "2026-11-23T00:53:11+00:00",
+            "published-time": "2026-11-23T00:53:39+00:00"
         }
     ],
-    "packages-dev": [],
+    "packages-dev": [
+        {
+            "name": "flytachi/winter-ai",
+            "version": "v1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Flytachi/winter-ai.git",
+                "reference": "945b120d05388687dbfb47d139bfda44f40f62ed"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Flytachi/winter-ai/zipball/945b120d05388687dbfb47d139bfda44f40f62ed",
+                "reference": "945b120d05388687dbfb47d139bfda44f40f62ed",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4"
+            },
+            "conflict": {
+                "flytachi/winter-kernel": "<4.7"
+            },
+            "type": "library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Flytachi",
+                    "email": "jason.khan.x@gmail.com"
+                }
+            ],
+            "description": "Guides for AI assistants (Claude Code, Codex, Cursor) writing Winter applications: where things go and what the framework and its packages already do.",
+            "homepage": "https://winterframe.net",
+            "keywords": [
+                "agents",
+                "ai",
+                "claude",
+                "codex",
+                "guide",
+                "winter",
+                "winter framework"
+            ],
+            "support": {
+                "docs": "https://winterframe.net/docs",
+                "issues": "https://github.com/flytachi/winter-ai/issues",
+                "source": "https://github.com/flytachi/winter-ai"
+            },
+            "time": "2026-12-09T20:20:47+00:00",
+            "published-time": "2026-12-09T20:21:32+00:00"
+        },
+        {
+            "name": "monolog/monolog",
+            "version": "3.13.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Seldaek/monolog.git",
+                "reference": "1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Seldaek/monolog/zipball/1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac",
+                "reference": "1f5f55bb4a9a230ff6d8a4ceccea31d10b0142ac",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1",
+                "psr/log": "^2.0 || ^3.0"
+            },
+            "provide": {
+                "psr/log-implementation": "3.0.0"
+            },
+            "require-dev": {
+                "aws/aws-sdk-php": "^3.0",
+                "doctrine/couchdb": "~1.0@dev",
+                "elasticsearch/elasticsearch": "^7 || ^8",
+                "ext-json": "*",
+                "graylog2/gelf-php": "^1.4.2 || ^2.0",
+                "guzzlehttp/guzzle": "^7.4.5",
+                "guzzlehttp/psr7": "^2.2",
+                "mongodb/mongodb": "^1.8 || ^2.0",
+                "php-amqplib/php-amqplib": "~2.4 || ^3",
+                "php-console/php-console": "^3.1.8",
+                "phpstan/phpstan": "^2",
+                "phpstan/phpstan-deprecation-rules": "^2",
+                "phpstan/phpstan-strict-rules": "^2",
+                "phpunit/phpunit": "^10.5.17 || ^11.0.7",
+                "predis/predis": "^1.1 || ^2",
+                "psr/clock": "^1.0",
+                "rollbar/rollbar": "^4.0",
+                "ruflin/elastica": "^7 || ^8",
+                "symfony/mailer": "^5.4 || ^6",
+                "symfony/mime": "^5.4 || ^6"
+            },
+            "suggest": {
+                "aws/aws-sdk-php": "Allow sending log messages to AWS services like DynamoDB",
+                "doctrine/couchdb": "Allow sending log messages to a CouchDB server",
+                "elasticsearch/elasticsearch": "Allow sending log messages to an Elasticsearch server via official client",
+                "ext-amqp": "Allow sending log messages to an AMQP server (1.0+ required)",
+                "ext-curl": "Required to send log messages using the IFTTTHandler, the LogglyHandler, the SendGridHandler, the SlackWebhookHandler or the TelegramBotHandler",
+                "ext-mbstring": "Allow to work properly with unicode symbols",
+                "ext-mongodb": "Allow sending log messages to a MongoDB server (via driver)",
+                "ext-openssl": "Required to send log messages using SSL",
+                "ext-sockets": "Allow sending log messages to a Syslog server (via UDP driver)",
+                "graylog2/gelf-php": "Allow sending log messages to a GrayLog2 server",
+                "mongodb/mongodb": "Allow sending log messages to a MongoDB server (via library)",
+                "php-amqplib/php-amqplib": "Allow sending log messages to an AMQP server using php-amqplib",
+                "psr/clock": "Required to pass a clock to the Logger and control the timestamp of log records",
+                "rollbar/rollbar": "Allow sending log messages to Rollbar",
+                "ruflin/elastica": "Allow sending log messages to an Elastic Search server"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Monolog\\": "src/Monolog"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jordi Boggiano",
+                    "email": "j.boggiano@seld.be",
+                    "homepage": "https://seld.be"
+                }
+            ],
+            "description": "Sends your logs to files, sockets, inboxes, databases and various web services",
+            "homepage": "https://github.com/Seldaek/monolog",
+            "keywords": [
+                "log",
+                "logging",
+                "psr-3"
+            ],
+            "support": {
+                "issues": "https://github.com/Seldaek/monolog/issues",
+                "source": "https://github.com/Seldaek/monolog/tree/3.13.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/Seldaek",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/monolog/monolog",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-16T10:43:05+00:00",
+            "published-time": "2026-11-16T10:45:37+00:00"
+        }
+    ],
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
@@ -1355,8 +1279,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.5",
-        "ext-fileinfo": "*"
+        "php": ">=8.4"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"
