@@ -13,7 +13,7 @@ services:
       ADMIN_UI: ${ADMIN_UI:-true}
       ADMIN_LOGIN: admin
       ADMIN_PASSWORD: admin
-    stop_grace_period: 50s
+    stop_grace_period: 70s
     # Healthy while every critical component runs: `call application health` exits 0, else 1 —
     # what `depends_on: condition: service_healthy` waits for. Docker does not restart an
     # unhealthy container; a liveness probe that does (k8s) asks `call application alive`.
@@ -29,3 +29,9 @@ services:
       - "9091:9091"   # admin panel
     volumes:
       - ./:/app/
+      - postgres-data:/var/lib/s5w/postgresql
+      - frontend-node-modules:/app/frontend/node_modules
+
+volumes:
+  postgres-data:
+  frontend-node-modules:

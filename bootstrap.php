@@ -6,6 +6,7 @@ use Flytachi\Winter\Front\Nuxt\Nuxt;
 use Flytachi\Winter\Kernel\App\Attribute\EnableHttp;
 use Flytachi\Winter\Kernel\App\Components;
 use Flytachi\Winter\Kernel\WinterApplication;
+use Main\Config\MainDbConfig;
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -19,6 +20,7 @@ final class Application extends WinterApplication
 
     protected static function components(Components $components): void
     {
+        $components->service(MainDbConfig::service());
         $components->frontend(Nuxt::spa('frontend'));
     }
 }
