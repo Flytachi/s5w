@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f0aee2d34aff2a81b57cf816c6055266",
+    "content-hash": "918c7fc729024e3c0e834e8d3b26a9e8",
     "packages": [
         {
             "name": "flytachi/file-store",
