@@ -1,5 +1,5 @@
 {
-    "name": "project/s5w",
+    "name": "flytachi/s5w",
     "description": "My Project s5w",
     "type": "project",
     "autoload": {
@@ -13,7 +13,8 @@
         "flytachi/winter-ppa": "^2.0",
         "flytachi/winter-service-postgres": "^1.0",
         "flytachi/winter-front-nuxt": "^1.0",
-        "monolog/monolog": "@stable"
+        "monolog/monolog": "@stable",
+        "ext-fileinfo": "*"
     },
     "require-dev": {
         "flytachi/winter-ai": "^1.2"
