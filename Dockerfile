@@ -10,10 +10,10 @@ RUN composer install --no-dev --no-interaction --optimize-autoloader --ignore-pl
 FROM node:24-alpine AS frontend-frontend
 WORKDIR /front
 RUN corepack enable
-COPY frontend/package.json ./
-RUN npm install
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
-RUN npm run generate
+RUN pnpm run generate
 # winter:frontend-build end
 
 # the application — on the Winter runtime image: Swoole, pcntl, bcmath, pgsql, mysql,
