@@ -2,6 +2,7 @@
     "name": "flytachi/s5w",
     "description": "My Project s5w",
     "type": "project",
+    "license": "Apache-2.0",
     "autoload": {
         "psr-4": {
             "Main\\": "main/"
