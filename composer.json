@@ -8,11 +8,14 @@
         }
     },
     "require": {
-        "php": ">=8.4",
-        "flytachi/winter-kernel": "^4.8"
+        "php": ">=8.5",
+        "flytachi/winter-kernel": "^4.8",
+        "flytachi/winter-ppa": "^2.0",
+        "flytachi/winter-service-postgres": "^1.0",
+        "flytachi/winter-front-nuxt": "^1.0",
+        "monolog/monolog": "@stable"
     },
     "require-dev": {
-        "monolog/monolog": "@stable",
         "flytachi/winter-ai": "^1.2"
     }
 }
