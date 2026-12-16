@@ -5,6 +5,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # The build: Node, npm and corepack in the image for `nuxt dev`. DEV under
+      # `environment` only switches the start to `call run dev` — both are needed.
+      args:
+        DEV: ${DEV:-false}
     environment:
       DEV: ${DEV:-false}
       LOG_LEVEL: debug

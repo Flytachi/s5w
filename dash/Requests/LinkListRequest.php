@@ -1,0 +1,34 @@
+<?php
+
+namespace Dash\Requests;
+
+use Flytachi\Winter\Kernel\Http\Request\Validation\In;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Max;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Min;
+use Flytachi\Winter\Kernel\Http\Request\Validation\Size;
+
+final class LinkListRequest
+{
+    public const array SORTS = ['created', 'file', 'mode', 'state'];
+
+    public const int PER_PAGE = 15;
+
+    public function __construct(
+        #[Min(1)]
+        public readonly int $page = 1,
+
+        #[Min(5)]
+        #[Max(100)]
+        public readonly int $limit = self::PER_PAGE,
+
+        #[Size(min: 0, max: 100)]
+        public readonly ?string $search = null,
+
+        #[In(self::SORTS)]
+        public readonly string $sort = 'created',
+
+        #[In(['asc', 'desc'])]
+        public readonly string $dir = 'desc',
+    ) {
+    }
+}

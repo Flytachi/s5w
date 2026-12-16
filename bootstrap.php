@@ -6,6 +6,7 @@ use Flytachi\Winter\Front\Nuxt\Nuxt;
 use Flytachi\Winter\Kernel\App\Attribute\EnableAsync;
 use Flytachi\Winter\Kernel\App\Attribute\EnableCaching;
 use Flytachi\Winter\Kernel\App\Attribute\EnableHttp;
+use Flytachi\Winter\Kernel\App\Attribute\EnablePpaMigration;
 use Flytachi\Winter\Kernel\App\Attribute\EnableScheduler;
 use Flytachi\Winter\Kernel\App\Components;
 use Flytachi\Winter\Kernel\WinterApplication;
@@ -16,6 +17,7 @@ require __DIR__ . '/vendor/autoload.php';
 #[EnableAsync]
 #[EnableCaching]
 #[EnableScheduler]
+#[EnablePpaMigration]
 #[EnableHttp(port: 9090)]
 final class Application extends WinterApplication
 {

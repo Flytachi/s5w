@@ -9,6 +9,7 @@ final class CacheConfig implements CacheConfigurer
 {
     public const string ADMIN_SESSIONS = 'admin-sessions';
     public const string LOGIN_ATTEMPTS = 'login-attempts';
+    public const string TOKENS = 'tokens';
 
     public function configureCaches(Caches $caches): void
     {
@@ -17,5 +18,8 @@ final class CacheConfig implements CacheConfigurer
         // Shared by every worker: a lockout counted in one worker's memory would let
         // through MAX_ATTEMPTS per worker.
         $caches->table(self::LOGIN_ATTEMPTS, rows: 1024, valueSize: 256, ttl: 900);
+        // Access tokens by hash: a handful per bucket. 1 KB a value — `serialize(AccessToken)`
+        // with a 100-character Cyrillic name is 630 bytes at worst.
+        $caches->table(self::TOKENS, rows: 4096, valueSize: 1024, ttl: 60);
     }
 }
