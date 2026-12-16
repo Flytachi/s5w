@@ -10,6 +10,8 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-12-17
+
 The 2.0 release: the same service on a new foundation. The client API `/v1`, delivery `/o`, `/p`,
 `/t`, the volume and everything in it are kept as they were — tokens, files and links issued by 1.x
 keep working. What changes is how the container is put together, and with it a few things to do
@@ -213,7 +215,8 @@ First release.
 - Traffic statistics per bucket and day.
 - Bundled PostgreSQL and scheduled maintenance in one container, all data in one volume.
 
-[Unreleased]: https://github.com/Flytachi/s5w/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Flytachi/s5w/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Flytachi/s5w/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/Flytachi/s5w/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/Flytachi/s5w/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/Flytachi/s5w/compare/v1.1.1...v1.1.2
