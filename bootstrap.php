@@ -30,9 +30,16 @@ final class Application extends WinterApplication
     {
         $components->service(MainDbConfig::service());
 
+        // The panel on 9091 with /admin; on 9090 /admin is closed unless ADMIN_API=public
+        // (scripts that call the admin API from outside). Without the panel it is open.
         if (env('ADMIN_UI', true)) {
             $components->frontend(
-                Nuxt::spa('frontend', port: 9091, routes: '/admin')
+                Nuxt::spa(
+                    'frontend',
+                    port: 9091,
+                    routes: '/admin',
+                    exclusive: strtolower((string) env('ADMIN_API', 'local')) !== 'public',
+                )
             );
         }
     }

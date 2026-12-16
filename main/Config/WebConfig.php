@@ -24,6 +24,8 @@ final class WebConfig extends WebConfigurerAdapter
      */
     private const int MAX_BODY = 32 * 1_048_576;
 
+    private const string MEMORY_LIMIT = '512M';
+
     public function configureServer(ServerSettings $server, ApplicationArguments $args): void
     {
         $proxies = explode(',', (string) env('TRUSTED_PROXIES', '172.16.0.0/12'))
@@ -46,5 +48,12 @@ final class WebConfig extends WebConfigurerAdapter
         // ceiling of concurrent requests and of client connections from it.
         $server->profile(Profile::Stable)
             ->maxRequestSize(self::MAX_BODY);
+
+        // A worker's ceiling: a chunk in the heap plus an image being processed — up to
+        // 25 megapixels, 100–200 MB as a GD bitmap. The image's 256M is not enough; 512M as
+        // in 1.x. `SERVER_MEMORY_LIMIT` still has the last word, so only the default is set.
+        if ($server->getMemoryLimit() === null) {
+            $server->memoryLimit(self::MEMORY_LIMIT);
+        }
     }
 }
