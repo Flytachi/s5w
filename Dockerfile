@@ -20,13 +20,22 @@ RUN pnpm run generate
 # redis, opcache, user winter. https://hub.docker.com/r/flytachi/winter
 FROM flytachi/winter:8.5
 
-# An extension the image lacks — installed as root, then back to winter:
-# USER root
-# RUN apk add --no-cache icu-libs \
-#     && apk add --no-cache --virtual .intl-deps $PHPIZE_DEPS icu-dev \
-#     && docker-php-ext-install -j"$(nproc)" intl \
-#     && apk del .intl-deps
-# USER winter
+# What the image lacks, installed as root, then back to winter:
+#   - gd (jpeg, png, webp, avif) and exif — image processing at upload; the build tools
+#     leave with the layer, the runtime libraries stay;
+#   - /var/lib/s5w with buckets/ and staging/ — winter's, or the first upload fails. They
+#     must share one filesystem: finishing a chunked upload is a rename.
+# Before the services block: `call service docker` rewrites only its own block, and the
+# `mkdir -p` there leaves this parent as it is.
+USER root
+RUN apk add --no-cache libjpeg-turbo libpng libwebp libavif \
+    && apk add --no-cache --virtual .gd-deps $PHPIZE_DEPS \
+        libjpeg-turbo-dev libpng-dev libwebp-dev libavif-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp --with-avif \
+    && docker-php-ext-install -j"$(nproc)" gd exif \
+    && apk del .gd-deps \
+    && install -d -o winter -g winter -m 775 /var/lib/s5w /var/lib/s5w/buckets /var/lib/s5w/staging
+USER winter
 
 # winter:services — written by `call service docker`; change the services, not this block
 USER root
