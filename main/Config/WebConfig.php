@@ -26,13 +26,13 @@ final class WebConfig extends WebConfigurerAdapter
 
     private const string MEMORY_LIMIT = '512M';
 
+    /** `private`: the private networks — a proxy in front sits in one almost always. */
+    private const array PRIVATE_NETWORKS = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'];
+
     public function configureServer(ServerSettings $server, ApplicationArguments $args): void
     {
-        $proxies = explode(',', (string) env('TRUSTED_PROXIES', '172.16.0.0/12'))
-                |> (fn($x) => array_map('trim', $x))
-                |> array_filter(...)
-                |> array_values(...);
-        if ($proxies) {
+        $proxies = $this->trustedProxies((string) env('TRUSTED_PROXIES', ''));
+        if ($proxies !== []) {
             $server->trustedProxies(...$proxies);
         }
 
@@ -55,5 +55,31 @@ final class WebConfig extends WebConfigurerAdapter
         if ($server->getMemoryLimit() === null) {
             $server->memoryLimit(self::MEMORY_LIMIT);
         }
+    }
+
+    /**
+     * `TRUSTED_PROXIES` as 1.x took it: a comma-separated list of IPs and CIDRs, where
+     * `private` stands for the private networks and `none` trusts nobody. Unset or empty —
+     * `private`: a forwarded header from outside them is never believed anyway.
+     *
+     * @return list<string>
+     */
+    private function trustedProxies(string $setting): array
+    {
+        $items = array_values(array_filter(array_map('trim', explode(',', $setting))));
+        if ($items === []) {
+            $items = ['private'];
+        }
+
+        $proxies = [];
+        foreach ($items as $item) {
+            match (strtolower($item)) {
+                'none' => null,
+                'private' => array_push($proxies, ...self::PRIVATE_NETWORKS),
+                default => $proxies[] = $item,
+            };
+        }
+
+        return array_values(array_unique($proxies));
     }
 }

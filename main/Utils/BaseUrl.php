@@ -35,11 +35,13 @@ final class BaseUrl
 
         $base = $request->getBaseUrl();
         $port = (int) $request->getServerParam('server_port');
-        if (self::$httpPort === null || $port === self::$httpPort) {
+        $parts = parse_url($base);
+        // Only an address that still names the panel's port is the panel reached directly.
+        // Behind a proxy the address is the proxy's — its own domain and port — and stays.
+        if (self::$httpPort === null || $port === self::$httpPort || ($parts['port'] ?? null) !== $port) {
             return $base;
         }
 
-        $parts = parse_url($base);
         $host = str_contains($parts['host'] ?? '', ':') ? '[' . $parts['host'] . ']' : ($parts['host'] ?? '');
 
         return ($parts['scheme'] ?? 'http') . '://' . $host . ':' . self::$httpPort;

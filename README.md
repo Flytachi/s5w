@@ -103,7 +103,7 @@ signing in to the panel needs the first two.
 | `PUBLIC_BASE_URL` | _(request address)_ | Base of every address the service returns, e.g. `https://files.example.com`. Set it behind a proxy. |
 | `ADMIN_UI` | `true` | `false` — no panel, port 9091 unused, `/admin/…` answered on 9090. |
 | `ADMIN_API` | `local` | With the panel on: `local` — `/admin/…` only on the panel's port; `public` — on 9090 as well, for scripts. |
-| `TRUSTED_PROXIES` | `172.16.0.0/12` | Proxies whose `X-Forwarded-*` headers are believed, comma-separated IPs or CIDRs. The default covers Docker's networks. |
+| `TRUSTED_PROXIES` | `private` | Proxies whose `X-Forwarded-*` headers are believed: IPs and CIDRs, comma-separated. `private` — the private networks (any Docker or LAN proxy), `none` — nobody. |
 | `TIME_ZONE` | `UTC` | Time zone of panel statistics when the browser does not send its own. |
 | `CACHE_DEFAULT_MAX_AGE` | `86400` | Default `max-age` of the shared (CDN) cache. |
 | `CACHE_PRIVATE_MAX_AGE` | `0` | Default `max-age` of the private (browser) cache. |
@@ -147,8 +147,8 @@ volumes:
 
 The usual layout is two domains and no published ports: `s5.example.com → s5w:9090` (API and
 delivery) and `s5w.example.com → s5w:9091` (panel), with TLS on the proxy. Set `PUBLIC_BASE_URL` to
-the API domain, make sure the proxy's address is in `TRUSTED_PROXIES` and allow request bodies of at
-least 32 MiB. Ready configs for nginx-proxy-manager, traefik and nginx:
+the API domain and allow request bodies of at least 32 MiB. A proxy in a private network is trusted
+as it is; one with a public address goes into `TRUSTED_PROXIES` (`private, 203.0.113.7`). Ready configs for nginx-proxy-manager, traefik and nginx:
 **[Behind a reverse proxy](https://winterframe.net/apps/s5w/reverse-proxy)**.
 
 ## API
