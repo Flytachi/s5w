@@ -20,6 +20,14 @@ export const viewerTimezone = (): string => Intl.DateTimeFormat().resolvedOption
 
 type Query = Record<string, string | number | null | undefined>
 
+/** What an error answer carries: a message and, for a form, the errors of its fields. */
+export interface ApiErrorBody { message?: string; errors?: Record<string, string[]> }
+
+/** The error part of an answer of any shape — what is not an object carries nothing. */
+export function apiErrorBody(json: unknown): ApiErrorBody {
+  return json !== null && typeof json === 'object' ? (json as ApiErrorBody) : {}
+}
+
 async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json', Timezone: viewerTimezone() }
   const init: RequestInit = { method, headers }
@@ -38,7 +46,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
 
   const res = await fetch(url, init)
   const text = await res.text()
-  let json: any = null
+  let json: unknown = null
   try {
     json = text ? JSON.parse(text) : null
   } catch {
@@ -50,7 +58,8 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
     await new Promise(() => {})
   }
   if (!res.ok) {
-    throw new ApiError(res.status, json?.message || t('error.request'), json?.errors ?? null)
+    const body = apiErrorBody(json)
+    throw new ApiError(res.status, body.message || t('error.request'), body.errors ?? null)
   }
   return json as T
 }

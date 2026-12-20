@@ -1,4 +1,4 @@
-// The bucket list behind the sidebar switcher. Loaded once, refreshed after a page
+// The bucket list behind the sidebar's accordion. Loaded once, refreshed after a page
 // creates or deletes a bucket.
 import type { Bucket, Page } from '~/types/panel'
 

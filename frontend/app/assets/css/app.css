@@ -1,16 +1,5 @@
 /* Bridges between the stylesheets and the Reka components. */
 
-/* Reka positions the menu itself (a popper wrapper in a portal). */
-.cselect__menu.is-reka {
-  display: block;
-  min-width: var(--reka-dropdown-menu-trigger-width);
-  max-width: min(320px, calc(100vw - 32px));
-  max-height: min(320px, var(--reka-dropdown-menu-content-available-height));
-  z-index: var(--z-popover);
-  animation: menu-in 0.12s ease;
-}
-.cselect__menu.is-reka .cselect__option[data-highlighted] { background: var(--gray-2); outline: none; }
-
 /* A logout is a button now, not a link; it keeps the nav item's look. */
 button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 
@@ -48,6 +37,15 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
    header of the actions column) inside the scroll box; without it they stretched the
    whole page sideways at 1024px. */
 .panel__scroll { container: panel / inline-size; position: relative; }
+
+/* The sort menu stands in for the column headers that cards hide, so it shows exactly while
+   the list is cards. The panel's content box is as wide as its scroll box: under the same
+   name its header asks the same width as the table. Keyed to the window (.only-md), the menu
+   went away at 1024px while the cards stayed up to ~1160px — a band with no way to sort. */
+.panel { container: panel / inline-size; }
+@container panel (min-width: 800px) {
+  .only-cards { display: none !important; }
+}
 .cache-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 
 /* An empty cell keeps the table's columns in rows; in cards it would be an empty line. */
@@ -56,12 +54,14 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
   /* The row rule `.table td[data-primary]` (max-width: 0, min-width: 200px) outweighs
      the card one and squeezed the name into 200px of a 320px card. */
   .table--cards td[data-primary] { max-width: none; min-width: 0; }
-  /* The file manager's row lines are for rows; a card has its own border. */
-  .fm__main .table--cards td { border-bottom: 0; }
 }
 
-/* The folder's menu is portalled out of the row, so :focus-within no longer holds it. */
-.fm__folder-menu:has(.dropdown.is-open) { opacity: 1; }
+/* In a bucket card the cache pairs with the creation date only while its pill stays on one
+   line: "everyone and CDN" takes ~140px, more than half of a card under ~400px wide. Same
+   weight as the `[data-label][data-half]` pair rule; this file comes later. */
+@container panel (max-width: 339.98px) {
+  .table--cards td[data-half].col-cache { grid-column: 1 / -1; }
+}
 
 .alert--warn { background: var(--warn-soft); border-color: var(--warn); }
 .alert--warn > .icon { color: var(--warn); }

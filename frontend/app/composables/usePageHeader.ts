@@ -3,21 +3,20 @@
 export interface PageHeader {
   titleKey?: string
   title?: string
-  subtitleKey?: string
   status?: string
 }
 
 export const usePageHeaderState = () => useState<PageHeader>('page-header', () => ({}))
+
+/** The title as shown: a key in the current language, or a name as it is. */
+export function pageTitle(header: PageHeader): string {
+  return header.titleKey ? t(header.titleKey) : header.title ?? ''
+}
 
 export function usePageHeader(header: () => PageHeader) {
   const state = usePageHeaderState()
   watchEffect(() => {
     state.value = header()
   })
-  useHead({
-    title: () => {
-      const value = state.value
-      return (value.titleKey ? t(value.titleKey) : value.title || '') + ' — s5w'
-    },
-  })
+  useHead({ title: () => pageTitle(state.value) + ' — s5w' })
 }

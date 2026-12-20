@@ -118,7 +118,7 @@ async function remove(token: AccessToken) {
         <div class="card__spacer" />
         <div class="panel__tools">
           <UiSearch :value="query.search" :placeholder="t('tokens.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
-          <UiSortMenu menu-class="only-md" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
+          <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
           <button type="button" class="btn btn--primary btn--sm" @click="issueOpen = true">
             <UiIcon name="plus" size="sm" /> <span>{{ t('tokens.issue') }}</span>
           </button>

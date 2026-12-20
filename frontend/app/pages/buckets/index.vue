@@ -2,7 +2,7 @@
 import type { BucketCard, BucketCounts, CountedPage } from '~/types/panel'
 
 const { t, plural, num, bytes } = useLang()
-usePageHeader(() => ({ titleKey: 'page.buckets.title', subtitleKey: 'page.buckets.subtitle' }))
+usePageHeader(() => ({ titleKey: 'page.buckets.title' }))
 
 const { query, set } = useListQuery({ page: 1, limit: 15, search: null, sort: 'created', dir: 'desc' })
 const { data, refresh, error } = useAsyncData(
@@ -76,7 +76,7 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
         <div class="card__spacer" />
         <div class="panel__tools">
           <UiSearch :value="query.search" :placeholder="t('buckets.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
-          <UiSortMenu menu-class="only-md" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
+          <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
           <button type="button" class="btn btn--primary btn--sm" @click="actions.create()">
             <UiIcon name="plus" size="sm" /> <span>{{ t('buckets.new') }}</span>
           </button>
@@ -119,7 +119,7 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
               <td :data-label="t('table.filesBlobs')" data-half class="num nowrap">
                 {{ num(card.files) }} <span class="text-muted">/ {{ num(card.blobs) }}</span>
               </td>
-              <td :data-label="t('table.cache')">
+              <td :data-label="t('table.cache')" data-half class="col-cache">
                 <span class="cache-cell">
                   <span class="tone" :class="`tone--${cacheTones[card.bucket.cache.visibility.name] ?? 'mute'}`">
                     {{ t('cache.visibility.' + card.bucket.cache.visibility.name) }}
@@ -130,7 +130,7 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
                   </span>
                 </span>
               </td>
-              <td :data-label="t('table.created')" class="text-muted text-sm nowrap col-optional">{{ dateTime(card.bucket.createdAt) }}</td>
+              <td :data-label="t('table.created')" data-half class="text-muted text-sm nowrap col-optional">{{ dateTime(card.bucket.createdAt) }}</td>
               <td data-actions>
                 <UiRowMenu>
                   <UiMenuItem icon="arrow-right" :to="`/buckets/${card.bucket.id}`">{{ t('common.open') }}</UiMenuItem>

@@ -16,17 +16,13 @@ watch(secret, (value) => (open.value = value !== null))
         <p class="modal__text" v-html="secret.html ?? esc(t('modal.secret.note'))" />
         <div class="secret mt-2">
           <span>{{ secret.value }}</span>
-          <button type="button" class="icon-btn icon-btn--sm" :aria-label="t('modal.secret.copy')" @click="copyText(secret.value)">
-            <UiIcon name="copy" size="sm" />
-          </button>
+          <UiCopyButton class="icon-btn--sm" :value="secret.value" />
         </div>
         <div v-if="secret.check" class="field mt-3">
           <span class="field__label">{{ t('modal.secret.check') }}</span>
           <div class="secret">
             <span>{{ secret.check.command }}</span>
-            <button type="button" class="icon-btn icon-btn--sm" :aria-label="t('modal.secret.copyCmd')" @click="copyText(secret.check.command)">
-              <UiIcon name="copy" size="sm" />
-            </button>
+            <UiCopyButton class="icon-btn--sm" :value="secret.check.command" :label="t('modal.secret.copyCmd')" />
           </div>
           <span class="field__hint">{{ secret.check.hint }}</span>
         </div>

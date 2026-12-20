@@ -123,6 +123,10 @@
   color: #fff;
 }
 
+/* В тёмной теме бренд светлеет — для текста на тёмном фоне. Под белым текстом карточки
+   он тонет: здесь остаётся насыщенный индиго светлой темы. */
+:root[data-theme="dark"] .card--brand { background: linear-gradient(150deg, var(--brand-deep) 0%, var(--brand-deep-600) 58%, var(--temp-deep) 135%); }
+
 .card--brand .card__title { color: #fff; }
 .card--brand .card__subtitle, .card--brand .text-sm, .card--brand .text-muted { color: rgba(255, 255, 255, 0.78); }
 .card--brand .quota { margin-top: auto; }
@@ -155,7 +159,6 @@
   flex: 0 0 auto;
 }
 .status-dot--mid { background: var(--warn); }
-.status-dot--light { background: var(--gray-4); }
 .status-dot--current { background: currentColor; }
 
 /* Тон: цветные плашки одной формы. */
@@ -179,6 +182,12 @@
 .tone--temp   { background: var(--temp-soft);  color: var(--temp); }
 .tone--mute   { background: var(--gray-2);     color: var(--gray-6); }
 .tone .icon { width: 14px; height: 14px; }
+/* Мелкая плашка — в строке списка, в крошках: канал файла, метки папки. */
+.tone--sm { gap: 5px; padding: 2px 9px; font-size: var(--fs-xs); }
+
+/* Метки папки (FolderMarks): значки в цвете тона или плашки тона со словом. */
+.marks { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.marks__item { display: inline-flex; align-items: center; }
 
 /* Канал отдачи. Цвет здесь — не украшение: по нему видно,
    что откроется без ключа, а что нет. */
@@ -240,6 +249,8 @@
 .textarea { min-height: 110px; resize: vertical; }
 
 .input[type="date"] { min-width: 0; }
+/* iOS Safari ставит дату в середину поля; остальные поля — от левого края. */
+.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
 .input[type="number"]::-webkit-outer-spin-button,
 .input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -284,7 +295,9 @@
 }
 .search-pill:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); background: var(--white); }
 .search-pill .icon { color: var(--gray-5); }
+/* Поле во всю высоту плашки: по ней и попадает палец, а не по строке текста в 23px. */
 .search-pill input {
+  align-self: stretch;
   border: 0; outline: 0; background: none;
   width: 100%; min-width: 0;
   font-size: 1rem;
@@ -328,7 +341,6 @@
   overflow: hidden;
 }
 .cselect__value > * { min-width: 0; }
-.cselect__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cselect__chev { flex: 0 0 auto; color: var(--gray-6); transition: transform 0.2s ease; }
 .cselect.is-open .cselect__chev { transform: rotate(180deg); }
 
@@ -360,9 +372,7 @@
 }
 
 .cselect__option:hover, .cselect__option:focus-visible { background: var(--gray-2); outline: none; }
-.cselect__option.is-selected { background: var(--brand-soft); color: var(--brand-600); font-weight: 600; }
 .cselect__option .icon--check { margin-left: auto; width: 15px; height: 15px; opacity: 0; }
-.cselect__option.is-selected .icon--check { opacity: 1; }
 
 /* ---- Флажки, переключатели ---- */
 
@@ -632,10 +642,19 @@
 .dropdown__item[data-action$=":delete"]:hover,
 .dropdown__item[data-action$=":revoke"]:hover { background: var(--danger-soft); }
 
+/* Отмеченный пункт — в меню выбора (сортировка) и в группе радиопунктов (тема, язык). */
+.dropdown__menu--check .dropdown__item.is-selected,
+.dropdown__item[data-state="checked"] { color: var(--brand); font-weight: 600; }
+
 /* Меню выбора: галочка помечает текущий пункт и стоит справа, у края. */
 .dropdown__menu--check .dropdown__item .icon { order: 0; margin-left: auto; opacity: 1; }
-.dropdown__menu--check .dropdown__item.is-selected { color: var(--brand); font-weight: 600; }
 .dropdown__divider { height: 1px; background: var(--gray-3); margin: 6px 0; }
+
+/* Радиопункт: значок слева, галочка у правого края; у выбранного значок не приглушён. */
+.dropdown__check { display: inline-flex; margin-left: auto; padding-left: 12px; }
+.dropdown__check .icon,
+.dropdown__item[data-state="checked"] > .icon,
+.dropdown__item[data-state="checked"] .dropdown__code { opacity: 1; }
 
 /* ============ Таблицы ============ */
 
@@ -673,6 +692,13 @@
 .th-sort:hover, .th-sort.is-active { color: var(--brand); }
 .th-sort__arrow { font-size: 0.95em; }
 
+/* Пальцем в подпись высотой 17px не попасть: на сенсорном экране сортирует вся ячейка
+   заголовка, и она дотягивает до 44px (таблица целиком — на планшете лёжа). */
+@media (pointer: coarse) {
+  .table th[aria-sort] { position: relative; padding-block: 13px; }
+  .th-sort::after { content: ''; position: absolute; inset: 0; }
+}
+
 /* Уже lg таблица становится списком карточек: подписи берутся из data-label,
    главная ячейка — заголовок карточки, действия — в её правом верхнем углу.
    Сетка карточки — две колонки: ячейки с data-half встают парами, остальные
@@ -684,10 +710,13 @@
   .table--cards, .table--cards tbody, .table--cards tr, .table--cards td { display: block; }
   .table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
+  /* dense: половинная ячейка занимает дыру, оставленную раньше полной, — пары складываются
+     и там, где в таблице между ними стоит широкая колонка. */
   .table--cards tr {
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
     gap: 10px 12px;
     align-items: start;
     padding: 14px;
@@ -720,6 +749,7 @@
   }
   .table--cards td[data-empty-hidden]:empty { display: none; }
   .table--cards td.nowrap { white-space: normal; }
+  .table--cards td.num { text-align: left; }
   .table--cards td .tone { white-space: normal; text-align: left; }
   .table--cards .fileline__name { white-space: normal; overflow-wrap: anywhere; }
   .table--cards .fileline__meta {
@@ -842,6 +872,10 @@
 .ftype--audio { background: var(--ok-soft);    color: var(--ok); }
 .ftype--doc   { background: var(--warn-soft);  color: var(--warn); }
 .ftype--arch  { background: var(--gray-2);     color: var(--gray-6); }
+/* Папке — свой оттенок из палитры диаграмм: не спутать ни с типом файла, ни со смысловым цветом. */
+.ftype--folder { background: color-mix(in srgb, var(--chart-6) 14%, var(--white)); color: var(--chart-6); }
+.ftype--sm { width: 34px; height: 34px; border-radius: 10px; }
+.ftype--sm .icon { width: 17px; height: 17px; }
 
 /* Строка файла: значок, имя, подпись. */
 .fileline { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -863,8 +897,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.fileline--button { width: 100%; text-align: left; padding: 0; color: inherit; }
-.fileline--button:hover .fileline__name { color: var(--brand); }
 .dot-sep::before { content: "·"; margin: 0 6px; }
 
 /* Копируемое значение, секрет. */
@@ -904,6 +936,13 @@
 .secret .icon-btn { background: rgba(255, 255, 255, 0.12); color: #fff; box-shadow: none; }
 .secret .icon-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
+/* Скопировано: значок на миг становится галочкой — ответ там, куда нажали.
+   Правила ниже .secret .icon-btn: при равной специфичности побеждает позднее. */
+.icon-btn.is-copied,
+.copyable.is-copied { color: var(--ok); }
+.copyable.is-copied { border-color: var(--ok); }
+.copyable.is-copied .icon { opacity: 1; }
+
 /* Сводка ключ-значение. */
 .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; align-items: baseline; }
 .kv dt { font-size: var(--fs-sm); color: var(--gray-5); font-weight: 500; }
@@ -918,6 +957,33 @@
 .metric__delta--down { color: var(--danger); }
 .metric__delta--flat { color: var(--gray-5); font-weight: 500; }
 .metric__delta--down .icon { transform: scaleY(-1); }
+
+/* Ход показателя за период (UiSparkline): линия над мягкой заливкой, цвет — от текста,
+   последняя точка — кружком, под линией — её концы словами («30 дней … сегодня»).
+   Высоту даёт карточка: поле тянется, рисунок растягивается под него. */
+.spark { display: flex; flex-direction: column; gap: 6px; color: var(--brand); }
+.spark__plot { position: relative; flex: 1 1 auto; min-height: 44px; }
+.spark__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spark__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.spark__area { fill: currentColor; opacity: 0.12; }
+.spark__dot {
+  position: absolute;
+  left: 100%;
+  top: var(--spark-y);
+  width: 8px; height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--white);
+}
+.spark__caption { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--gray-5); }
 
 /* Плитка сводки: значок · цифра · две строки подписи.
    На телефоне парами — четыре в столбик занимали бы экран до самих данных. */
@@ -1046,3 +1112,9 @@
 .legend__swatch--out { background: var(--brand); }
 .legend__swatch--in { background: var(--chart-4); }
 .legend__hint { color: var(--gray-5); font-weight: 400; }
+
+/* На телефоне пункты легенды встают строками: двенадцать пикселей между ними
+   растягивали её на пол-экрана. */
+@media (max-width: 639.98px) {
+  .legend { row-gap: 6px; }
+}

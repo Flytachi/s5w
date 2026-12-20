@@ -115,7 +115,7 @@ function xhrSend<T>(method: string, url: string, body: XMLHttpRequestBodyInit, i
     // Only XHR reports upload progress — fetch has none.
     if (onProgress) xhr.upload.addEventListener('progress', (ev) => ev.lengthComputable && onProgress(ev.loaded, ev.total))
     xhr.addEventListener('load', () => {
-      let data: any = null
+      let data: unknown = null
       try {
         data = xhr.responseText ? JSON.parse(xhr.responseText) : null
       } catch {
@@ -123,7 +123,7 @@ function xhrSend<T>(method: string, url: string, body: XMLHttpRequestBodyInit, i
       }
       if (xhr.status === 401) location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search))
       if (xhr.status >= 200 && xhr.status < 300) resolve(data as T)
-      else reject(new UploadError(xhr.status, data?.message || t('upload.rejected')))
+      else reject(new UploadError(xhr.status, apiErrorBody(data).message || t('upload.rejected')))
     })
     xhr.addEventListener('error', () => reject(new UploadError(0, t('upload.connectionLost'))))
     xhr.addEventListener('abort', () => reject(new UploadError(-1, t('upload.cancelled'))))

@@ -2,7 +2,7 @@
 import type { Dashboard } from '~/types/panel'
 
 const { t, plural, num, bytes } = useLang()
-usePageHeader(() => ({ titleKey: 'page.dashboard.title', subtitleKey: 'page.dashboard.subtitle' }))
+usePageHeader(() => ({ titleKey: 'page.dashboard.title' }))
 
 const { data, error, status } = useAsyncData('dashboard', () => api.get<Dashboard>('/panel/dashboard'))
 
@@ -16,6 +16,8 @@ const dedup = computed(() => {
 })
 const egressTrend = computed(() => trendOf(data.value?.traffic.series ?? [], (d) => d.egress))
 const hitsTrend = computed(() => trendOf(data.value?.traffic.series ?? [], (d) => d.deliveries))
+const egressDays = computed(() => (data.value?.traffic.series ?? []).map((d) => d.egress))
+const hitsDays = computed(() => (data.value?.traffic.series ?? []).map((d) => d.deliveries))
 const topEgress = computed(() => Math.max(0, ...(data.value?.top ?? []).map((row) => row.egress)))
 const quietShown = computed(() => (data.value?.quiet ?? []).slice(0, 4))
 const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor(egress / deliveries) : 0)
@@ -71,6 +73,10 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             <span class="metric__value">{{ bytes(data.traffic.totals.egress) }}</span>
             <UiTrendDelta :trend="egressTrend" />
           </div>
+          <UiSparkline
+            :values="egressDays" :label="t('spark.egress', { days: plural('stats.days', WINDOW) })"
+            :start="plural('stats.days', WINDOW)" :end="t('spark.today')"
+          />
         </div>
         <div class="card">
           <div class="metric">
@@ -78,6 +84,10 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             <span class="metric__value">{{ num(data.traffic.totals.deliveries) }}</span>
             <UiTrendDelta :trend="hitsTrend" />
           </div>
+          <UiSparkline
+            :values="hitsDays" :label="t('spark.deliveries', { days: plural('stats.days', WINDOW) })"
+            :start="plural('stats.days', WINDOW)" :end="t('spark.today')"
+          />
         </div>
       </div>
     </div>
@@ -118,9 +128,11 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             <span class="tbrank__value">{{ bytes(row.egress) }}</span>
             <span class="tbrank__meter"><i :style="{ width: (topEgress > 0 ? (row.egress / topEgress) * 100 : 0) + '%' }" /></span>
             <span class="tbrank__meta">
-              {{ plural('dash.deliveries', row.deliveries) }}
-              <span class="dot-sep" />{{ bytes(avg(row.egress, row.deliveries)) }} {{ t('dash.perDelivery') }}
-              <span class="dot-sep" />{{ t('dash.received') }} {{ bytes(row.ingress) }}
+              <span class="tbrank__parts">
+                <span>{{ plural('dash.deliveries', row.deliveries) }}</span>
+                <span>{{ bytes(avg(row.egress, row.deliveries)) }} {{ t('dash.perDelivery') }}</span>
+                <span>{{ t('dash.received') }} {{ bytes(row.ingress) }}</span>
+              </span>
             </span>
           </NuxtLink>
         </div>
@@ -154,15 +166,17 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             <span class="tbrank__value">{{ Math.round(percentOf(card.bucket.bytes.used, card.bucket.bytes.quota)) }}%</span>
             <span class="tbrank__meter"><i :style="{ width: percentOf(card.bucket.bytes.used, card.bucket.bytes.quota) + '%' }" /></span>
             <span class="tbrank__meta">
-              {{ bytes(card.bucket.bytes.used) }} {{ t('quota.of') }} {{ bytes(card.bucket.bytes.quota) }}
-              <span class="dot-sep" />{{ plural('files.count', card.files) }}
+              <span class="tbrank__parts">
+                <span>{{ bytes(card.bucket.bytes.used) }} {{ t('quota.of') }} {{ bytes(card.bucket.bytes.quota) }}</span>
+                <span>{{ plural('files.count', card.files) }}</span>
+              </span>
             </span>
           </NuxtLink>
         </div>
       </div>
     </div>
 
-    <div class="grid grid--3">
+    <div class="grid grid--3 dashkv">
       <div class="card">
         <div class="card__header">
           <div class="card__title">{{ t('nav.tokens') }}</div>

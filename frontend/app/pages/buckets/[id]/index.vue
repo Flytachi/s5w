@@ -7,6 +7,7 @@ const { t, plural, num, bytes, day } = useLang()
 const { data, error, refresh } = useAsyncData(() => `overview-${id.value}`, () => api.get<Overview>(`/panel/buckets/${id.value}`), { watch: [id] })
 useBucketHeader()
 const actions = useBucketActions(() => refresh())
+const { copied: idCopied, copy: copyId } = useCopyFeedback()
 
 const card = computed(() => data.value?.card)
 const bucket = computed(() => card.value?.bucket)
@@ -76,8 +77,8 @@ const base = computed(() => `/buckets/${id.value}`)
         </dl>
         <div class="text-sm text-muted mt-3">{{ t('overview.idIn') }} <span class="mono">/o</span> {{ t('overview.idAddresses') }}</div>
         <div class="row mt-1">
-          <button type="button" class="copyable copyable--wide mono" :aria-label="t('overview.copyId')" @click="copyText(bucket.id)">
-            {{ bucket.id }} <UiIcon name="copy" />
+          <button type="button" class="copyable copyable--wide mono" :class="{ 'is-copied': idCopied }" :aria-label="t('overview.copyId')" @click="copyId(bucket.id)">
+            {{ bucket.id }} <UiIcon :name="idCopied ? 'check' : 'copy'" />
           </button>
         </div>
       </div>

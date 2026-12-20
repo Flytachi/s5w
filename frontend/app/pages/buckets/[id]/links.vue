@@ -91,7 +91,7 @@ async function purge(state: 'revoked' | 'expired') {
         <div class="card__spacer" />
         <div class="panel__tools">
           <UiSearch :value="query.search" :placeholder="t('links.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
-          <UiSortMenu menu-class="only-md" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
+          <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
           <button v-if="data.counts.revoked > 0" type="button" class="btn btn--danger-soft btn--sm" @click="purge('revoked')">
             <UiIcon name="trash" size="sm" /> <span>{{ t('links.purgeRevoked') }}</span> <span class="badge badge--danger">{{ num(data.counts.revoked) }}</span>
           </button>
@@ -148,12 +148,8 @@ async function purge(state: 'revoked' | 'expired') {
               <td v-else class="hide-in-cards" />
               <td data-actions>
                 <div v-if="card.state === 'active'" class="row-actions">
-                  <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('link.copy')" :title="t('link.copy')" @click="copyText(card.link.url)">
-                    <UiIcon name="copy" />
-                  </button>
-                  <a class="icon-btn icon-btn--ghost" :href="card.link.url" target="_blank" rel="noopener" :aria-label="t('common.open')" :title="t('link.openNew')">
-                    <UiIcon name="arrow-right" />
-                  </a>
+                  <UiCopyButton class="icon-btn--ghost" :value="card.link.url" :label="t('link.copy')" :title="t('link.copy')" />
+                  <UiOpenLink class="icon-btn--ghost" :href="card.link.url" />
                   <button type="button" class="icon-btn icon-btn--ghost text-danger" :aria-label="t('link.revoke')" :title="t('link.revoke')" @click="revoke(card)">
                     <UiIcon name="x-circle" />
                   </button>

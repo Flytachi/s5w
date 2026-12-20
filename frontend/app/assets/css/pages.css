@@ -12,9 +12,33 @@
   .dashtop { grid-template-columns: minmax(0, 1.25fr) minmax(0, 2fr); }
 }
 
-.dashtop .grid--2 > .card { display: flex; }
-.dashtop .metric { flex: 1; justify-content: center; }
+/* Плитка показателя: цифры сверху, под ними — ход за период. Линия забирает остаток
+   высоты, и плитки стоят вровень с карточкой места, не пустея посередине. */
+.dashtop .grid--2 > .card { display: flex; flex-direction: column; gap: 14px; }
+.dashtop .grid--2 .spark { flex: 1 1 auto; }
 .dashtop .card--brand .quota { margin-top: 20px; }
+/* Без одинокого слова в последней строке заметки о дедупликации. */
+.dashtop .card--brand { text-wrap: pretty; }
+
+/* Плитки рядом (с 360px): строки подписи, числа, хода и линии у пары общие (subgrid) —
+   подпись, перенесённая в одной плитке, не сдвигает числа и линию другой. Отступы между
+   строками — у самих строк: зазор сетки лёг бы и внутрь плиток. */
+@media (min-width: 360px) {
+  .dashtop .grid--2 { grid-template-rows: auto auto auto minmax(0, 1fr); row-gap: 0; }
+  .dashtop .grid--2 > .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: 0; }
+  .dashtop .grid--2 .metric { display: contents; }
+  .dashtop .grid--2 .metric__value, .dashtop .grid--2 .metric__delta { margin-top: 4px; }
+  .dashtop .grid--2 .spark { margin-top: 14px; }
+}
+
+/* Телефон: два показателя — парой, как плитки сводки. Столбиком они уводили
+   график трафика на целый экран вниз. */
+@media (min-width: 360px) and (max-width: 639.98px) {
+  .dashtop .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  .dashtop .grid--2 > .card { padding: 14px; }
+  .dashtop .metric__value { font-size: var(--fs-xl); }
+  .dashtop .metric__delta { font-size: var(--fs-xs); align-items: flex-start; }
+}
 
 .usage { display: flex; align-items: stretch; gap: clamp(12px, 1.5vw, 20px); margin-top: 16px; }
 .usage__part { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -48,9 +72,21 @@
 .tbrank__meter i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--brand); }
 .tbrank__row.is-warn .tbrank__meter i { background: var(--warn); }
 .tbrank__row.is-danger .tbrank__meter i { background: var(--danger); }
-.tbrank__meta { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--gray-5); overflow-wrap: anywhere; }
+/* Части подписи переносятся целиком. Точка стоит перед каждой частью, а ряд сдвинут
+   влево на её ширину: у первой части строки точка уходит за край и срезается —
+   висячей точки в начале перенесённой строки не бывает. */
+.tbrank__meta { grid-column: 1 / -1; overflow: hidden; font-size: var(--fs-sm); color: var(--gray-5); }
+.tbrank__parts { display: flex; flex-wrap: wrap; margin-left: -1.2em; }
+.tbrank__parts > span { min-width: 0; overflow-wrap: anywhere; }
+.tbrank__parts > span::before { content: "·"; display: inline-block; width: 1.2em; text-align: center; }
 
 .quiet { margin-top: auto; padding-top: 18px; }
+
+/* Сводки токенов, ссылок и загрузок — короткие списки: на планшете три в ряд,
+   а не две и третья сиротой во всю строку. */
+@media (min-width: 640px) {
+  .dashkv { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 /* ============ График трафика (рисуется разметкой, без библиотек) ============
    Цвета рядов — синий и янтарный: пара остаётся различимой при всех
@@ -127,11 +163,12 @@
   overflow: hidden;
 }
 
+/* Длины приходят переменными --out/--in: в столбцах это высота, в строках телефона — ширина. */
 .tchart__bar { width: 100%; }
 /* Ненулевое значение обязано быть видно. */
 .tchart__bar--set { min-height: 3px; }
-.tchart__bar--out { background: var(--brand); }
-.tchart__bar--in  { background: var(--chart-4); }
+.tchart__bar--out { background: var(--brand); height: var(--out); }
+.tchart__bar--in  { background: var(--chart-4); height: var(--in); }
 .tchart__col:hover .tchart__bar--out { background: var(--brand-600); }
 .tchart__col:hover .tchart__bar--in  { background: var(--chart-4-600); }
 
@@ -151,11 +188,85 @@
   white-space: nowrap;
 }
 
-/* На телефоне подписей больше, чем места: оставляем каждую третью. */
+/* Дата строки — только у телефонной раскладки. */
+.tchart__day { display: none; }
+
+/* Телефон: месяц столбиков превращается в гребёнку щепок — дни становятся строками.
+   Дата слева, полосы растут вправо, шкала значений внизу. Ширина колонки дат —
+   одна переменная для строк, сетки и шкалы: иначе деления не легли бы под полосы. */
 @media (max-width: 639.98px) {
-  .tchart__col:not(:nth-child(3n + 1)) .tchart__label { display: none; }
-  .tchart { --tchart-h: 170px !important; }
-  .tchart-axis { --tchart-h: 170px !important; }
+  .tchart-wrap {
+    --tchart-label-w: 3.5rem;
+    --tchart-row: 16px;
+    --tchart-bar: 11px;
+    --tchart-gap: 2px;
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  /* Квартал и год: строка тоньше, а подпись — у начала месяца и раз в неделю. */
+  .tchart-wrap--dense { --tchart-row: 9px; --tchart-bar: 7px; --tchart-gap: 1px; }
+  .tchart-wrap--denser { --tchart-row: 5px; --tchart-bar: 4px; --tchart-gap: 0px; }
+
+  .tchart {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--tchart-gap);
+    height: auto;
+    padding-bottom: 0;
+  }
+  .tchart::before {
+    inset: 0 0 0 calc(var(--tchart-label-w) + 8px);
+    background-image: repeating-linear-gradient(to right, var(--gray-3) 0 1px, transparent 1px 25%);
+  }
+
+  .tchart__col {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: var(--tchart-row);
+  }
+  .tchart__col::before { inset: 0 -6px; }
+
+  /* position — чтобы подсветка строки легла под дату, а не поверх неё. */
+  .tchart__day {
+    position: relative;
+    display: block;
+    flex: 0 0 var(--tchart-label-w);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--gray-5);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .tchart__label { display: none; }
+
+  .tchart__stack {
+    flex: 1 1 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    height: var(--tchart-bar);
+    border-radius: 0 3px 3px 0;
+  }
+  .tchart__bar { height: 100%; }
+  .tchart__bar--set { min-height: 0; min-width: 3px; }
+  /* Скругляется конец полосы, а не край поля: последним справа стоит первый в разметке. */
+  .tchart__bar:first-child { border-radius: 0 3px 3px 0; }
+  .tchart__bar--out { width: var(--out); order: -1; }
+  .tchart__bar--in  { width: var(--in); }
+  .tchart__zero { width: 2px; height: 100%; }
+
+  /* Шкала под полосами: ноль слева, пик справа; пять подписей в ширину телефона
+     не помещаются — остаются ноль, половина и пик. */
+  .tchart-axis {
+    flex-direction: row-reverse;
+    height: auto;
+    padding: 0 0 0 calc(var(--tchart-label-w) + 8px);
+    text-align: left;
+  }
+  .tchart-axis > :nth-child(even) { display: none; }
 }
 
 .tchart-empty {
@@ -171,6 +282,11 @@
   font-size: var(--fs-md);
 }
 
+/* Пустой график на телефоне — коротким: высота столбцов ему ни к чему. */
+@media (max-width: 639.98px) {
+  .tchart-empty { height: min(var(--tchart-h, 180px), 140px); }
+}
+
 /* Строка выбора периода. */
 .drange {
   display: flex;
@@ -184,7 +300,9 @@
 }
 .drange__label { font-size: var(--fs-md); font-weight: 600; color: var(--gray-6); }
 .drange__dash { color: var(--gray-5); }
-.drange__date { flex: 1 1 130px; min-width: 0; }
+/* Два поля в ряд, пока помещаются целиком: дата в WebKit шире, чем в Chrome, и на 320px
+   год обрезался — тогда каждое на свою строку. */
+.drange__date { flex: 1 1 150px; min-width: 0; }
 .drange__spacer { flex: 1 1 100%; height: 0; }
 .drange__presets { display: flex; gap: 6px; flex: 1 1 auto; }
 .drange__presets .btn { flex: 1 1 auto; }
@@ -289,157 +407,271 @@
 .cache-presets { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ============ Менеджер файлов ============
-   Уже lg папки — лента над файлами, от lg — колонка слева. */
+   Один блок: крошки, вид и инструменты сверху, дерево папок и файлов, страницы снизу.
+   Страница во весь экран (`main--fit`): прокручивается список внутри блока, а не
+   документ — поиск, загрузка и страницы всегда на месте. Отдельная колонка папок не
+   нужна: папки — ветки дерева, а в боковой панели они есть у каждого бакета. */
 
-.fm { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }
-
-@media (min-width: 1024px) {
-  .fm { grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
-}
-
-@media (min-width: 1280px) {
-  .fm { grid-template-columns: 300px minmax(0, 1fr); }
-}
-
-.fm__side, .fm__main {
+.fm {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
+  padding: 12px;
   background: var(--white);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-sm);
-  padding: 14px;
+  /* Пороги блок меряет по себе, а не по окну. */
+  container: fm / inline-size;
 }
 
 @media (min-width: 640px) {
-  .fm__side, .fm__main { padding: 16px; }
+  .fm { padding: 16px; }
 }
 
-@media (min-width: 1024px) {
-  .fm__side { position: sticky; top: 16px; max-height: calc(100dvh - 32px); }
-}
-
-.fm__head {
-  display: flex;
+/* Вид: папки деревом или все файлы одним списком. */
+/* У правого края — и рядом с крошками, и когда длинные крошки сталкивают его на свою строку. */
+.seg { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-left: auto; padding: 3px; border-radius: var(--r-pill); background: var(--gray-1); }
+.seg__item {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-height: calc(var(--h-ctl-sm) - 6px);
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--gray-6);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.seg__item:hover { color: var(--dark); }
+.seg__item.is-on { background: var(--brand-soft); color: var(--brand-600); }
+
+/* Кнопки-значки панели: серые, как поиск рядом; включённая — в тоне бренда. */
+.fm__btn { background: var(--gray-1); box-shadow: none; }
+.fm__btn:hover { background: var(--gray-2); }
+.fm__btn.is-on { background: var(--brand-soft); color: var(--brand-600); }
+
+/* ---- Панель: крошки и инструменты ---- */
+
+.fm__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--gray-2);
-  flex-wrap: wrap;
 }
 
-.fm__title { font-weight: 600; font-size: var(--fs-base); flex: 1; }
+.fm__tools { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; }
+.fm__tools .search-pill { flex: 1 1 140px; }
 
-.fm__where { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; }
-.fm__where b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fm__where .text-sm { white-space: nowrap; }
-.fm__where .icon { color: var(--gray-5); flex: 0 0 auto; }
-.fm__head .search-pill { flex: 1 1 160px; }
-
-@media (min-width: 1280px) {
-  .fm__where { flex: 1 1 180px; }
-  .fm__head .search-pill { flex: 0 1 220px; }
+@container fm (min-width: 760px) {
+  .fm__tools { flex: 0 1 auto; margin-left: auto; }
+  .fm__tools .search-pill { flex: 0 1 240px; }
 }
 
-.fm__scroll { margin: 0 -6px; padding: 8px 6px 0; }
+.crumbs { display: flex; align-items: center; gap: 4px 10px; flex: 1 1 auto; min-width: 0; }
+.crumbs__list { display: flex; align-items: center; min-width: 0; list-style: none; }
+.crumbs__item { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.crumbs__item .dropdown { min-width: 0; }
+.crumbs__sep { color: var(--gray-4); flex: 0 0 auto; }
 
-/* Папки на телефоне и планшете — горизонтальная лента. */
-@media (max-width: 1023.98px) {
-  .fm__side .fm__scroll {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 6px;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
-  }
-  .fm__side .fm__folder-wrap { flex: 0 0 auto; }
-  .fm__side .fm__folder { white-space: nowrap; padding-right: 12px; }
-  .fm__side .fm__folder-name { display: block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fm__divider { display: none; }
-  .fm__folder-menu { display: none; }
-  .fm__add { display: none; }
-}
-
-@media (min-width: 1024px) {
-  .fm__side .fm__scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-}
-
-.fm__folder-wrap { position: relative; }
-
-.fm__folder {
-  display: flex;
+.crumbs__link, .crumbs__here {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: var(--h-ctl-sm);
-  padding: 8px 12px;
-  border-radius: var(--r-md);
-  font-size: var(--fs-base);
-  font-weight: 500;
-  color: var(--dark);
-  background: var(--gray-1);
-  transition: background 0.15s ease;
-}
-
-@media (min-width: 1024px) {
-  .fm__folder { background: transparent; }
-}
-
-.fm__folder:hover { background: var(--gray-2); }
-.fm__folder .icon { color: var(--gray-5); flex: 0 0 auto; }
-.fm__folder.is-active { background: var(--brand); color: #fff; }
-.fm__folder.is-active .icon, .fm__folder.is-active .fm__count { color: #fff; }
-.fm__folder.is-active .fm__badges .icon { color: rgba(255, 255, 255, 0.85); }
-
-/* Длинные имена переносим, а не обрезаем: две строки читаются. */
-.fm__folder-name {
-  flex: 1;
+  gap: 8px;
   min-width: 0;
+  max-width: 100%;
+  min-height: var(--h-ctl-sm);
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-base);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.crumbs__link { color: var(--gray-6); font-weight: 500; }
+.crumbs__link:hover { background: var(--gray-2); color: var(--dark); }
+.crumbs__here { background: var(--gray-1); color: var(--dark); font-weight: 600; text-align: left; }
+.crumbs__here:hover { background: var(--gray-2); }
+.dropdown.is-open .crumbs__here { background: var(--brand-soft); color: var(--brand-600); }
+.crumbs__link .icon, .crumbs__here > .icon { color: var(--gray-5); flex: 0 0 auto; }
+.crumbs__chev { transition: transform 0.2s ease; }
+.dropdown.is-open .crumbs__chev { transform: rotate(180deg); }
+.crumbs__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Список: дерево корня, папка, результаты поиска ---- */
+
+.fm__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 0 -8px;
+  padding: 8px;
+}
+/* На низком экране листается вся страница (.main--fit), а список — в полный рост. */
+@media (max-height: 519.98px) {
+  .fm__list { overflow: visible; }
+}
+
+.ftree, .ftree__branch { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+
+/* Ветка папки: отступ и тонкая направляющая от её строки. */
+.ftree__branch { margin: 2px 0 6px 21px; padding-left: 11px; border-left: 1.5px solid var(--gray-2); }
+.ftree__note { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; font-size: var(--fs-md); color: var(--gray-5); }
+.ftree__more { margin: 4px 0 2px 2px; }
+
+/* Строка — сетка из значка, имени с подписью (.fileline__*), канала и даты. */
+.frow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 7px 10px;
+  border-radius: var(--r-md);
+  text-align: left;
+  color: inherit;
+  /* Долгое нажатие на телефоне — это меню, а не выделение текста и не выноска системы. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s ease;
+}
+.frow:hover { background: var(--gray-1); }
+.frow:hover .fileline__name { color: var(--brand); }
+.frow:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.frow.is-active { background: var(--brand-soft); }
+.frow.is-aimed { background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand); }
+
+.frow--folder { grid-template-columns: auto auto minmax(0, 1fr) auto auto; }
+/* Меток может не быть — счётчик всё равно в последней колонке, под датами файлов. */
+.frow--folder .marks { grid-column: 4; }
+.frow--folder .frow__when { grid-column: 5; }
+.frow__chev { color: var(--gray-5); transition: transform 0.15s ease; }
+.frow--folder[aria-expanded="true"] .frow__chev { transform: rotate(90deg); color: var(--brand); }
+
+/* Файлы корня встают под значки папок, а не под их стрелки: 10 + 16 + 12. */
+.ftree--nested > li > .frow:not(.frow--folder) { padding-left: 38px; }
+
+.frow__when { min-width: 72px; font-size: var(--fs-sm); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.frow__when-inline { display: none; }
+
+/* ---- Плитки: папки и файлы квадратами ---- */
+
+.fgrid { display: flex; flex-direction: column; gap: 14px; }
+.fgrid__title {
+  margin: 2px 4px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-5);
+}
+.fgrid__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+
+.ftile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--gray-2);
+  border-radius: var(--r-md);
+  background: var(--white);
+  text-align: left;
+  color: inherit;
+  /* Долгое нажатие — меню, как у строки списка. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ftile:hover { border-color: var(--gray-3); box-shadow: var(--shadow-sm); }
+.ftile:hover .ftile__name { color: var(--brand); }
+.ftile:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ftile.is-active, .ftile.is-aimed { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+
+/* Обложка — тип файла крупно, в его цвете: фон и цвет даёт .ftype--* (у папки и у каждого типа он есть). */
+/* Ширина задана явно: иначе высоту даёт значок, и пропорция сужает обложку до него. */
+.ftile__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--r-md) - 5px);
+}
+.ftile__art > .icon { width: 34px; height: 34px; }
+.ftile__ext {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.ftile__chan { position: absolute; top: 14px; right: 14px; }
+
+.ftile__name {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+  font-size: var(--fs-md);
+  font-weight: 600;
   line-height: 1.3;
+  transition: color 0.12s ease;
 }
+.ftile__folder { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: var(--fs-sm); color: var(--gray-5); }
+.ftile__folder > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ftile__meta { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-top: auto; font-size: var(--fs-sm); color: var(--gray-5); }
+.ftile:not(.ftile--folder) .ftile__meta { justify-content: flex-start; gap: 0; }
 
-.fm__badges { display: inline-flex; gap: 4px; flex: 0 0 auto; }
-.fm__count { font-size: var(--fs-sm); color: var(--gray-5); font-variant-numeric: tabular-nums; }
+/* ---- Подвал: подсказка и страницы ---- */
 
-/* Меню папки — поверх строки, появляется по наведению или фокусу. */
-.fm__folder-menu {
-  position: absolute;
-  right: 6px;
-  top: 0; bottom: 0;
+.fm__foot {
   display: flex;
   align-items: center;
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--gray-2);
 }
-.fm__folder-wrap:hover .fm__folder-menu,
-.fm__folder-menu.is-open,
-.fm__folder-menu:focus-within { opacity: 1; }
-.fm__folder-wrap:hover .fm__count,
-.fm__folder-wrap:has(.dropdown.is-open) .fm__count { opacity: 0; }
-.fm__folder-menu .icon-btn { background: var(--gray-2); }
-.fm__folder-menu .icon-btn:hover { background: var(--gray-3); }
-.fm__folder-wrap:has(.fm__folder.is-active) .fm__folder-menu .icon-btn { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.fm__foot .pagination { margin: 0; flex: 0 1 auto; }
+.fm__foot .pagination__info { flex: 0 0 auto; margin: 0 6px 0 0; text-align: left; }
 
-@media (pointer: coarse) {
-  .fm__folder-menu { opacity: 1; }
-  .fm__folder-wrap .fm__count { opacity: 0; }
-  .fm__folder-wrap:has(.fm__folder-menu) .fm__folder { padding-right: 52px; }
+/* Узкий блок: подписи уступают место. У кнопок, вида и бакета в крошках остаются значки —
+   их имена в aria-label; у меток — значки; дата файла уходит в подпись под именем. */
+@container fm (max-width: 559.98px) {
+  .fm__label, .fm__tools .btn__label, .fm__tools .btn__chev { display: none; }
+  .fm__tools .btn { padding: 0 12px; }
+  .seg__item { padding: 0 10px; }
+  .crumbs__link { padding: 4px 8px; }
+  .crumbs .marks--chips .tone { padding: 0; background: none; }
+  .crumbs .marks__text { display: none; }
+  .frow { gap: 10px; padding: 7px 8px; }
+  .frow:not(.frow--folder) .frow__when { display: none; }
+  .frow__when-inline { display: inline; }
+  .frow--folder .frow__when { min-width: 0; }
+  .ftree--nested > li > .frow:not(.frow--folder) { padding-left: 34px; }
+  .ftree__branch { margin-left: 16px; padding-left: 8px; }
+  .fgrid__list { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+  /* «Страница 1 из 6» повторяет то, что видно по кнопкам, и сталкивала стрелку на новую строку. */
+  .fm__foot .pagination__info { display: none; }
 }
-
-.fm__divider { height: 1px; background: var(--gray-2); margin: 8px 6px; }
-.fm__add { margin-top: 12px; justify-content: center; }
-.fm__empty { padding: 10px 8px; }
-
-.fm__main .table td { border-bottom: 1px solid var(--gray-2); }
-.fm__main .table tbody tr:last-child td { border-bottom: none; }
-.fm__main .pagination { padding-top: 12px; border-top: 1px solid var(--gray-2); margin-top: 0; }
 
 /* ============ Экран входа ============ */
 
@@ -448,9 +680,7 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 16px;
-  padding-top: max(16px, env(safe-area-inset-top));
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
 .auth__card {
@@ -471,3 +701,77 @@
 .auth__sub { color: var(--gray-5); font-size: var(--fs-md); }
 .auth__theme { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; }
 .auth__lang { position: fixed; top: max(16px, env(safe-area-inset-top)); right: calc(16px + var(--h-ctl) + 8px); }
+
+/* ============ Карточка файла: превью ============
+   Картинку, видео и звук браузер показывает по адресу — заголовки отдачи ему не мешают.
+   Закрытый файл — сразу, через пятиминутную ссылку. Сцена ниже половины
+   экрана: под превью остаются адреса и ссылки, ради которых карточку и открывают. */
+
+.fpreview { margin: 4px 0 16px; }
+
+.fpreview__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 1px solid var(--gray-2);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.fpreview__media { display: block; max-width: 100%; }
+
+/* Шахматка под картинкой: прозрачное видно прозрачным, а не белым. */
+.fpreview--image .fpreview__stage {
+  background-color: var(--white);
+  background-image: conic-gradient(var(--gray-2) 25%, transparent 0 50%, var(--gray-2) 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+.fpreview--image .fpreview__media { max-height: min(42vh, 420px); object-fit: contain; }
+
+.fpreview--video .fpreview__stage { background: var(--ink); border-color: transparent; }
+.fpreview--video .fpreview__media { width: 100%; max-height: min(42vh, 420px); }
+
+/* Звук — строка: плеер во всю ширину и кнопка рядом, без пустой сцены. */
+.fpreview--audio .fpreview__stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 8px;
+  background: var(--gray-1);
+}
+.fpreview--audio .fpreview__media { flex: 1 1 auto; min-width: 0; height: 40px; }
+
+.fpreview__open { position: absolute; top: 8px; right: 8px; }
+/* Пока выдаётся ссылка на закрытый файл, место под звук уже занято — без скачка. */
+.fpreview--audio.is-issuing .fpreview__stage { min-height: 58px; }
+.fpreview--audio .fpreview__open { position: static; }
+
+/* Пока картинка грузится — крутится точка, место под неё уже занято. Видео и звуку
+   не нужна: у плеера своё состояние, а iOS до нажатия не грузит даже начало. */
+.fpreview--image.is-loading .fpreview__stage::after,
+.fpreview.is-issuing .fpreview__stage::after {
+  content: "";
+  position: absolute;
+  width: 22px; height: 22px;
+  border: 2px solid var(--gray-4);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.fpreview__note, .fpreview--none {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--gray-1);
+  font-size: var(--fs-md);
+  color: var(--gray-6);
+}
+.fpreview__note .icon { flex: 0 0 auto; color: var(--warn); }
+
+/* Без превью — тонкая строка, а не пустая сцена: расширение и одна фраза. */
+.fpreview--none { padding: 8px 12px; font-size: var(--fs-sm); color: var(--gray-5); }

@@ -17,7 +17,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   <div class="app">
     <ShellSidebar :open="menu" @close="menu = false" />
     <div v-if="menu" class="sidebar-overlay" @click="menu = false" />
-    <div class="main">
+    <div class="main" :class="{ 'main--fit': !!route.meta.fit }">
       <ShellTopbar @menu="menu = true" />
       <main id="content" class="content">
         <ShellBaseUrlNotice />
