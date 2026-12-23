@@ -48,6 +48,6 @@ final class SweepCmd extends Cmd
 
     public static function help(): void
     {
-        self::printInfo('call sc main.Cmd.SweepCmd [retention|uploads|links|blobs|blobs-disk|dirs|traffic|quota] [--force]');
+        self::printInfo('call sc main.Cmd.SweepCmd [retention|uploads|links|blobs|blobs-disk|dirs|traffic|quota|previews] [--force]');
     }
 }

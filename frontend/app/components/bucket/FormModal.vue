@@ -45,7 +45,7 @@ async function save() {
     <form class="modal__inner" @submit.prevent="save">
       <UiModalHead id="modal-bucket-title" :title="t(editing ? 'bucket.editTitle' : 'buckets.new')" icon="database" @close="open = false" />
       <div class="modal__body">
-        <p v-if="!editing" class="modal__text">{{ t('modal.bucket.noteA') }} <b>ACTIVE</b> {{ t('modal.bucket.noteB') }}</p>
+        <p v-if="!editing" class="modal__text">{{ t('modal.bucket.noteA') }} <b>{{ t('status.ACTIVE') }}</b> {{ t('modal.bucket.noteB') }}</p>
         <div class="stack">
           <UiField :label="t('modal.file.name')" for="bucket-name" :hint="t('modal.bucket.nameHint')" :error="errors.name">
             <input id="bucket-name" v-model="name" class="input" :class="{ 'is-invalid': errors.name }" placeholder="media-lab" autocomplete="off">

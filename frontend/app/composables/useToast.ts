@@ -42,18 +42,3 @@ export const toast = {
 }
 
 export const useToasts = () => ({ toasts: readonly(toasts), raised: readonly(raised), dismiss })
-
-export function copyText(value: string) {
-  const done = () => show(t('toast.copied'), { type: 'ok', timeout: 1800 })
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(value).then(done, done)
-    return
-  }
-  const area = document.createElement('textarea')
-  area.value = value
-  document.body.appendChild(area)
-  area.select()
-  document.execCommand('copy')
-  area.remove()
-  done()
-}

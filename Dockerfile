@@ -4,6 +4,8 @@
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
+# The release tag (deploy.yml), for the panel: there is no .git here for composer to read it from.
+ARG COMPOSER_ROOT_VERSION=
 RUN composer install --no-dev --no-interaction --optimize-autoloader --ignore-platform-reqs
 
 # winter:frontend-build — written by `call service docker`; change the frontends, not this block

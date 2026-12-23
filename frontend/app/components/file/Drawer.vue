@@ -4,7 +4,7 @@ import type { FileItem, ShareLink } from '~/types/panel'
 
 const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{ bucketId: string; file: FileItem | null; linksVersion: number }>()
-const emit = defineEmits<{ rename: []; move: []; link: []; remove: [] }>()
+const emit = defineEmits<{ view: [file: FileItem]; rename: [file: FileItem]; move: [file: FileItem]; link: [file: FileItem]; remove: [file: FileItem] }>()
 const { t, plural, bytes, left } = useLang()
 
 const links = ref<ShareLink[] | null>(null)
@@ -14,8 +14,8 @@ const urls = computed(() => {
   const file = props.file
   if (!file) return []
   return [
-    ...(file.publicUrl ? [{ url: file.publicUrl, channel: 'o', label: t('file.urlPublic') }] : []),
-    { url: file.privateUrl, channel: 'p', label: t('file.urlToken') },
+    ...(file.publicUrl ? [{ url: file.publicUrl, channel: 'o', label: t('file.urlPublic'), hint: t('file.urlPublicHint') }] : []),
+    { url: file.privateUrl, channel: 'p', label: t('file.urlToken'), hint: t('file.urlTokenHint') },
   ]
 })
 const ticking = (link: ShareLink) => (toDate(link.expiresAt)?.getTime() ?? 0) > Date.now()
@@ -33,9 +33,9 @@ async function load() {
   }
 }
 
-watch(() => [open.value, props.file?.id] as const, ([isOpen], before) => {
+watch([open, () => props.file?.id], ([isOpen, slug], [wasOpen, before]) => {
   if (!isOpen) return
-  if (!before || before[1] !== props.file?.id || !before[0]) links.value = null
+  if (!wasOpen || before !== slug) links.value = null
   load()
 }, { immediate: true })
 watch(() => props.linksVersion, load)
@@ -70,89 +70,116 @@ async function revoke(link: ShareLink) {
         <span class="ftype" :class="`ftype--${badge.kind}`"><UiIcon :name="badge.icon" /></span>
         <div class="grow">
           <h2 id="drawer-file-title" class="modal__title break">{{ file.name }}</h2>
-          <div class="card__subtitle mono">{{ file.id }}</div>
         </div>
-        <button type="button" class="icon-btn icon-btn--ghost modal__close" :aria-label="t('common.close')" @click="open = false">
+        <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('file.view')" :data-hint="t('file.view')" @click="emit('view', file)">
+          <UiIcon name="eye" />
+        </button>
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" autofocus :aria-label="t('common.close')" :data-hint="t('common.close')" @click="open = false">
           <UiIcon name="x" />
         </button>
       </header>
 
       <div class="modal__body">
-        <div class="row mt-1">
-          <template v-if="file.public">
-            <span class="tone chan chan--o">/o</span><span class="text-sm text-muted">{{ t('file.openToAll') }}</span>
-          </template>
-          <template v-else>
-            <span class="tone chan chan--p">/p</span><span class="text-sm text-muted">{{ t('file.tokenOnly') }}</span>
-          </template>
-        </div>
-
-        <dl class="kv mt-3">
-          <dt>{{ t('modal.file.size') }}</dt><dd>{{ bytes(file.content.size) }}</dd>
-          <dt>{{ t('modal.file.type') }}</dt><dd class="mono">{{ file.content.mime }}</dd>
-          <dt>{{ t('modal.file.folder') }}</dt><dd>{{ file.folder ?? t('files.bucketRoot') }}</dd>
-          <dt>{{ t('table.uploaded') }}</dt><dd>{{ dateTime(file.createdAt) }}</dd>
-          <dt>{{ t('modal.file.retention') }}</dt>
-          <dd>{{ file.expiresAt === null ? t('time.forever') : `${left(file.expiresAt)} (${dateTime(file.expiresAt)})` }}</dd>
-        </dl>
-
-        <div class="field__label mt-3">{{ t('modal.file.content') }}</div>
-        <div class="secret mt-1">
-          <span>{{ file.content.hash }}</span>
-          <button type="button" class="icon-btn icon-btn--sm" :aria-label="t('modal.file.copyHash')" @click="copyText(file.content.hash)">
-            <UiIcon name="copy" size="sm" />
-          </button>
-        </div>
-
-        <div class="field__label mt-3">{{ t('modal.file.permanent') }}</div>
-        <div class="stack mt-1">
-          <div v-for="row in urls" :key="row.channel" class="url-row">
-            <span class="tone chan" :class="`chan--${row.channel}`">/{{ row.channel }}</span>
-            <span class="url-row__value mono" :title="row.label">{{ row.url }}</span>
-            <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('modal.secret.copy')" @click="copyText(row.url)">
-              <UiIcon name="copy" size="sm" />
-            </button>
-            <a class="icon-btn icon-btn--ghost icon-btn--sm" :href="row.url" target="_blank" rel="noopener" :aria-label="t('common.open')">
-              <UiIcon name="arrow-right" size="sm" />
-            </a>
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.id') }}</h3>
+          <div class="url-row file-id">
+            <span class="url-row__value mono">{{ file.id }}</span>
+            <UiCopyButton class="icon-btn--sm" :value="file.id" :label="t('modal.file.copyId')" />
           </div>
-        </div>
+        </section>
 
-        <div class="field__label mt-3">{{ t('links.title') }}</div>
-        <p class="text-sm text-muted">{{ t('modal.file.linksNote') }}</p>
-        <div class="stack mt-1" data-file-links>
-          <span v-if="failed" class="text-sm text-warn">{{ failed }}</span>
-          <span v-else-if="links === null" class="text-sm text-muted">{{ t('file.loading') }}</span>
-          <span v-else-if="links.length === 0" class="text-sm text-muted">{{ t('file.noLinks') }}</span>
-          <div v-for="link in links ?? []" v-else :key="link.id ?? link.url" class="link-row" :class="{ 'is-off': !state(link).live }">
-            <span class="tone chan chan--t">/t</span>
-            <span class="link-row__body">
-              <span class="link-row__head">
-                <span class="tone" :class="`tone--${state(link).tone}`">{{ state(link).text }}</span>
-                <span v-if="link.note" class="text-sm">{{ link.note }}</span>
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.about') }}</h3>
+          <dl class="facts">
+            <div class="facts__row">
+              <dt><UiIcon :name="file.public ? 'globe' : 'lock'" size="sm" /> {{ t('modal.file.access') }}</dt>
+              <dd><span class="tone" :class="file.public ? 'tone--ok' : 'tone--brand'">{{ t(file.public ? 'file.public' : 'file.private') }}</span></dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="folder" size="sm" /> {{ t('modal.file.folder') }}</dt>
+              <dd>{{ file.folder ?? t('files.bucketRoot') }}</dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon :name="badge.icon" size="sm" /> {{ t('modal.file.type') }}</dt>
+              <dd>
+                <template v-if="file.content.extension">{{ file.content.extension.toUpperCase() }} </template>
+                <span class="facts__note mono">{{ file.content.mime }}</span>
+              </dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="database" size="sm" /> {{ t('modal.file.size') }}</dt>
+              <dd>{{ bytes(file.content.size) }}</dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="calendar" size="sm" /> {{ t('table.uploaded') }}</dt>
+              <dd>{{ dateTime(file.createdAt) }}</dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="clock" size="sm" /> {{ t('modal.file.retention') }}</dt>
+              <dd v-if="file.expiresAt === null">{{ t('time.forever') }}</dd>
+              <dd v-else>{{ left(file.expiresAt) }} <span class="facts__note">{{ dateTime(file.expiresAt) }}</span></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.permanent') }}</h3>
+          <div class="stack">
+            <div v-for="row in urls" :key="row.channel" class="link-row">
+              <span class="tone chan" :class="`chan--${row.channel}`">/{{ row.channel }}</span>
+              <span class="link-row__body">
+                <span class="fcard__name">{{ row.label }}</span>
+                <span class="text-sm text-muted">{{ row.hint }}</span>
+                <span class="fcard__url mono" :title="row.url">{{ row.url }}</span>
               </span>
-              <span class="text-sm text-muted">{{ facts(link) }}</span>
-            </span>
-            <span v-if="!link.revoked && ticking(link)" class="link-row__actions">
-              <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('modal.secret.copy')" :title="t('link.copy')" @click="copyText(link.url)">
-                <UiIcon name="copy" size="sm" />
-              </button>
-              <a class="icon-btn icon-btn--ghost icon-btn--sm" :href="link.url" target="_blank" rel="noopener" :aria-label="t('common.open')" :title="t('link.openNew')">
-                <UiIcon name="arrow-right" size="sm" />
-              </a>
-              <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" data-revoke :aria-label="t('link.revoke')" :title="t('link.revokeOne')" @click="revoke(link)">
-                <UiIcon name="x-circle" size="sm" />
-              </button>
-            </span>
+              <span class="link-row__actions">
+                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="row.url" :label="t('link.copy')" />
+                <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="row.url" />
+              </span>
+            </div>
           </div>
-        </div>
+        </section>
+
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('links.title') }} <span class="fcard__hint">{{ t('modal.file.linksNote') }}</span></h3>
+          <div class="stack" data-file-links>
+            <span v-if="failed" class="text-sm text-warn">{{ failed }}</span>
+            <span v-else-if="links === null" class="text-sm text-muted">{{ t('file.loading') }}</span>
+            <span v-else-if="links.length === 0" class="text-sm text-muted">{{ t('file.noLinks') }}</span>
+            <div v-for="link in links ?? []" v-else :key="link.id ?? link.url" class="link-row" :class="{ 'is-off': !state(link).live }">
+              <span class="tone chan chan--t">/t</span>
+              <span class="link-row__body">
+                <span class="link-row__head">
+                  <span class="tone" :class="`tone--${state(link).tone}`">{{ state(link).text }}</span>
+                  <span v-if="link.note" class="text-sm">{{ link.note }}</span>
+                </span>
+                <span class="text-sm text-muted">{{ facts(link) }}</span>
+              </span>
+              <span v-if="!link.revoked && ticking(link)" class="link-row__actions">
+                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="link.url" :label="t('link.copy')" />
+                <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="link.url" />
+                <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" data-revoke :aria-label="t('link.revoke')" :data-hint="t('link.revokeOne')" @click="revoke(link)">
+                  <UiIcon name="x-circle" size="sm" />
+                </button>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.hash') }}</h3>
+          <div class="url-row">
+            <span class="fcard__hash mono">{{ file.content.hash }}</span>
+            <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="file.content.hash" :label="t('modal.file.copyHash')" />
+          </div>
+        </section>
       </div>
 
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost btn--sm" @click="emit('rename')"><UiIcon name="edit" size="sm" /> <span>{{ t('modal.file.name') }}</span></button>
-        <button type="button" class="btn btn--ghost btn--sm" @click="emit('move')"><UiIcon name="folder" size="sm" /> <span>{{ t('modal.file.folder') }}</span></button>
-        <button type="button" class="btn btn--ghost btn--sm" @click="emit('link')"><UiIcon name="link" size="sm" /> <span>{{ t('modal.file.link') }}</span></button>
-        <button type="button" class="btn btn--danger btn--sm" @click="emit('remove')"><UiIcon name="trash" size="sm" /> <span>{{ t('common.delete') }}</span></button>
+        <button type="button" class="btn btn--ghost btn--sm" @click="emit('rename', file)"><UiIcon name="edit" size="sm" /> <span>{{ t('modal.file.name') }}</span></button>
+        <button type="button" class="btn btn--ghost btn--sm" @click="emit('move', file)"><UiIcon name="folder" size="sm" /> <span>{{ t('modal.file.folder') }}</span></button>
+        <button type="button" class="btn btn--ghost btn--sm" @click="emit('link', file)"><UiIcon name="link" size="sm" /> <span>{{ t('modal.file.link') }}</span></button>
+        <button type="button" class="btn btn--danger btn--sm" @click="emit('remove', file)"><UiIcon name="trash" size="sm" /> <span>{{ t('common.delete') }}</span></button>
       </footer>
     </div>
   </UiModal>

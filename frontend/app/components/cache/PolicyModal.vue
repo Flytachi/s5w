@@ -106,9 +106,11 @@ async function save() {
   const path = target.folder
     ? `/buckets/${target.bucketId}/folders/${encodeURIComponent(target.folder)}/cache`
     : `/buckets/${target.bucketId}/cache`
-  let saved: any = null
+  // The bucket or the folder, as saved: only its cache is wanted back.
+  type Saved = { cache?: { maxAge: number | null; visibility: { name: Visibility } | null } }
+  let saved = null as Saved | null
   const ok = await submit(async () => {
-    saved = await api.patch(path, { maxAge: off.value ? null : maxAge.value, visibility: visibility.value === '' ? null : Number(visibility.value) })
+    saved = await api.patch<Saved>(path, { maxAge: off.value ? null : maxAge.value, visibility: visibility.value === '' ? null : Number(visibility.value) })
   })
   if (!ok) return
   open.value = false

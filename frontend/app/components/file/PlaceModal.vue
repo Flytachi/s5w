@@ -12,10 +12,6 @@ const { errors, busy, submit } = useForm()
 const name = ref('')
 const folder = ref<string>('')
 const renaming = computed(() => props.mode === 'rename')
-const options = computed(() => [
-  { value: '', label: t('files.bucketRoot') },
-  ...props.folders.map((card) => ({ value: card.folder.name, label: card.folder.name })),
-])
 
 watch(open, (value) => {
   if (!value || !props.file) return
@@ -48,7 +44,7 @@ async function save() {
           <input id="file-name" v-model="name" class="input" :class="{ 'is-invalid': errors.name }" autocomplete="off" @focus="($event.target as HTMLInputElement).select()">
         </UiField>
         <UiField v-else :label="t('modal.file.folder')" for="file-folder" :hint="t('modal.file.moveHint')" :error="errors.folder ?? errors.name">
-          <UiSelect id="file-folder" v-model="folder" :options="options" />
+          <FolderSelect id="file-folder" v-model="folder" :folders="folders" />
         </UiField>
       </div>
       <footer class="modal__footer">

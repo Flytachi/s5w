@@ -91,7 +91,7 @@ async function purge(state: 'revoked' | 'expired') {
         <div class="card__spacer" />
         <div class="panel__tools">
           <UiSearch :value="query.search" :placeholder="t('links.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
-          <UiSortMenu menu-class="only-md" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
+          <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
           <button v-if="data.counts.revoked > 0" type="button" class="btn btn--danger-soft btn--sm" @click="purge('revoked')">
             <UiIcon name="trash" size="sm" /> <span>{{ t('links.purgeRevoked') }}</span> <span class="badge badge--danger">{{ num(data.counts.revoked) }}</span>
           </button>
@@ -113,7 +113,6 @@ async function purge(state: 'revoked' | 'expired') {
               <UiSortTh :label="t('table.downloads')" :sort="query.sort" :dir="query.dir" />
               <UiSortTh field="state" :label="t('table.state')" :sort="query.sort" :dir="query.dir" @change="set($event)" />
               <UiSortTh field="created" :label="t('table.createdF')" :sort="query.sort" :dir="query.dir" class="col-optional" @change="set($event)" />
-              <UiSortTh :label="t('table.note')" :sort="query.sort" :dir="query.dir" />
               <th><span class="visually-hidden">{{ t('common.actions') }}</span></th>
             </tr>
           </thead>
@@ -124,7 +123,10 @@ async function purge(state: 'revoked' | 'expired') {
                   <span class="ftype ftype--video"><UiIcon name="link" /></span>
                   <span class="fileline__body">
                     <span class="fileline__name">{{ card.file?.name ?? t('link.fileGone') }}</span>
-                    <span class="fileline__meta mono">{{ card.file?.slug ?? '' }}</span>
+                    <span class="fileline__meta linkmeta">
+                      <UiCopyCode v-if="card.file" :value="card.file.slug" :label="t('modal.file.copyId')" />
+                      <span v-if="card.link.note !== ''" class="linkmeta__note" :data-hint="card.link.note">{{ card.link.note }}</span>
+                    </span>
                   </span>
                 </div>
               </td>
@@ -134,7 +136,7 @@ async function purge(state: 'revoked' | 'expired') {
                 </span>
               </td>
               <td :data-label="t('table.downloads')" data-half>
-                <span v-if="card.link.maxDownloads === null" class="text-sm">{{ card.link.downloads }} <span class="text-muted">{{ t('link.noLimit') }}</span></span>
+                <span v-if="card.link.maxDownloads === null" class="text-sm nowrap">{{ card.link.downloads }} <span class="text-muted">{{ t('link.noLimit') }}</span></span>
                 <span v-else class="tone" :class="`tone--${downloadTone(card)}`">{{ card.link.downloads }} / {{ card.link.maxDownloads }}</span>
               </td>
               <td :data-label="t('table.state')" data-half class="text-sm nowrap">
@@ -144,17 +146,13 @@ async function purge(state: 'revoked' | 'expired') {
               <td :data-label="t('table.createdF')" data-half class="text-sm nowrap col-optional" :title="dateTime(card.createdAt)">
                 <span class="text-muted">{{ ago(card.createdAt) }}</span>
               </td>
-              <td v-if="card.link.note !== ''" :data-label="t('table.note')" class="text-sm text-muted break">{{ card.link.note }}</td>
-              <td v-else class="hide-in-cards" />
+              <!-- In rows the note stands under the file's name; a card has a line for it. -->
+              <td v-if="card.link.note !== ''" :data-label="t('table.note')" class="only-cards text-sm text-muted break">{{ card.link.note }}</td>
               <td data-actions>
                 <div v-if="card.state === 'active'" class="row-actions">
-                  <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('link.copy')" :title="t('link.copy')" @click="copyText(card.link.url)">
-                    <UiIcon name="copy" />
-                  </button>
-                  <a class="icon-btn icon-btn--ghost" :href="card.link.url" target="_blank" rel="noopener" :aria-label="t('common.open')" :title="t('link.openNew')">
-                    <UiIcon name="arrow-right" />
-                  </a>
-                  <button type="button" class="icon-btn icon-btn--ghost text-danger" :aria-label="t('link.revoke')" :title="t('link.revoke')" @click="revoke(card)">
+                  <UiCopyButton class="icon-btn--ghost" :value="card.link.url" :label="t('link.copy')" />
+                  <UiOpenLink class="icon-btn--ghost" :href="card.link.url" />
+                  <button type="button" class="icon-btn icon-btn--ghost text-danger" :aria-label="t('link.revoke')" :data-hint="t('link.revoke')" @click="revoke(card)">
                     <UiIcon name="x-circle" />
                   </button>
                 </div>

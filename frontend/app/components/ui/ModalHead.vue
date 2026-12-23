@@ -10,7 +10,7 @@ const { t } = useLang()
     <slot name="title">
       <h2 :id="id" class="modal__title">{{ title }}</h2>
     </slot>
-    <button type="button" class="icon-btn icon-btn--ghost modal__close" :aria-label="t('common.close')" @click="emit('close')">
+    <button type="button" class="icon-btn icon-btn--ghost modal__close" :aria-label="t('common.close')" :data-hint="t('common.close')" @click="emit('close')">
       <UiIcon name="x" />
     </button>
   </header>

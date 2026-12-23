@@ -27,6 +27,9 @@ const slices = computed(() => {
   })
 })
 
+// What does take space is never "0%".
+const percent = (bytes: number, share: number, least: number) => (bytes > 0 && share < least ? `<${num(least)}%` : `${num(share)}%`)
+
 function show(i: number, event: PointerEvent) {
   active.value = i
   tip.value = { index: i, x: Math.min(event.clientX + 14, innerWidth - 220), y: Math.max(event.clientY - 70, 8) }
@@ -79,7 +82,7 @@ function hide() {
             <span class="kinds__count">{{ t('common.pcs', { n: num(slice.total) }) }}</span>
           </td>
           <td class="kinds__value">{{ bytes(slice.bytes) }}</td>
-          <td class="kinds__share">{{ Math.round(slice.share) }}%</td>
+          <td class="kinds__share">{{ percent(slice.bytes, Math.round(slice.share), 1) }}</td>
         </tr>
       </table>
     </div>
@@ -87,7 +90,7 @@ function hide() {
   <Teleport to="body">
     <div v-if="tip" class="ttip is-open" role="tooltip" :style="{ left: tip.x + 'px', top: tip.y + 'px' }">
       <div class="ttip__title">{{ slices[tip.index]?.name }}</div>
-      <div class="ttip__row"><span class="ttip__name">{{ bytes(slices[tip.index]?.bytes ?? 0) }}</span><span class="ttip__value">{{ slices[tip.index]?.share }}%</span></div>
+      <div class="ttip__row"><span class="ttip__name">{{ bytes(slices[tip.index]?.bytes ?? 0) }}</span><span class="ttip__value">{{ percent(slices[tip.index]?.bytes ?? 0, slices[tip.index]?.share ?? 0, 0.1) }}</span></div>
       <div class="ttip__row"><span class="ttip__name">{{ t('common.pcs', { n: num(slices[tip.index]?.total ?? 0) }) }}</span></div>
     </div>
   </Teleport>

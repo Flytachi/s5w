@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
 
-withDefaults(defineProps<{ icon?: string; label?: string; triggerClass?: string; align?: 'start' | 'end' }>(), {
-  icon: 'more-h', align: 'end',
-})
+withDefaults(defineProps<{ align?: 'start' | 'end' }>(), { align: 'end' })
 const { t } = useLang()
 const open = ref(false)
 const outside = useOutsideClose()
@@ -19,8 +17,8 @@ watch(open, (value) => {
     <div ref="anchor" class="dropdown" :class="{ 'is-open': open }">
       <DropdownMenuTrigger as-child>
         <slot name="trigger">
-          <button type="button" class="icon-btn icon-btn--ghost" :class="triggerClass" :aria-label="label ?? t('common.actions')">
-            <UiIcon :name="icon" />
+          <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('common.actions')" :data-hint="t('common.actions')">
+            <UiIcon name="more-h" />
           </button>
         </slot>
       </DropdownMenuTrigger>

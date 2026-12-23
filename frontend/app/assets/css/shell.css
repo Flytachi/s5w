@@ -22,9 +22,9 @@
 
 .skip-link {
   position: absolute;
-  top: 8px; left: 8px;
+  top: 0.5rem; left: 0.5rem;
   z-index: var(--z-toast);
-  padding: 10px 16px;
+  padding: 0.625rem 1rem;
   border-radius: var(--r-sm);
   background: var(--brand);
   color: #fff;
@@ -33,15 +33,18 @@
 }
 .skip-link:focus { transform: none; }
 
-/* ---------------- Сайдбар ---------------- */
+/* ---------------- Сайдбар ----------------
+   Целиком он не прокручивается: логотип, разделы и заголовок бакетов стоят наверху,
+   документация и выход — внизу, а едет только список бакетов между ними. Своя
+   прокрутка у сайдбара — запасная, для совсем низкого окна (телефон боком). */
 
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0.25rem;
   background: var(--white);
   color: var(--dark);
-  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  padding: 1.125rem 1rem calc(1.125rem + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -53,7 +56,7 @@
     position: fixed;
     top: 0; bottom: 0; left: 0;
     z-index: var(--z-drawer);
-    width: min(320px, 86vw);
+    width: min(20rem, 86vw);
     height: 100vh;
     height: 100dvh;
     border-radius: 0 var(--r-lg) var(--r-lg) 0;
@@ -61,7 +64,8 @@
     translate: -100% 0;
     visibility: hidden;
     transition: translate 0.25s ease, visibility 0s linear 0.25s;
-    padding-top: calc(18px + env(safe-area-inset-top));
+    padding-top: calc(1.125rem + env(safe-area-inset-top));
+    padding-left: max(1rem, env(safe-area-inset-left));
   }
   .sidebar[data-open] {
     translate: none;
@@ -74,13 +78,13 @@
 @media (min-width: 1024px) {
   .sidebar {
     position: sticky;
-    top: 16px;
-    height: calc(100vh - 32px);
-    height: calc(100dvh - 32px);
-    margin: 16px 0 16px 16px;
+    top: 1rem;
+    height: calc(100vh - 2rem);
+    height: calc(100dvh - 2rem);
+    margin: 1rem 0 1rem 1rem;
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-sm);
-    padding: 22px 18px;
+    padding: 1.375rem 1.125rem;
   }
 }
 
@@ -98,23 +102,37 @@
 .sidebar__top {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
 }
 
 .sidebar__logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
   font-size: 1.5rem;
   font-weight: 700;
-  padding: 4px 6px;
+  padding: 0.25rem 0.375rem;
   border-radius: var(--r-sm);
-  flex: 1;
-  min-width: 0;
 }
 
-.sidebar__logo-mark { width: 30px; height: 30px; color: var(--brand); }
+.sidebar__logo-mark { width: 1.875rem; height: 1.875rem; color: var(--brand); }
+
+/* Версия — справка, а не часть логотипа: мелко и приглушённо. Отступ сверху ставит её
+   на одну линию с названием. */
+.sidebar__version {
+  margin: 0.5rem auto 0 -0.5rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--gray-5);
+  font-variant-numeric: tabular-nums;
+}
+.sidebar__version:hover { color: var(--brand); background: var(--brand-soft); }
+.sidebar__version--dev,
+.sidebar__version--dev:hover { color: var(--warn); background: var(--warn-soft); }
 
 /* Специфичность выше .icon-btn из components.css — иначе он перебьёт display. */
 .icon-btn.sidebar__close { display: none; }
@@ -123,22 +141,26 @@
   .icon-btn.sidebar__close { display: inline-flex; }
 }
 
-.nav-section {
+/* Заголовок раздела в сайдбаре и подпись группы в меню — одним голосом. */
+.nav-section,
+.dropdown__label {
   font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gray-5);
-  margin: 16px 8px 8px;
 }
+
+.nav-section { margin: 1rem 0.5rem 0.5rem; }
+.dropdown__label { padding: 0.5rem 0.75rem 0.25rem; }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: var(--h-ctl);
-  padding: 8px 14px;
-  border-radius: var(--r-md);
+  gap: 0.75rem;
+  min-height: var(--h-ctl-sm);
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--r-sm);
   font-size: var(--fs-base);
   font-weight: 500;
   color: var(--dark);
@@ -146,129 +168,338 @@
 }
 
 .nav-item:hover { background: var(--gray-2); }
-.nav-item.active { background: var(--brand); color: #fff; }
-.nav-item .icon { width: 19px; height: 19px; }
+/* Мягко, а не сплошным синим: сплошной — у главной кнопки страницы. */
+.nav-item.active { background: var(--brand-soft); color: var(--brand-600); font-weight: 600; }
+.nav-item .icon { width: 1.125rem; height: 1.125rem; flex: 0 0 auto; }
+.nav-item > .icon:first-child { color: var(--gray-5); }
+.nav-item.active > .icon:first-child { color: var(--brand); }
 
-.nav-sub { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
-.nav-sub .nav-item { min-height: var(--h-ctl-sm); font-size: var(--fs-md); padding: 6px 14px; }
-.nav-sub .nav-item .icon { width: 17px; height: 17px; }
+.nav-sub { display: flex; flex-direction: column; gap: 1px; }
+.nav-sub .nav-item { gap: 0.9375rem; min-height: 2rem; padding: 0.25rem 0.75rem 0.25rem 0.8125rem; font-size: var(--fs-md); }
+.nav-sub .nav-item .icon { width: 1rem; height: 1rem; }
 
-.sidebar__hint { padding: 10px 8px 0; font-size: var(--fs-md); color: var(--gray-5); }
-.sidebar__quota { padding: 14px 8px 0; }
-.sidebar__footer { margin-top: auto; padding-top: 16px; }
+@media (pointer: coarse) {
+  .nav-item { min-height: 2.75rem; }
+  .nav-sub .nav-item { min-height: 2.5rem; }
+}
+
+/* Вышла новая версия. Синяя, а не жёлтая: это новость, а не неполадка. */
+.update {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex: 0 0 auto;
+  margin: auto 0 0.625rem;
+  padding: 0.625rem 0.375rem 0.625rem 0.75rem;
+  border-radius: var(--r-sm);
+  background: var(--brand-soft);
+}
+.update > .icon { width: 1.0625rem; height: 1.0625rem; flex: 0 0 auto; color: var(--brand); }
+.update__body { flex: 1; min-width: 0; font-size: var(--fs-sm); line-height: 1.35; }
+.update__title { font-weight: 600; }
+.update__link { display: inline-flex; align-items: center; gap: 0.25rem; margin-top: 0.125rem; color: var(--brand-600); font-weight: 500; }
+.update__link:hover { text-decoration: underline; }
+.update__link .icon { width: 0.75rem; height: 0.75rem; }
+.icon-btn.update__close { flex: 0 0 auto; color: var(--gray-5); }
+
+/* Внизу одно действие — выход; ссылки наружу — тихие значки у края. */
+.sidebar__footer {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--gray-2);
+}
+.sidebar__footer .sidebar__logout { width: auto; white-space: nowrap; margin-right: auto; font-size: var(--fs-md); font-weight: 600; color: var(--danger); }
+.sidebar__footer .sidebar__logout > .icon { color: inherit; }
+.sidebar__footer .sidebar__logout:hover { background: var(--danger-soft); }
+.sidebar__footer .sidebar__link { color: var(--gray-5); }
+.sidebar__footer .sidebar__link:hover { color: var(--dark); }
+.sidebar__footer .sidebar__link .icon { width: 1.0625rem; height: 1.0625rem; }
+
+/* ---------------- Бакеты: аккордеон ----------------
+   Открыты могут быть несколько. Внутри — разделы бакета и квота. Заголовок и поиск стоят, едет только
+   сам список; меньше пары строк он не сжимается — тогда едет уже весь сайдбар. */
+
+.btree { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 10rem; }
+.btree__head { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0.5rem 0.5rem; }
+.btree__head .nav-section { margin: 0; }
+.btree__total { margin-left: auto; font-size: var(--fs-xs); font-weight: 600; color: var(--gray-5); font-variant-numeric: tabular-nums; }
+
+/* Двойной класс: .search-pill из components.css подключается позже и растягивал бы
+   поле по высоте колонки (flex-basis 200px). */
+.search-pill.btree__filter { flex: 0 0 auto; min-height: var(--h-ctl-sm); padding: 0 0.75rem; margin-bottom: 0.375rem; }
+
+/* Мельче 16px — только под мышь: на телефоне iOS увеличил бы страницу при фокусе. */
+@media (pointer: fine) {
+  .btree__filter input { font-size: var(--fs-md); }
+}
+
+.btree__empty { padding: 0.25rem 0.5rem; font-size: var(--fs-md); color: var(--gray-5); }
+
+/* Своя прокрутка списка: тени у краёв видны, только когда за краем есть ещё бакеты
+   (покрышки цвета фона едут вместе со списком и прячут тень у начала и конца).
+   Поля внутри — чтобы обводку фокуса не срезал край прокрутки. `position: relative` —
+   чтобы скрытые подписи (.visually-hidden, absolute) остались внутри прокрутки: иначе
+   их блоком был бы сайдбар, и он прокручивался бы целиком из-за них. */
+.btree__list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -0.5rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(var(--white) 30%, transparent) top / 100% 1.75rem no-repeat local,
+    linear-gradient(transparent, var(--white) 70%) bottom / 100% 1.75rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--scroll-shade), transparent) top / 100% 0.625rem no-repeat,
+    radial-gradient(farthest-side at 50% 100%, var(--scroll-shade), transparent) bottom / 100% 0.625rem no-repeat;
+}
+
+/* Открытый бакет — карточка: видно, где кончаются его разделы и начинается сосед.
+   Своя рамка — у бакета текущей страницы. Она внутри: прокрутка срезала бы наружную. */
+.btree__item { flex: 0 0 auto; padding: 0 0.25rem; border-radius: var(--r-md); }
+.btree__item[data-state="open"] { padding: 0.25rem; background: var(--gray-1); }
+.btree__item.is-current[data-state="open"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 35%, transparent); }
+
+/* Заголовок бакета — пункт навигации. Двойной класс — против `button.nav-item` (app.css). */
+.btree .btree__trigger { gap: 0.625rem; padding: 0.3125rem 0.5rem; font-size: var(--fs-base); font-weight: 600; }
+/* Сколько занято или почему не работает — у свёрнутого: в открытом это сказано целиком. */
+.btree__aside { flex: 0 0 auto; font-size: var(--fs-xs); font-weight: 600; color: var(--gray-5); font-variant-numeric: tabular-nums; }
+.btree__aside.is-warn { color: var(--warn); }
+.btree__aside.is-danger { color: var(--danger); }
+.btree__trigger[data-state="open"] .btree__aside { display: none; }
+.btree__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Значок бакета в цвете его статуса. */
+.btree__mark { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 1.625rem; height: 1.625rem; border-radius: 0.5rem; }
+.btree__trigger .btree__mark .icon { width: 0.9375rem; height: 0.9375rem; }
+/* Двойной класс — против `.nav-item .icon` (19px): шеврон остаётся мелким. */
+.btree__trigger .btree__chev { width: 1rem; height: 1rem; flex: 0 0 auto; color: var(--gray-5); transition: transform 0.2s ease; }
+.btree__trigger[data-state="open"] .btree__chev { transform: rotate(180deg); }
+
+/* Бакет текущей страницы виден и свёрнутым. */
+.btree__item.is-current .btree__trigger { color: var(--brand); }
+.btree__item.is-current .btree__trigger[data-state="closed"] { background: var(--brand-soft); }
+
+.btree__content { overflow: hidden; }
+.btree__content[data-state="open"] { animation: btree-open 0.2s ease; }
+.btree__content[data-state="closed"] { animation: btree-close 0.18s ease; }
+
+@keyframes btree-open { from { height: 0; } to { height: var(--reka-accordion-content-height); } }
+@keyframes btree-close { from { height: var(--reka-accordion-content-height); } to { height: 0; } }
+
+/* Черта под именем бакета — пара к той, что над квотой: между ними его разделы. */
+.btree__body { margin-top: 0.25rem; padding-top: 0.3125rem; border-top: 1px solid var(--gray-3); }
+.btree__quota { margin-top: 0.375rem; padding: 0.5625rem 0.625rem 0.375rem; border-top: 1px solid var(--gray-3); }
 
 /* ---------------- Колонка содержимого ---------------- */
 
+/* Поля колонки — с вырезом экрана: viewport-fit=cover кладёт страницу под «чёлку»
+   телефона, лежащего боком, и без этого край текста уходил под неё. */
 .main {
+  --gutter: 0.75rem;
+  --gutter-left: max(var(--gutter), env(safe-area-inset-left));
+  --gutter-right: max(var(--gutter), env(safe-area-inset-right));
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 0 12px calc(24px + env(safe-area-inset-bottom));
+  padding: 0 var(--gutter-right) calc(1.5rem + env(safe-area-inset-bottom)) var(--gutter-left);
 }
 
 @media (min-width: 640px) {
-  .main { padding: 0 20px 28px; }
+  .main { --gutter: 1.25rem; padding-bottom: 1.75rem; }
 }
 
 @media (min-width: 1024px) {
-  .main { padding: 0 24px 28px 20px; }
+  .main { padding: 0 1.5rem 1.75rem 1.25rem; }
 }
 
 .content { display: flex; flex-direction: column; min-width: 0; }
 .content > * + * { margin-top: var(--gap); }
 .content > .mb-3 + * { margin-top: 0; }
 
-/* ---------------- Шапка ---------------- */
-
-.topbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--topbar-h);
-  padding: 10px 0;
+/* Страница-приложение (менеджер файлов): колонка ровно в окно, и прокручивается не
+   документ, а блоки страницы — шапка и инструменты остаются на месте. */
+.main--fit {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 32.5rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
 }
 
-/* На телефоне шапка липнет к верху: бургер всегда под рукой.
-   Размытие тут допустимо — внутри шапки нет всплывающих меню. */
+.main--fit .content { flex: 1 1 auto; min-height: 0; }
+
+@media (min-width: 640px) {
+  /* Низ вровень с сайдбаром: у него поле 16px. */
+  .main--fit { padding-bottom: 1rem; }
+}
+
+/* Низкий экран (телефон лёжа): вписать список в высоту некуда — страница растёт
+   и листается целиком, без второй прокрутки внутри неё. */
+@media (max-height: 519.98px) {
+  .main--fit { height: auto; min-height: 0; }
+}
+
+/* ---------------- Шапка ----------------
+   Отдельный блок, липкий на любой ширине: от lg — карточка в ряд с сайдбаром, верхом
+   по одной линии с ним; уже lg — панель во всю ширину с бургером. Внутри — заголовок
+   страницы, часовой пояс и меню настроек (тема, язык). */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--topbar-h);
+  background: var(--white);
+  color: var(--dark);
+}
+
+/* Шапка липнет: фокус и переход по якорю не должны прятать элемент под ней. */
+html { scroll-padding-top: calc(var(--topbar-h) + 1rem + env(safe-area-inset-top)); }
+
+/* Размытие тут допустимо: шапка не предок содержимого, а меню настроек — в портале. */
 @media (max-width: 1023.98px) {
   .topbar {
-    position: sticky;
-    top: 0;
-    z-index: var(--z-sticky);
-    margin: 0 -12px;
-    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
-    background: color-mix(in srgb, var(--bg) 80%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    margin: 0 calc(-1 * var(--gutter-right)) 0.75rem calc(-1 * var(--gutter-left));
+    padding: calc(0.5rem + env(safe-area-inset-top)) max(0.375rem, env(safe-area-inset-right)) 0.5rem max(0.375rem, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--white) 90%, transparent);
+    -webkit-backdrop-filter: blur(0.75rem);
+    backdrop-filter: blur(0.75rem);
+    box-shadow: 0 1px 0 var(--gray-2);
   }
 }
 
 @media (min-width: 640px) and (max-width: 1023.98px) {
-  .topbar { margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+  .topbar {
+    margin: 0 calc(-1 * var(--gutter-right)) var(--gap) calc(-1 * var(--gutter-left));
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
 }
+
+/* Пелена за прилипшей карточкой — только от lg, где над карточкой есть щель. */
+.topbar-veil { display: none; }
 
 @media (min-width: 1024px) {
-  .topbar { min-height: 76px; padding: 22px 0 14px; gap: 14px; }
-}
+  html { scroll-padding-top: 7.25rem; }
 
-.topbar__text { min-width: 0; flex: 1 1 auto; }
+  .topbar {
+    top: 1rem;
+    margin: 1rem 0 var(--gap);
+    padding: 0.625rem 0.75rem 0.625rem 1.5rem;
+    min-height: 4.25rem;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* От верха окна до низа карточки и на всю колонку: страница проезжает под ней
+     размытой, в тон фона, а не мелькает в щели над карточкой и у скруглённых углов;
+     ниже карточки пелена тает. Отдельный слой, а не псевдоэлемент шапки: у липкой
+     шапки свой контекст наложения, и Safari размывал бы в нём пустоту — сквозь щель
+     были видны тёмные карточки. Тон плотный (88%): и там, где размытия нет вовсе,
+     сквозь пелену проступает лишь светлая дымка. Пока страница стоит, пелены нет. */
+  .topbar-veil {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-w);
+    right: 0;
+    height: 6.5rem;
+    z-index: var(--z-sticky);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(1rem);
+    backdrop-filter: blur(1rem);
+    -webkit-mask-image: linear-gradient(to bottom, #000 5.25rem, transparent);
+    mask-image: linear-gradient(to bottom, #000 5.25rem, transparent);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .topbar-veil.is-on { opacity: 1; visibility: visible; transition: opacity 0.2s ease; }
+}
 
 .topbar__title {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 0.625rem;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 640px) {
-  .topbar__title { font-size: var(--fs-2xl); }
 }
 
 @media (min-width: 1024px) {
-  .topbar__title { font-size: var(--fs-3xl); }
+  .topbar__title { font-size: var(--fs-2xl); }
 }
 
-.topbar__title .tone { font-size: var(--fs-xs); }
+/* Длинное имя бакета — в одну строку с многоточием: шапка не растёт в высоту. */
+.topbar__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar__title .tone { flex: 0 0 auto; font-size: var(--fs-xs); }
+.topbar__prefs[data-state="open"] { background: var(--gray-2); }
+.dropdown__menu--prefs { min-width: 14.375rem; }
 
-.topbar__subtitle {
+/* Фоновые загрузки: значок с процентом слева от пояса, список — по нажатию. */
+.topbar__uploads { flex: 0 0 auto; height: var(--h-ctl-sm); padding: 0 0.75rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.topbar__uploads .icon { width: 1rem; height: 1rem; }
+.topbar__uploads:hover, .topbar__uploads[data-state="open"] { box-shadow: inset 0 0 0 1.5px currentColor; }
+.dropdown__menu.uploads { width: min(26.25rem, calc(100vw - 1rem)); padding: 0.75rem; }
+.uploads__head { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; padding: 0 0.25rem 0.625rem; font-weight: 600; }
+.uploads__list { max-height: min(23.75rem, 60vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.uploads__where { color: var(--brand); }
+.uploads__where:hover { text-decoration: underline; }
+.progress__bar.uploads__bar { background: var(--ok); }
+.uploads__error { grid-column: 1 / -1; padding: 0.25rem 0.25rem 2px; font-size: var(--fs-sm); color: var(--danger); }
+.uploads__empty { padding: 1rem 0.25rem; text-align: center; font-size: var(--fs-md); color: var(--gray-5); }
+
+/* Код языка — на месте значка: той же ширины и так же приглушён до выбора. */
+.dropdown__code {
+  width: 1rem;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Часовой пояс — в нём считаются сутки статистики. Уже sm рядом с заголовком ему
+   не хватает места. */
+.topbar__tz {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  height: var(--h-ctl-sm);
+  padding: 0 0.75rem;
+  border-radius: var(--r-pill);
+  background: var(--gray-1);
   color: var(--gray-6);
-  font-size: var(--fs-md);
-  margin-top: 2px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
 }
 
-.topbar__tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+@media (min-width: 640px) {
+  .topbar__tz { display: inline-flex; }
+}
 
 .icon-btn.burger { display: inline-flex; }
 
 @media (min-width: 1024px) {
   .icon-btn.burger { display: none; }
-}
-
-.tzchip {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  height: var(--h-ctl);
-  padding: 0 14px;
-  border-radius: var(--r-pill);
-  background: var(--white);
-  color: var(--gray-6);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: default;
-  box-shadow: var(--shadow-sm);
-}
-
-@media (min-width: 640px) {
-  .tzchip { display: inline-flex; }
 }
 
 /* ---------------- Модальные окна ----------------
@@ -284,29 +515,46 @@ dialog.modal {
   color: var(--dark);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow);
-  width: min(100% - 32px, var(--modal-w, 460px));
+  width: min(100% - 2rem, var(--modal-w, 28.75rem));
   max-width: none;
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   overflow: visible;
+  /* Фокус само окно получает только из Modal.vue — на сенсорном экране вместо крестика. */
+  outline: none;
+}
+
+/* Вход и уход — переменные: варианту (шторке, карточке файла) хватает задать свои, и
+   порядок правил ничего не решает. Modal.vue ставит [data-closing] и закрывает <dialog>,
+   когда анимация ухода доиграла. */
+:where(dialog.modal) {
+  --modal-in: modal-in 0.2s ease;
+  --modal-out: modal-out 0.16s ease;
 }
 
 dialog.modal[open] {
   display: flex;
   flex-direction: column;
-  animation: modal-in 0.2s ease;
+  animation: var(--modal-in);
 }
 
 dialog.modal::backdrop {
   background: var(--scrim);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(0.1875rem);
+  backdrop-filter: blur(0.1875rem);
+  animation: backdrop-in 0.2s ease;
 }
 
-.modal--sm { --modal-w: 360px; }
-.modal--token { --modal-w: 640px; }
-.modal--upload { --modal-w: 760px; }
-.modal--cache { --modal-w: 860px; }
+dialog.modal[data-closing] { animation: var(--modal-out) forwards; }
+dialog.modal[data-closing]::backdrop { animation: backdrop-out 0.22s ease forwards; }
+
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes backdrop-out { to { opacity: 0; } }
+
+.modal--sm { --modal-w: 22.5rem; }
+.modal--token { --modal-w: 40rem; }
+.modal--upload { --modal-w: 47.5rem; }
+.modal--cache { --modal-w: 53.75rem; }
 
 .modal__inner {
   display: flex;
@@ -319,15 +567,15 @@ dialog.modal::backdrop {
 .modal__header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 20px var(--pad-card) 0;
+  gap: 0.75rem;
+  padding: 1.25rem var(--pad-card) 0;
   flex: 0 0 auto;
 }
 
 .modal__icon {
-  width: 36px; height: 36px;
+  width: 2.25rem; height: 2.25rem;
   padding: 0;
-  border-radius: 11px;
+  border-radius: 0.6875rem;
   justify-content: center;
   flex: 0 0 auto;
 }
@@ -347,20 +595,20 @@ dialog.modal::backdrop {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 12px var(--pad-card) 20px;
+  padding: 0.75rem var(--pad-card) 1.25rem;
   scrollbar-width: thin;
 }
 
 .modal__text { color: var(--gray-6); font-size: var(--fs-base); }
-.modal__text + .stack, .modal__text + .cache-grid { margin-top: 16px; }
+.modal__text + .stack, .modal__text + .cache-grid { margin-top: 1rem; }
 
 .modal__footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 0.625rem;
   flex-wrap: wrap;
-  padding: 14px var(--pad-card) 20px;
+  padding: 0.875rem var(--pad-card) 1.25rem;
   border-top: 1px solid var(--gray-2);
   flex: 0 0 auto;
 }
@@ -372,8 +620,12 @@ dialog.modal::backdrop {
 }
 
 @keyframes modal-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes modal-out {
+  to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
 }
 
 /* Уже md: любая модалка — шторка снизу на всю ширину. */
@@ -382,45 +634,61 @@ dialog.modal::backdrop {
     width: 100%;
     margin: auto 0 0;
     border-radius: var(--r-lg) var(--r-lg) 0 0;
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
   }
 
-  dialog.modal[open] { animation: sheet-in 0.22s ease; }
+  :where(dialog.modal) { --modal-in: sheet-in 0.22s ease; --modal-out: sheet-out 0.2s ease-in; }
 
-  .modal__footer { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .modal__footer { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
 
-  /* Большие формы и карточка файла — во весь экран, с постоянным футером. */
-  .modal--full, .modal--drawer {
+  /* Большие формы и карточка файла — во весь экран, с постоянным футером. С `dialog`:
+     без него правило проигрывало `dialog.modal` по весу и не срабатывало. */
+  dialog.modal--full, dialog.modal--drawer {
     height: 100vh;
     height: 100dvh;
     max-height: none;
     border-radius: 0;
   }
-  .modal--full .modal__header, .modal--drawer .modal__header { padding-top: calc(16px + env(safe-area-inset-top)); }
+  .modal--full .modal__header, .modal--drawer .modal__header { padding-top: calc(1rem + env(safe-area-inset-top)); }
 }
 
 @keyframes sheet-in {
-  from { opacity: 0; transform: translateY(32px); }
+  from { opacity: 0; transform: translateY(2rem); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes sheet-out {
+  to { transform: translateY(100%); }
 }
 
 /* От md: карточка файла — панель у правого края. */
 @media (min-width: 768px) {
-  .modal--drawer {
-    width: min(520px, 100% - 32px);
+  dialog.modal--drawer {
+    width: min(32.5rem, 100% - 2rem);
     height: 100vh;
     height: 100dvh;
     max-height: none;
     margin: 0 0 0 auto;
     border-radius: var(--r-lg) 0 0 var(--r-lg);
+    /* У правого края экрана: телефон боком прячет под «чёлку» и его. */
+    padding-right: env(safe-area-inset-right);
   }
-  .modal--drawer[open] { animation: drawer-in 0.24s ease; }
+}
+
+/* Карточка файла въезжает от правого края и туда же уезжает — без растворения, на любой ширине. */
+.modal--drawer {
+  --modal-in: drawer-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  --modal-out: drawer-out 0.24s cubic-bezier(0.4, 0, 1, 1);
 }
 
 @keyframes drawer-in {
-  from { opacity: 0; transform: translateX(32px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+@keyframes drawer-out {
+  to { transform: translateX(100%); }
 }
 
 /* ---------------- Всплывающие слои (меню, селекты) ----------------
@@ -433,14 +701,14 @@ dialog.modal::backdrop {
   position: fixed;
   top: auto; right: auto; bottom: auto; left: auto;
   z-index: var(--z-popover);
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   animation: menu-in 0.12s ease;
 }
 
 @keyframes menu-in {
-  from { opacity: 0; transform: translateY(-4px); }
+  from { opacity: 0; transform: translateY(-0.25rem); }
   to { opacity: 1; transform: none; }
 }
 
@@ -454,7 +722,7 @@ dialog.modal::backdrop {
   max-height: min(70vh, 70dvh);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   border: 0;
-  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
   background: transparent;
   box-shadow: none;
   animation: sheet-in 0.2s ease;
@@ -484,8 +752,8 @@ dialog.modal::backdrop {
 
 .is-sheet .dropdown__item,
 .is-sheet .cselect__option {
-  min-height: 48px;
-  padding: 12px 14px;
+  min-height: 3rem;
+  padding: 0.75rem 0.875rem;
   font-size: 1rem;
   border-radius: var(--r-md);
 }
@@ -495,9 +763,9 @@ dialog.modal::backdrop {
 .ttip {
   position: fixed;
   z-index: var(--z-tip);
-  min-width: 160px;
-  max-width: min(320px, calc(100vw - 16px));
-  padding: 10px 12px;
+  min-width: 10rem;
+  max-width: min(20rem, calc(100vw - 1rem));
+  padding: 0.625rem 0.75rem;
   border-radius: var(--r-sm);
   background: var(--ink);
   color: #fff;
@@ -508,9 +776,9 @@ dialog.modal::backdrop {
 }
 .ttip.is-open { opacity: 1; }
 
-.ttip__title { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.65); margin-bottom: 6px; }
-.ttip__row { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); line-height: 1.7; }
-.ttip__dot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 auto; }
+.ttip__title { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.65); margin-bottom: 0.375rem; }
+.ttip__row { display: flex; align-items: center; gap: 0.5rem; font-size: var(--fs-md); line-height: 1.7; }
+.ttip__dot { width: 0.5rem; height: 0.5rem; border-radius: 2px; flex: 0 0 auto; }
 .ttip__name { color: rgba(255, 255, 255, 0.8); }
 .ttip__value { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -519,7 +787,7 @@ dialog.modal::backdrop {
 
 .toasts {
   position: fixed;
-  inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+  inset: auto max(0.75rem, env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
   z-index: var(--z-toast);
   margin: 0;
   padding: 0;
@@ -533,26 +801,45 @@ dialog.modal::backdrop {
   color: inherit;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
   pointer-events: none;
 }
 
 .toasts:empty { display: none; }
 
 @media (min-width: 640px) {
-  .toasts { inset: auto 24px 24px auto; width: 360px; }
+  .toasts { inset: auto 1.5rem 1.5rem auto; width: 22.5rem; }
+}
+
+/* Окно открыто, а места мало: на телефоне шторка снизу, лёжа — окно во всю высоту. Тост
+   внизу ложился на их кнопки («Проверьте поля формы» закрывал «Создать» на четыре
+   секунды), поэтому, пока открыто окно (pushDialog ставит html[data-scroll-lock]),
+   тосты — у верхнего края. */
+@media (max-width: 767.98px), (max-height: 519.98px) {
+  html[data-scroll-lock] .toasts { top: calc(0.75rem + env(safe-area-inset-top)); bottom: auto; }
+}
+
+/* Уже md окно во весь экран, да и высокая шторка доходит до верха, а справа в её шапке
+   крестик — тост его не закрывает. */
+@media (max-width: 767.98px) {
+  html[data-scroll-lock] .toasts { right: calc(max(0.75rem, env(safe-area-inset-right)) + var(--h-ctl-sm) + 0.75rem); }
+}
+
+/* Лёжа крестик — в правом верхнем углу окна: тосты слева. */
+@media (min-width: 640px) and (max-height: 519.98px) {
+  html[data-scroll-lock] .toasts { left: max(1.5rem, env(safe-area-inset-left)); right: auto; }
 }
 
 .toast {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 14px 14px 14px 16px;
+  gap: 0.625rem;
+  padding: 0.875rem 0.875rem 0.875rem 1rem;
   border-radius: var(--r-md);
   background: var(--white);
   color: var(--dark);
   border: 1px solid var(--gray-2);
-  border-left: 4px solid var(--gray-4);
+  border-left: 0.25rem solid var(--gray-4);
   box-shadow: var(--shadow);
   font-size: var(--fs-base);
   pointer-events: auto;
@@ -577,23 +864,23 @@ dialog.modal::backdrop {
   color: var(--brand);
   font-weight: 600;
   font-size: var(--fs-sm);
-  padding: 6px 8px;
+  padding: 0.375rem 0.5rem;
   border-radius: var(--r-sm);
   white-space: nowrap;
-  min-height: 32px;
+  min-height: 2rem;
 }
 .toast__action:hover { background: var(--brand-soft); }
 
 .toast__close {
   display: grid;
   place-items: center;
-  width: 32px; height: 32px;
-  margin: -6px -6px -6px 0;
+  width: 2rem; height: 2rem;
+  margin: -0.375rem -0.375rem -0.375rem 0;
   border-radius: 50%;
   color: var(--gray-5);
   flex: 0 0 auto;
 }
 .toast__close:hover { background: var(--gray-2); color: var(--dark); }
 
-@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes toast-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(0.5rem); } }

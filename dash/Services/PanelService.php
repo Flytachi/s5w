@@ -12,13 +12,13 @@ use Dash\Responses\BucketOverviewView;
 use Dash\Responses\CountedPageView;
 use Dash\Responses\DashboardView;
 use Dash\Responses\FilePageView;
-use Dash\Responses\FolderCardView;
 use Dash\Responses\TrafficView;
 use Flytachi\Winter\DI\Attribute\Autowired;
 use Flytachi\Winter\DI\Attribute\Singleton;
 use Main\Dto\CacheVisibility;
 use Main\Services\Buckets\BucketService;
 use Main\Services\Files\FileService;
+use Main\Services\Updates\UpdateService;
 
 /**
  * The panel's summaries that belong to no single entity: the dashboard, a bucket's
@@ -49,18 +49,23 @@ final class PanelService
     #[Autowired]
     private FileService $fileService;
 
+    #[Autowired]
+    private UpdateService $updateService;
+
     /**
      * What the panel cannot know by itself: where the client API and delivery live.
      * `configured` is false when PUBLIC_BASE_URL is unset and the address is a guess from
      * the request — the panel says so.
      *
-     * @return array{baseUrl: string, configured: bool}
+     * @return array{baseUrl: string, configured: bool, version: string, update: ?string}
      */
     public function info(string $baseUrl): array
     {
         return [
             'baseUrl' => $baseUrl,
             'configured' => (string) env('PUBLIC_BASE_URL', '') !== '',
+            'version' => $this->updateService->version(),
+            'update' => $this->updateService->available(),
         ];
     }
 
@@ -82,14 +87,6 @@ final class PanelService
             $this->bucketStatsService->folderCards($bucketId),
             $card->files,
         );
-    }
-
-    /** @return list<FolderCardView> */
-    public function folders(string $bucketId): array
-    {
-        $this->bucketService->get($bucketId);
-
-        return $this->bucketStatsService->folderCards($bucketId);
     }
 
     public function tokenPage(string $bucketId, TokenListRequest $request): CountedPageView

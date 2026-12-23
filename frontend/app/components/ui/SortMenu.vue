@@ -9,10 +9,10 @@ const current = computed(() => props.options.find((o) => o.key === props.sort)?.
 <template>
   <UiRowMenu :class="menuClass" align="end">
     <template #trigger>
-      <button type="button" class="btn btn--ghost btn--sm" :class="menuClass">
+      <button type="button" class="btn btn--ghost btn--sm" :class="menuClass" :aria-label="current">
         <UiIcon name="sort" size="sm" />
-        <span>{{ current }}</span><span class="text-muted" aria-hidden="true">{{ desc ? '↓' : '↑' }}</span>
-        <UiIcon name="chevron-down" size="sm" />
+        <span class="btn__label">{{ current }}</span><span class="text-muted" aria-hidden="true">{{ desc ? '↓' : '↑' }}</span>
+        <UiIcon name="chevron-down" size="sm" class="btn__chev" />
       </button>
     </template>
     <div class="dropdown__menu--check">

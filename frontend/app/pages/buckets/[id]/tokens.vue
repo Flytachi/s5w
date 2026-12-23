@@ -3,7 +3,7 @@ import type { AccessToken, AccessTokenSecret, CountedPage, TokenCounts } from '~
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
-const { t, num, ago, left } = useLang()
+const { t, plural, num, ago, left } = useLang()
 useBucketHeader()
 const info = useInfo()
 
@@ -114,13 +114,18 @@ async function remove(token: AccessToken) {
 
     <div class="card panel panel--tokens">
       <div class="card__header">
-        <div><h2 class="card__title">{{ t('tokens.title') }}</h2></div>
+        <div>
+          <h2 class="card__title">{{ t('tokens.title') }}</h2>
+          <div class="card__subtitle">
+            {{ plural('tokens.count', data.meta.total) }} {{ t(searching ? 'tokens.inSearch' : 'tokens.about') }}
+          </div>
+        </div>
         <div class="card__spacer" />
         <div class="panel__tools">
           <UiSearch :value="query.search" :placeholder="t('tokens.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
-          <UiSortMenu menu-class="only-md" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
-          <button type="button" class="btn btn--primary btn--sm" @click="issueOpen = true">
-            <UiIcon name="plus" size="sm" /> <span>{{ t('tokens.issue') }}</span>
+          <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
+          <button type="button" class="btn btn--primary btn--sm" :aria-label="t('tokens.issue')" @click="issueOpen = true">
+            <UiIcon name="plus" size="sm" /> <span class="btn__label">{{ t('tokens.issue') }}</span>
           </button>
         </div>
       </div>

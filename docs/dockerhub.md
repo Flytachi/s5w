@@ -68,6 +68,7 @@ Everything stateful lives in **one volume**, `/var/lib/s5w`:
   postgresql/        the PostgreSQL cluster — metadata
   buckets/           files, one directory per bucket
   staging/           unfinished chunked uploads
+  previews/          small copies of images for the panel, made again when missing
   .runtime_secrets   the WINTER_KEY generated on the first start
 ```
 
@@ -87,6 +88,7 @@ backs up the whole service — stop the container and archive it.
 | `CACHE_DEFAULT_MAX_AGE` | `86400` | Default `max-age` of the shared (CDN) cache. |
 | `CACHE_PRIVATE_MAX_AGE` | `0` | Default `max-age` of the private (browser) cache. |
 | `LOG_LEVEL` | `critical` | `debug` · `info` · `notice` · `warning` · `error` · `critical`. Set `info` for the usual log. |
+| `UPDATE_CHECK` | `true` | Once a day the service asks Docker Hub for the list of its versions, and the panel says when a newer one is out. `false` — it asks nobody. |
 | `SERVER_MEMORY_LIMIT` | `512M` | Memory ceiling of an application worker. |
 | `WINTER_KEY` | _(generated)_ | Key that signs temporary links; generated on the first start and kept in the volume. |
 

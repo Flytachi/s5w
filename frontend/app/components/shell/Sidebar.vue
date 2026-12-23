@@ -1,27 +1,38 @@
 <script setup lang="ts">
+import type { Lang } from '~/composables/useLang'
+
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
-const { t } = useLang()
-const route = useRoute()
-const { buckets } = useBuckets()
+const { t, lang } = useLang()
+const info = useInfo()
 
-const bucketId = computed(() => (typeof route.params.id === 'string' ? route.params.id : null))
-const bucket = computed(() => buckets.value.find((b) => b.id === bucketId.value) ?? null)
-const base = computed(() => '/buckets/' + bucketId.value)
-const section = computed(() => {
-  const last = route.path.split('/')[3]
-  return ['files', 'tokens', 'links', 'stats'].includes(last ?? '') ? (last as string) : 'overview'
+// The project's own documentation, in the panel's language.
+const DOCS: Record<Lang, string> = {
+  en: 'https://winterframe.net/apps/s5w',
+  ru: 'https://winterframe.net/ru/apps/s5w/overview',
+}
+
+// The version leads to its own section of the page of updates; a build that is not a release
+// is "dev" and leads to the page itself.
+const version = computed(() => {
+  const name = info.value?.version
+  if (!name) return null
+  if (name === 'dev') return { name, dev: true, href: updatesPage(lang.value), hint: t('nav.devBuild') }
+  return { name: `v${name}`, dev: false, href: updatesPage(lang.value, name), hint: t('nav.whatsNew') }
 })
-
-const sections = [
-  { key: 'overview', path: '', icon: 'grid' },
-  { key: 'files', path: '/files', icon: 'folder' },
-  { key: 'tokens', path: '/tokens', icon: 'key' },
-  { key: 'links', path: '/links', icon: 'link' },
-  { key: 'stats', path: '/stats', icon: 'chart' },
-]
+const links = computed(() => [
+  { href: DOCS[lang.value], icon: 'book', label: t('nav.docs') },
+  { href: 'https://github.com/Flytachi/s5w', icon: 'github', label: 'GitHub' },
+  { href: 'https://hub.docker.com/r/flytachi/s5w', icon: 'docker', label: 'Docker Hub' },
+])
 
 async function logout() {
+  const uploads = useUploads()
+  if (uploads.busy.value) {
+    const ok = await confirmDialog({ title: t('uploads.logoutTitle'), html: esc(t('uploads.logoutText')), confirmLabel: t('nav.logout') })
+    if (!ok) return
+  }
+  uploads.dropAll()
   try {
     await api.post('/auth/logout')
   } finally {
@@ -35,9 +46,14 @@ async function logout() {
     <div class="sidebar__top">
       <NuxtLink class="sidebar__logo" to="/">
         <svg class="sidebar__logo-mark"><use href="/icons.svg#i-logo" /></svg>
-        s5w
+        <span>S5W</span>
       </NuxtLink>
-      <button type="button" class="icon-btn icon-btn--ghost sidebar__close" :aria-label="t('a11y.closeMenu')" @click="emit('close')">
+      <a
+        v-if="version" class="sidebar__version" :class="{ 'sidebar__version--dev': version.dev }"
+        :href="version.href" target="_blank" rel="noopener"
+        :data-hint="version.hint" :aria-label="`${version.name}: ${version.hint} (${t('nav.newTab')})`"
+      >{{ version.name }}</a>
+      <button type="button" class="icon-btn icon-btn--ghost sidebar__close" :aria-label="t('a11y.closeMenu')" :data-hint="t('a11y.closeMenu')" @click="emit('close')">
         <UiIcon name="x" />
       </button>
     </div>
@@ -51,28 +67,20 @@ async function logout() {
       </NuxtLink>
     </nav>
 
-    <ShellBucketSwitch :current="bucketId" :section="section" />
+    <ShellBucketTree />
 
-    <p v-if="!bucketId" class="sidebar__hint">{{ t('bucket.pick') }}</p>
-    <template v-else>
-      <nav class="nav-sub" :aria-label="t('a11y.bucketSections')">
-        <NuxtLink
-          v-for="item in sections"
-          :key="item.key"
-          class="nav-item"
-          exact-active-class="active"
-          :to="base + item.path"
-        >
-          <UiIcon :name="item.icon" /> <span>{{ t('nav.' + item.key) }}</span>
-        </NuxtLink>
-      </nav>
-      <UiQuota v-if="bucket" class="sidebar__quota" :used="bucket.bytes.used" :quota="bucket.bytes.quota" />
-    </template>
+    <ShellUpdateNote />
 
     <div class="sidebar__footer">
-      <button type="button" class="nav-item" @click="logout">
+      <button type="button" class="nav-item sidebar__logout" @click="logout">
         <UiIcon name="logout" /> <span>{{ t('nav.logout') }}</span>
       </button>
+      <a
+        v-for="link in links" :key="link.icon" class="icon-btn icon-btn--ghost icon-btn--sm sidebar__link"
+        :href="link.href" target="_blank" rel="noopener" :data-hint="link.label" :aria-label="`${link.label} (${t('nav.newTab')})`"
+      >
+        <UiIcon :name="link.icon" />
+      </a>
     </div>
   </aside>
 </template>

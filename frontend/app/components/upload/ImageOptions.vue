@@ -41,17 +41,21 @@ const parts = computed(() => {
   if (o.compress) out.push(t('image.sum.quality', { n: o.quality }))
   return out
 })
+const summary = computed(() => `${t('image.title')}: ${parts.value.length ? parts.value.join(' · ') : t('image.asIs')}`)
 </script>
 
 <template>
-  <div class="fold fold--inline mt-2" :class="{ 'is-open': expanded, 'is-set': parts.length > 0 }" data-image-options>
-    <button type="button" class="fold__head" :aria-expanded="expanded" @click="expanded = !expanded">
+  <!-- Two cells of the file's row: the button stands in it, the settings open under it. -->
+  <div class="upload-options" data-image-options>
+    <button
+      type="button" class="upload-options__btn" :class="{ 'is-set': parts.length > 0, 'is-open': expanded }"
+      :aria-expanded="expanded" :aria-label="summary" :data-hint="summary" @click="expanded = !expanded"
+    >
       <UiIcon name="crop" size="sm" />
-      <span class="fold__title">{{ t('image.title') }}</span>
-      <span class="fold__note">{{ parts.length ? parts.join(' · ') : t('image.asIs') }}</span>
-      <UiIcon name="chevron-down" size="sm" class="fold__chev" />
+      <span class="upload-options__text">{{ parts.length ? parts.join(' · ') : t('image.title') }}</span>
+      <UiIcon name="chevron-down" size="sm" class="upload-options__chev" />
     </button>
-    <div v-show="expanded" class="fold__body">
+    <div v-show="expanded" class="upload-options__body">
       <div class="stack">
         <div class="opt">
           <label class="switch">

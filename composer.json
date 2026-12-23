@@ -1,6 +1,6 @@
 {
     "name": "flytachi/s5w",
-    "description": "My Project s5w",
+    "description": "Self-hosted file storage and CDN in a single container: upload API, delivery, temporary links and an admin panel.",
     "type": "project",
     "license": "Apache-2.0",
     "autoload": {
@@ -14,6 +14,7 @@
         "php": ">=8.5",
         "flytachi/winter-kernel": "^4.8",
         "flytachi/winter-ppa": "^2.0",
+        "flytachi/winter-cast": "^2.0",
         "flytachi/winter-service-postgres": "^1.0",
         "flytachi/winter-front-nuxt": "^1.0",
         "monolog/monolog": "@stable",

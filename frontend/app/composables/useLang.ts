@@ -77,10 +77,26 @@ export function left(value: string | null): string {
   return t('time.soon')
 }
 
+// A formatter per language and shape: toLocaleDateString with options builds a new one
+// every call, and a chart formats a date per column.
+const formatters = new Map<string, Intl.DateTimeFormat>()
+
 /** A calendar day `YYYY-MM-DD` in the viewer's language. */
 export function day(value: string, options: Intl.DateTimeFormatOptions): string {
   const date = new Date(value + 'T00:00:00')
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale.value, options)
+  if (Number.isNaN(date.getTime())) return value
+  const key = locale.value + JSON.stringify(options)
+  let format = formatters.get(key)
+  if (!format) formatters.set(key, (format = new Intl.DateTimeFormat(locale.value, options)))
+  return format.format(date)
+}
+
+/** "24 Nov — 23 Dec". The years are named only when they are not the current one. */
+export function days(from: string, to: string): string {
+  const year = String(new Date().getFullYear())
+  const withYear = !from.startsWith(year) || !to.startsWith(year)
+  const name = (value: string) => day(value, { day: 'numeric', month: 'short', ...(withYear && { year: 'numeric' }) }).replace(/\s*г\.$/, '')
+  return from === to ? name(from) : `${name(from)} — ${name(to)}`
 }
 
 export function setLang(next: Lang): void {
@@ -91,5 +107,5 @@ export function setLang(next: Lang): void {
 }
 
 export function useLang() {
-  return { lang: readonly(lang), langs: LANGS, t, plural, num, bytes, ago, left, day, setLang }
+  return { lang: readonly(lang), langs: LANGS, t, plural, num, bytes, ago, left, day, days, setLang }
 }

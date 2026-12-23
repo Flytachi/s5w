@@ -11,7 +11,7 @@ const ttl = ref<number>(3600)
 const disposition = ref(0)
 const maxDownloads = ref<number | null>(null)
 const note = ref('')
-const revocable = ref(false)
+const revocable = ref(true)
 const ttls = computed(() => [
   { value: 300, label: t('modal.link.min5') },
   { value: 900, label: t('modal.link.min15') },
@@ -21,9 +21,9 @@ const ttls = computed(() => [
   { value: 604800, label: t('retention.WEEK') },
   { value: 2592000, label: t('retention.MONTH') },
 ])
-// A long link without a row in the database closes only together with all the others:
-// better said before it is issued than after.
-const warn = computed(() => !revocable.value && maxDownloads.value === null && ttl.value >= 604800)
+// Neither revocable nor limited, a link has no row in the database: no list shows it, it
+// closes only together with all the others, and there is nowhere to keep its note.
+const unlisted = computed(() => !revocable.value && maxDownloads.value === null)
 
 watch(open, (value) => {
   if (!value) return
@@ -31,7 +31,7 @@ watch(open, (value) => {
   disposition.value = 0
   maxDownloads.value = null
   note.value = ''
-  revocable.value = false
+  revocable.value = true
 })
 
 async function issue() {
@@ -43,7 +43,7 @@ async function issue() {
       ttl: ttl.value,
       disposition: disposition.value,
       maxDownloads: maxDownloads.value,
-      note: note.value.trim(),
+      note: unlisted.value ? '' : note.value.trim(),
       revocable: revocable.value,
     })
   })
@@ -73,9 +73,6 @@ async function issue() {
           <UiField :label="t('modal.link.limit')" for="link-max" :hint="t('modal.link.limitHint')" :error="errors.maxDownloads">
             <UiNumberInput id="link-max" v-model="maxDownloads" :min="1" :placeholder="t('link.noLimit')" :invalid="!!errors.maxDownloads" />
           </UiField>
-          <UiField :label="t('table.note')" for="link-note" :hint="t('modal.link.noteHint')" :error="errors.note">
-            <input id="link-note" v-model="note" class="input" :placeholder="t('modal.link.notePlaceholder')" autocomplete="off">
-          </UiField>
           <label class="check">
             <input v-model="revocable" type="checkbox" name="revocable">
             <span class="check__box"><UiIcon name="check" /></span>
@@ -84,10 +81,13 @@ async function issue() {
               <span class="opt__hint">{{ t('modal.link.revocableHint') }}</span>
             </span>
           </label>
-          <div v-if="warn" class="alert alert--outline">
+          <div v-if="unlisted" class="alert alert--outline">
             <UiIcon name="info" />
-            <div class="alert__body"><div class="alert__text">{{ t('modal.link.warn') }}</div></div>
+            <div class="alert__body"><div class="alert__text">{{ t('modal.link.unlisted') }}</div></div>
           </div>
+          <UiField :class="{ 'is-off': unlisted }" :label="t('table.note')" for="link-note" :hint="t('modal.link.noteHint')" :error="errors.note">
+            <input id="link-note" v-model="note" class="input" :disabled="unlisted" :placeholder="t('modal.link.notePlaceholder')" autocomplete="off">
+          </UiField>
         </div>
       </div>
       <footer class="modal__footer">

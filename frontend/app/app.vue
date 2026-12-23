@@ -7,4 +7,5 @@ useHead({ htmlAttrs: { lang } })
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <UiHintHost />
 </template>

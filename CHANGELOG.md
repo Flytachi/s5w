@@ -10,6 +10,66 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 ## [Unreleased]
 
+### Added
+
+- **Image previews in the panel's tiles**, private files included. The small copies are made on the
+  first showing and kept in `previews/` on the volume; they count neither towards the bucket's quota
+  nor its traffic. Those not shown for 30 days are removed nightly.
+- **A viewer in the panel:** a click on a file shows it — pictures, video, audio, text, PDF — and
+  the arrows walk the list; anything else is offered as a download. Viewing or downloading through
+  the panel is not counted in the bucket's statistics, and private files no longer need a temporary
+  link for it. The file's card has a button to it in place of its own small preview.
+
+- **The panel says when a newer version is out:** a note above "Sign out" with a link to what is new
+  in it, hidden by its cross until the next version. Once a day the service asks Docker Hub for the
+  list of its versions; `UPDATE_CHECK=false` turns this off, and without the internet nothing
+  changes.
+
+### Changed
+
+- **Choosing a folder** on upload and on move: the list has a search, and shows which folders are
+  private, keep files for a limited time or have a cache policy of their own.
+- **The sidebar** is denser: every bucket you open stays unfolded, as a card of its own, a folded one
+  says how full it is, folders are no longer listed, and a bucket's icon has the colour of its
+  status. The used space follows uploads and deletions at once.
+  Below it, a link to the image on Docker Hub.
+- **The version by the logo** is that of the image, taken from its release tag, and opens what
+  is new in it; a build that is not a release says `dev`.
+- **The panel's size** follows the window: from 1600px wide it grows, up to 120% at 2560px. If you
+  zoomed the browser in, reset the zoom.
+- **Menus and dialogs** are smaller under a mouse, in step with the list they are opened from.
+- **One set of sizes** across the panel, that of the files' list: the text of tables is larger, while
+  their rows, the buttons, the fields and the figures are smaller.
+- **Icon buttons name themselves** at once, in the panel's own look, on hover and on keyboard focus.
+- **The files' search finds folders too**, ahead of the files.
+- **Uploads go on in the background:** the header of every page shows how far they are and, on a
+  click, which file goes where, with a cancel and a retry. Closing the tab meanwhile asks first.
+- **Files can be dropped right on the list**, or on a folder in it: the upload dialog opens with
+  them and with that folder chosen.
+- **The upload dialog:** files can be dropped anywhere on the page or pasted (a screenshot too),
+  pictures show themselves, the rows are half as high and go in the order they are uploaded in, and
+  the queue can be cleared at once. Files added during an upload are uploaded too.
+- **Buckets, tokens and links on a phone:** the figures take a line each and the search with its
+  buttons one row, so the list itself starts on the first screen.
+- **A link's note** in the panel stands under the file's name instead of a column of its own, and
+  the file's ID there is copied by a press.
+- **The statistics' period** is two compact controls: 7, 30 or 90 days, and dates of your own in a
+  small window.
+- **The general overview** leads with the space allocated to buckets, names the bucket that is at its
+  limit and opens it; the charts' scales have round numbers.
+- **The overviews:** dates in words, less than 1% is no longer shown as 0%, buttons of the cards
+  line up with their text.
+- **The list of buckets:** a bucket's sign has the colour of its status, as in the sidebar; its ID is
+  copied from the menu; the default cache age moved to a hint.
+- **Files on a phone:** the toolbar keeps to two rows whatever the folder's name, the search is
+  wider and takes the whole row while it is used. The files' count moved to the foot of the list, and
+  the new-folder button to the bucket's menu.
+- **Files on a desktop:** the toolbar is one row from a 1280px window up, with all its controls of
+  one height, and the list's rows are closer together.
+- **The panel's temporary link form:** revoking is on by default, so a new link is in the list.
+  Turned off with no download limit set, the form says at once that the link will be in no list, and
+  the note, which such a link never kept, cannot be typed. The API is as it was.
+
 ## [2.0.0] — 2026-12-17
 
 The 2.0 release: the same service on a new foundation. The client API `/v1`, delivery `/o`, `/p`,

@@ -1,4 +1,4 @@
-// A bucket page's top bar: the bucket's name and status, from the switcher's list.
+// A bucket page's top bar: the bucket's name and status, from the sidebar's list.
 export function useBucketHeader() {
   const route = useRoute()
   const { buckets } = useBuckets()

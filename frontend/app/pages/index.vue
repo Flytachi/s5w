@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import type { Dashboard } from '~/types/panel'
 
-const { t, plural, num, bytes } = useLang()
-usePageHeader(() => ({ titleKey: 'page.dashboard.title', subtitleKey: 'page.dashboard.subtitle' }))
+const { t, plural, num, bytes, days } = useLang()
+usePageHeader(() => ({ titleKey: 'page.dashboard.title' }))
 
 const { data, error, status } = useAsyncData('dashboard', () => api.get<Dashboard>('/panel/dashboard'))
 
 const WINDOW = 30
 const used = computed(() => percentOf(data.value?.buckets.used ?? 0, data.value?.buckets.quota ?? 0))
 const free = computed(() => Math.max(0, (data.value?.buckets.quota ?? 0) - (data.value?.buckets.used ?? 0)))
+// One such bucket is named and opened; several are at the top of the list of quotas below.
+const atLimit = computed(() => {
+  const full = data.value?.buckets.full ?? 0
+  const first = data.value?.fill[0]?.bucket
+  return full === 1 && first
+    ? { text: t('dash.oneAtLimit', { name: first.name }), to: `/buckets/${first.id}` }
+    : { text: plural('dash.atLimit', full), to: { hash: '#quotas' } }
+})
 const dedup = computed(() => {
   const blobs = data.value?.blobs
   const would = (blobs?.stored ?? 0) + (blobs?.saved ?? 0)
@@ -16,6 +24,8 @@ const dedup = computed(() => {
 })
 const egressTrend = computed(() => trendOf(data.value?.traffic.series ?? [], (d) => d.egress))
 const hitsTrend = computed(() => trendOf(data.value?.traffic.series ?? [], (d) => d.deliveries))
+const egressDays = computed(() => (data.value?.traffic.series ?? []).map((d) => d.egress))
+const hitsDays = computed(() => (data.value?.traffic.series ?? []).map((d) => d.deliveries))
 const topEgress = computed(() => Math.max(0, ...(data.value?.top ?? []).map((row) => row.egress)))
 const quietShown = computed(() => (data.value?.quiet ?? []).slice(0, 4))
 const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor(egress / deliveries) : 0)
@@ -38,25 +48,24 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
           <span class="tone">{{ t('dash.ofQuota', { percent: Math.round(used) }) }}</span>
         </div>
 
-        <div class="usage">
-          <div class="usage__part">
-            <span class="usage__label">{{ t('dash.used') }}</span>
-            <span class="usage__value">{{ bytes(data.buckets.used) }}</span>
-          </div>
-          <div class="usage__sep" />
-          <div class="usage__part">
-            <span class="usage__label">{{ t('dash.free') }}</span>
-            <span class="usage__value usage__value--free">{{ bytes(free) }}</span>
-          </div>
+        <!-- Leads with what is promised to buckets: by it one decides whether the server is enough. -->
+        <div class="usage usage--lead">
+          <span class="usage__label">{{ t('dash.allocated') }}</span>
+          <span class="usage__line">
+            <span class="usage__value">{{ bytes(data.buckets.quota) }}</span>
+            <span class="usage__for">{{ t('dash.forBuckets') }} {{ plural('buckets.count', data.buckets.total) }}</span>
+          </span>
         </div>
 
         <UiQuota :used="data.buckets.used" :quota="data.buckets.quota">
-          <span>{{ t('dash.allocated') }} {{ bytes(data.buckets.quota) }}</span>
-          <span>{{ plural('buckets.count', data.buckets.total) }}</span>
+          <span>{{ t('dash.used') }} <b>{{ bytes(data.buckets.used) }}</b></span>
+          <span>{{ t('dash.free') }} <b>{{ bytes(free) }}</b></span>
         </UiQuota>
 
         <div v-if="data.buckets.full > 0" class="mt-2">
-          <span class="tone"><UiIcon name="alert-triangle" /> {{ plural('dash.atLimit', data.buckets.full) }}</span>
+          <NuxtLink class="tone tone--link" :to="atLimit.to">
+            <UiIcon name="alert-triangle" /> {{ atLimit.text }} <UiIcon name="arrow-right" />
+          </NuxtLink>
         </div>
 
         <div class="text-sm mt-3">
@@ -71,6 +80,10 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             <span class="metric__value">{{ bytes(data.traffic.totals.egress) }}</span>
             <UiTrendDelta :trend="egressTrend" />
           </div>
+          <UiSparkline
+            :values="egressDays" :label="t('spark.egress', { days: plural('stats.days', WINDOW) })"
+            :start="plural('stats.days', WINDOW)" :end="t('spark.today')"
+          />
         </div>
         <div class="card">
           <div class="metric">
@@ -78,6 +91,10 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             <span class="metric__value">{{ num(data.traffic.totals.deliveries) }}</span>
             <UiTrendDelta :trend="hitsTrend" />
           </div>
+          <UiSparkline
+            :values="hitsDays" :label="t('spark.deliveries', { days: plural('stats.days', WINDOW) })"
+            :start="plural('stats.days', WINDOW)" :end="t('spark.today')"
+          />
         </div>
       </div>
     </div>
@@ -86,7 +103,7 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
       <div class="card__header">
         <div>
           <div class="card__title">{{ t('dash.traffic') }}</div>
-          <div class="card__subtitle">{{ t('dash.allBuckets') }}, {{ data.traffic.from }} — {{ data.traffic.to }}</div>
+          <div class="card__subtitle">{{ t('dash.allBuckets') }}, {{ days(data.traffic.from, data.traffic.to) }}</div>
         </div>
       </div>
       <UiTrafficChart :series="data.traffic.series">
@@ -118,9 +135,11 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             <span class="tbrank__value">{{ bytes(row.egress) }}</span>
             <span class="tbrank__meter"><i :style="{ width: (topEgress > 0 ? (row.egress / topEgress) * 100 : 0) + '%' }" /></span>
             <span class="tbrank__meta">
-              {{ plural('dash.deliveries', row.deliveries) }}
-              <span class="dot-sep" />{{ bytes(avg(row.egress, row.deliveries)) }} {{ t('dash.perDelivery') }}
-              <span class="dot-sep" />{{ t('dash.received') }} {{ bytes(row.ingress) }}
+              <span class="tbrank__parts">
+                <span>{{ plural('dash.deliveries', row.deliveries) }}</span>
+                <span>{{ bytes(avg(row.egress, row.deliveries)) }} {{ t('dash.perDelivery') }}</span>
+                <span>{{ t('dash.received') }} {{ bytes(row.ingress) }}</span>
+              </span>
             </span>
           </NuxtLink>
         </div>
@@ -131,7 +150,7 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
         </div>
       </div>
 
-      <div class="card">
+      <div id="quotas" class="card">
         <div class="card__header">
           <div>
             <div class="card__title">{{ t('dash.fillTitle') }}</div>
@@ -151,23 +170,23 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
             :to="`/buckets/${card.bucket.id}`"
           >
             <span class="tbrank__name">{{ card.bucket.name }}</span>
-            <span class="tbrank__value">{{ Math.round(percentOf(card.bucket.bytes.used, card.bucket.bytes.quota)) }}%</span>
+            <span class="tbrank__value">{{ percentText(percentOf(card.bucket.bytes.used, card.bucket.bytes.quota)) }}</span>
             <span class="tbrank__meter"><i :style="{ width: percentOf(card.bucket.bytes.used, card.bucket.bytes.quota) + '%' }" /></span>
             <span class="tbrank__meta">
-              {{ bytes(card.bucket.bytes.used) }} {{ t('quota.of') }} {{ bytes(card.bucket.bytes.quota) }}
-              <span class="dot-sep" />{{ plural('files.count', card.files) }}
+              <span class="tbrank__parts">
+                <span>{{ bytes(card.bucket.bytes.used) }} {{ t('quota.of') }} {{ bytes(card.bucket.bytes.quota) }}</span>
+                <span>{{ plural('files.count', card.files) }}</span>
+              </span>
             </span>
           </NuxtLink>
         </div>
       </div>
     </div>
 
-    <div class="grid grid--3">
+    <div class="grid grid--3 dashkv">
       <div class="card">
         <div class="card__header">
           <div class="card__title">{{ t('nav.tokens') }}</div>
-          <div class="card__spacer" />
-          <span class="tone tone--brand"><UiIcon name="key" /> {{ num(data.tokens.active) }}</span>
         </div>
         <dl class="kv">
           <dt>{{ t('dash.tok.total') }}</dt><dd>{{ num(data.tokens.total) }}</dd>
@@ -182,12 +201,10 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
       <div class="card">
         <div class="card__header">
           <div class="card__title">{{ t('links.title') }}</div>
-          <div class="card__spacer" />
-          <span class="tone tone--temp"><UiIcon name="link" /> {{ num(data.links.active) }}</span>
         </div>
         <dl class="kv">
           <dt>{{ t('dash.tok.total') }}</dt><dd>{{ num(data.links.total) }}</dd>
-          <dt>{{ t('dash.lnk.alive') }}</dt><dd>{{ num(data.links.active) }}</dd>
+          <dt>{{ t('links.stat.active') }}</dt><dd>{{ num(data.links.active) }}</dd>
           <dt>{{ t('dash.tok.expired') }}</dt><dd>{{ num(data.links.expired) }}</dd>
           <dt>{{ t('links.stat.revoked') }}</dt><dd>{{ num(data.links.revoked) }}</dd>
         </dl>
@@ -197,14 +214,11 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
       <div class="card">
         <div class="card__header">
           <div class="card__title">{{ t('dash.upl.title') }}</div>
-          <div class="card__spacer" />
-          <span class="tone" :class="data.uploads.expired > 0 ? 'tone--warn' : 'tone--mute'">
-            <UiIcon name="upload" /> {{ num(data.uploads.total) }}
-          </span>
         </div>
         <dl class="kv">
           <dt>{{ t('dash.upl.running') }}</dt><dd>{{ num(data.uploads.total - data.uploads.expired) }}</dd>
-          <dt>{{ t('dash.upl.expired') }}</dt><dd>{{ num(data.uploads.expired) }}</dd>
+          <dt>{{ t('dash.upl.expired') }}</dt>
+          <dd><span v-if="data.uploads.expired > 0" class="tone tone--warn">{{ num(data.uploads.expired) }}</span><template v-else>0</template></dd>
           <dt>{{ t('dash.upl.staged') }}</dt><dd>{{ bytes(data.uploads.staged) }}</dd>
         </dl>
         <div class="text-sm text-muted mt-3">{{ t('dash.upl.note') }}</div>
