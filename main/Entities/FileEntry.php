@@ -35,6 +35,8 @@ class FileEntry
         FKAction::CASCADE,
         FKAction::CASCADE,
     )]
+    #[Index(['created_at', 'id'])]
+    #[Index(['folder_id', 'created_at', 'id'])]
     #[Unique(['name'], where: 'folder_id IS NULL')]
     #[Unique(['folder_id', 'name'], where: 'folder_id IS NOT NULL')]
     public string $bucket_id;

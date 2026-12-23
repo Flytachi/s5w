@@ -8,10 +8,18 @@ use Flytachi\Winter\Cdo\Qb;
 use Flytachi\Winter\DI\Attribute\Autowired;
 use Flytachi\Winter\DI\Attribute\Singleton;
 use Flytachi\Winter\Kernel\Exception\ClientError;
+use Flytachi\Winter\Ppa\Pagination\CursorDirection;
+use Flytachi\Winter\Ppa\Pagination\CursorKey;
+use Flytachi\Winter\Ppa\Pagination\CursorToken;
+use Flytachi\Winter\Ppa\Pagination\InvalidCursorException;
+use Flytachi\Winter\Ppa\Pagination\PaginationResult;
+use Flytachi\Winter\Ppa\Pagination\Paginator;
+use Flytachi\Winter\Ppa\Pagination\Sort;
 use Flytachi\Winter\Ppa\Pagination\Wrapper;
 use Flytachi\Winter\Ppa\Pagination\WrapResult;
 use Main\Dto\ProcessedImage;
 use Main\Dto\Retention;
+use Main\Dto\SizedFile;
 use Main\Dto\StoredBlob;
 use Main\Entities\Blob;
 use Main\Entities\FileEntry;
@@ -185,6 +193,64 @@ final class FileService
 
     public function getAll(string $bucketId, FileListRequest $request, string $baseUrl): WrapResult
     {
+        $page = Wrapper::paginator(
+            $this->repo->where($this->filter($bucketId, $request))->orderBy($this->orderBy($request)),
+            $request->limit,
+            $request->page,
+        );
+
+        return new WrapResult(meta: $page->meta, data: $this->views($page->data, $baseUrl));
+    }
+
+    /**
+     * The files after the cursor, in the same order as the pages of `getAll()`. No count and
+     * no offset: a portion costs the same however far the list has been scrolled, and files
+     * added or deleted meanwhile neither repeat nor skip any.
+     */
+    public function getAfter(
+        string $bucketId,
+        FileListRequest $request,
+        string $cursor,
+        string $baseUrl,
+    ): PaginationResult {
+        $this->repo->where($this->filter($bucketId, $request));
+        if ($request->sort === 'size') {
+            $this->repo->select("*, {$this->sizeColumn()} AS size_bytes");
+        }
+
+        try {
+            $page = Paginator::cursor(
+                $this->repo,
+                $request->limit,
+                $this->order($request),
+                $cursor,
+                $request->sort === 'size' ? SizedFile::class : null,
+            );
+        } catch (InvalidCursorException) {
+            ClientError::throw('The cursor does not belong to this list', HttpCode::BAD_REQUEST);
+        }
+
+        return new PaginationResult($page->meta, $this->views($page->data, $baseUrl));
+    }
+
+    /** The cursor `getAfter()` goes on from when the last file shown is this one. */
+    public function cursorAfter(FileListRequest $request, FileView $last): string
+    {
+        $file = $this->repo->findBy(Qb::eq('slug', $last->id)) ?? throw new NotFoundException('File not found');
+        $order = $this->order($request);
+
+        return CursorToken::encode(
+            $order->signature(),
+            array_map(
+                static fn(array $column) => $column[2] === 'size_bytes' ? $last->content['size'] : $file->{$column[2]},
+                $order->flatten(),
+            ),
+            CursorDirection::Forward,
+        );
+    }
+
+    private function filter(string $bucketId, FileListRequest $request): Qb
+    {
         $where = [Qb::eq('bucket_id', $bucketId)];
 
         if ($request->folder !== null) {
@@ -196,49 +262,66 @@ final class FileService
             $where[] = Qb::like('name', Like::contains($request->search), true);
         }
 
-        $page = Wrapper::paginator(
-            $this->repo->where(Qb::and(...$where))->orderBy($this->orderBy($request)),
-            $request->limit,
-            $request->page,
-        );
+        return Qb::and(...$where);
+    }
 
-        if ($page->data === []) {
-            return $page;
-        }
+    /**
+     * @param list<FileEntry> $files
+     * @return list<FileView>
+     */
+    private function views(array $files, string $baseUrl): array
+    {
+        $blobs = $this->mapById($this->blobRepo, array_column($files, 'blob_id'));
+        $folders = $this->mapById($this->folderRepo, array_filter(array_column($files, 'folder_id')));
 
-        $blobs = $this->mapById($this->blobRepo, array_column($page->data, 'blob_id'));
-        $folders = $this->mapById($this->folderRepo, array_filter(array_column($page->data, 'folder_id')));
-
-        return new WrapResult(
-            meta: $page->meta,
-            data: array_map(
-                fn(FileEntry $file) => FileView::from(
-                    $file,
-                    $blobs[$file->blob_id] ?? throw new \RuntimeException(
-                        "File content is missing from storage, file {$file->id}",
-                    ),
-                    $file->folder_id === null ? null : ($folders[$file->folder_id]->name ?? null),
-                    $baseUrl,
+        return array_map(
+            fn(FileEntry $file) => FileView::from(
+                $file,
+                $blobs[$file->blob_id] ?? throw new \RuntimeException(
+                    "File content is missing from storage, file {$file->id}",
                 ),
-                $page->data,
+                $file->folder_id === null ? null : ($folders[$file->folder_id]->name ?? null),
+                $baseUrl,
             ),
+            $files,
         );
+    }
+
+    /**
+     * The order of a list. It ends with the id: names and dates repeat, and without a last
+     * word two pages of one list could disagree on which file comes first.
+     */
+    private function order(FileListRequest $request): CursorKey
+    {
+        $dir = $request->dir === 'asc' ? Sort::Asc : Sort::Desc;
+
+        return match ($request->sort) {
+            'name' => CursorKey::compose(new CursorKey('name', $dir), new CursorKey('id', $dir)),
+            'type' => CursorKey::compose(
+                new CursorKey('mime_type', $dir),
+                new CursorKey('name', Sort::Asc),
+                new CursorKey('id', Sort::Asc),
+            ),
+            'size' => CursorKey::compose(
+                new CursorKey($this->sizeColumn(), $dir, alias: 'size_bytes'),
+                new CursorKey('name', Sort::Asc),
+                new CursorKey('id', Sort::Asc),
+            ),
+            default => CursorKey::compose(new CursorKey('created_at', $dir), new CursorKey('id', $dir)),
+        };
     }
 
     private function orderBy(FileListRequest $request): string
     {
-        $dir = $request->dir === 'asc' ? 'ASC' : 'DESC';
+        return implode(', ', array_map(
+            static fn(array $column) => "{$column[0]} {$column[1]->value}",
+            $this->order($request)->flatten(),
+        ));
+    }
 
-        return match ($request->sort) {
-            'name' => "name {$dir}",
-            'type' => "mime_type {$dir}, name ASC",
-            'size' => sprintf(
-                '(SELECT b.size_bytes FROM %s b WHERE b.id = blob_id) %s, name ASC',
-                $this->blobRepo->originTable(),
-                $dir,
-            ),
-            default => "created_at {$dir}, id {$dir}",
-        };
+    private function sizeColumn(): string
+    {
+        return "(SELECT b.size_bytes FROM {$this->blobRepo->originTable()} b WHERE b.id = blob_id)";
     }
 
     public function getOne(string $bucketId, string $slug, string $baseUrl): FileView

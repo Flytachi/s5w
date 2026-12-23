@@ -120,6 +120,7 @@ export const ru = {
   "files.dropTo": "Загрузить в «{folder}»",
   "files.dropToRoot": "Загрузить в корень бакета",
   "files.uploadHere": "Загрузить сюда",
+  "files.shown": "{n} из {total}",
   "files.more": "Показать ещё {n}",
   "files.emptyFolder": "Папка пуста",
   "files.view": "Вид",

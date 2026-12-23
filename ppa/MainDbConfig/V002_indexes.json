@@ -1,0 +1,19 @@
+{
+    "version": "V002",
+    "name": "indexes",
+    "driver": "pgsql",
+    "changes": [
+        {
+            "op": "addIndex",
+            "table": "public.files",
+            "name": "files_bucket_id_created_at_id_idx",
+            "sql": "CREATE INDEX files_bucket_id_created_at_id_idx ON public.files USING BTREE (bucket_id, created_at, id)"
+        },
+        {
+            "op": "addIndex",
+            "table": "public.files",
+            "name": "files_bucket_id_folder_id_created_at_id_idx",
+            "sql": "CREATE INDEX files_bucket_id_folder_id_created_at_id_idx ON public.files USING BTREE (bucket_id, folder_id, created_at, id)"
+        }
+    ]
+}

@@ -4,6 +4,7 @@ namespace Dash\Controllers\Panel;
 
 use Dash\Controllers\AdminAuthMiddleware;
 use Dash\Requests\BucketListRequest;
+use Dash\Requests\FileFeedRequest;
 use Dash\Requests\LinkListRequest;
 use Dash\Requests\PanelListRequest;
 use Dash\Requests\TokenListRequest;
@@ -84,6 +85,18 @@ final class PanelController extends Controller
     ): ResponseEntity {
         return ResponseEntity::ok(
             $this->service->filePage($id, $request, BaseUrl::of($http))
+        );
+    }
+
+    /** What follows a page of the list: the tiles load it as they are scrolled. */
+    #[GetMapping('buckets/{id}/files/feed')]
+    public function fileFeed(
+        #[PathVariable, Uuid] string $id,
+        #[RequestQuery, Valid] FileFeedRequest $request,
+        HttpRequest $http,
+    ): ResponseEntity {
+        return ResponseEntity::ok(
+            $this->service->fileFeed($id, $request, BaseUrl::of($http))
         );
     }
 

@@ -120,6 +120,7 @@ export const en = {
   "files.dropTo": "Upload to “{folder}”",
   "files.dropToRoot": "Upload to the bucket root",
   "files.uploadHere": "Upload here",
+  "files.shown": "{n} of {total}",
   "files.more": "Show {n} more",
   "files.emptyFolder": "The folder is empty",
   "files.view": "View",

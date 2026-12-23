@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FileItem, FilePage, FolderCard } from '~/types/panel'
+import type { FileFeed, FileItem, FilePage, FolderCard } from '~/types/panel'
 import type { FilePlace, FilesChange, MenuAction } from '~/types/ui'
 
 // The manager fills the window and scrolls inside its own blocks: the toolbar, the
@@ -8,26 +8,78 @@ definePageMeta({ fit: true })
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
-const { t, plural } = useLang()
+const { t, plural, num } = useLang()
 const bucket = useBucketHeader()
+
+/** Tiles in one portion: more than a large screen holds. */
+const TILES = 60
 
 const { query, set } = useListQuery({ page: 1, limit: 20, search: null, folder: null as string | null, sort: 'created', dir: 'desc' })
 const place = computed(() => placeOf(query.value.folder))
 const searching = computed(() => !!query.value.search)
 const tree = computed(() => place.value.kind === 'root' && !searching.value)
+
+// Rows or tiles — the viewer's own habit, kept on this device.
+const LAYOUT_KEY = 'files.layout'
+const tiles = ref(recall(LAYOUT_KEY) === 'tiles')
+
 // Searching from the root looks everywhere; inside a folder — in that folder.
 const request = computed(() => {
   const here = place.value
-  return { ...query.value, folder: here.kind === 'folder' ? here.name : tree.value ? '/' : null }
+  const folder = here.kind === 'folder' ? here.name : tree.value ? '/' : null
+  // Rows come in pages; tiles start from the first one and go on as they are scrolled.
+  return { ...query.value, folder, ...(tiles.value ? { page: 1, limit: TILES } : {}) }
 })
 // Both views of one search ask the same: the list reloads only when the question changes.
 const requestKey = computed(() => JSON.stringify(request.value))
 
+// Tiles: what follows the first page. Declared here, for the first load starts right below.
+const feed = reactive({ loading: false, error: null as string | null })
+// How many tiles a reload after an action brings back, so that the place in the list stays.
+let keep = 0
+
 const { data, error, refresh } = useAsyncData(
   () => `files-${id.value}`,
-  () => api.get<FilePage>(`/panel/buckets/${id.value}/files`, request.value),
+  () => load(),
   { watch: [id, requestKey] },
 )
+
+/* ---------- tiles: the list goes on by itself ---------- */
+
+function feedAfter(cursor: string, limit: number) {
+  const { page: _, ...question } = request.value
+  return api.get<FileFeed>(`/panel/buckets/${id.value}/files/feed`, { ...question, cursor, limit })
+}
+
+async function load() {
+  const key = requestKey.value
+  const count = tiles.value ? keep : 0
+  keep = 0
+  feed.error = null
+  const page = await api.get<FilePage>(`/panel/buckets/${id.value}/files`, request.value)
+  while (page.next && page.data.length < count && key === requestKey.value) {
+    const part = await feedAfter(page.next, Math.min(100, Math.max(5, count - page.data.length)))
+    page.data.push(...part.data)
+    page.next = part.next
+  }
+  return { ...page, key }
+}
+
+async function loadMore() {
+  const from = data.value
+  // The list on the screen may still answer the previous question: its cursor fits no other.
+  if (!from?.next || feed.loading || from.key !== requestKey.value) return
+  feed.loading = true
+  feed.error = null
+  try {
+    const part = await feedAfter(from.next, TILES)
+    if (data.value === from) data.value = { ...from, data: [...from.data, ...part.data], next: part.next }
+  } catch (err) {
+    if (data.value === from) feed.error = (err instanceof Error && err.message) || t('error.request')
+  } finally {
+    feed.loading = false
+  }
+}
 
 const cards = computed(() => data.value?.folders ?? [])
 const card = computed(() => {
@@ -67,6 +119,7 @@ async function changed({ folders = [], renamed }: FilesChange = {}) {
     return
   }
   reload(folders)
+  keep = data.value?.data.length ?? 0
   await refresh()
 }
 
@@ -175,9 +228,6 @@ const views = computed(() => [
   { kind: 'all', icon: 'layers', label: t('files.all'), on: place.value.kind === 'all' },
 ] as const)
 
-// Rows or tiles — the viewer's own habit, kept on this device.
-const LAYOUT_KEY = 'files.layout'
-const tiles = ref(recall(LAYOUT_KEY) === 'tiles')
 // The button shows the layout a click switches to, not the current one.
 const layoutSwitch = computed(() => (tiles.value
   ? { icon: 'list', label: t('files.showRows') }
@@ -186,6 +236,8 @@ const layoutSwitch = computed(() => (tiles.value
 function toggleTiles() {
   tiles.value = !tiles.value
   remember(LAYOUT_KEY, tiles.value ? 'tiles' : 'rows')
+  scroller.value?.scrollTo({ top: 0 })
+  if (query.value.page !== 1) set({ page: 1 })
 }
 
 /* ---------- the list's own scroll ---------- */
@@ -196,6 +248,25 @@ const scroller = ref<HTMLElement | null>(null)
 watch(() => route.fullPath, () => {
   scroller.value?.scrollTo({ top: 0 })
   window.scrollTo({ top: 0 })
+})
+
+// The end of the tiles coming near asks for more. It is watched anew after every portion:
+// one that leaves the end in sight moves nothing, and the observer would stay silent.
+const tail = useTemplateRef<HTMLElement>('tail')
+watch([tail, data, () => feed.loading], ([el], _, onCleanup) => {
+  if (!el || feed.loading || feed.error) return
+  const list = scroller.value
+  const observer = new IntersectionObserver(
+    (entries) => entries.some((entry) => entry.isIntersecting) && loadMore(),
+    // On a low screen the page scrolls, not the list.
+    { root: list && getComputedStyle(list).overflowY !== 'visible' ? list : null, rootMargin: '600px 0px' },
+  )
+  observer.observe(el)
+  onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
+// The viewer's arrows go past what has been scrolled to.
+watch(() => files.viewerOpen && files.selected?.id, (shown) => {
+  if (shown && tiles.value && shown === data.value?.data.at(-1)?.id) loadMore()
 })
 
 // The menus have no button any more: say once, under the list, how they open here.
@@ -265,6 +336,13 @@ watch(menuOpen, (value) => {
             :active="activeFile" :aimed="aimed"
             @toggle="toggle" @enter="enter" @more="more" @retry="retry" @open="files.view"
           />
+          <div v-if="tiles && data.next" ref="tail" class="fgrid__tail text-sm text-muted">
+            <template v-if="feed.error">
+              <span class="text-warn">{{ feed.error }}</span>
+              <button type="button" class="btn btn--ghost btn--sm" @click="loadMore">{{ t('files.retry') }}</button>
+            </template>
+            <span v-else>{{ t('file.loading') }}</span>
+          </div>
         </template>
         <div v-else class="empty">
           <UiIcon :name="place.kind === 'folder' ? 'folder' : 'file'" />
@@ -287,7 +365,8 @@ watch(menuOpen, (value) => {
     <div class="fm__foot" :class="{ 'is-learned': learned }">
       <span class="fm__hint grow text-xs text-muted">{{ hint }}</span>
       <span class="fm__count grow text-xs text-muted">{{ plural('files.count', data.meta.total) }}</span>
-      <UiPagination :meta="data.meta" />
+      <span v-if="tiles && data.next" class="fm__shown text-xs text-muted">{{ t('files.shown', { n: num(data.data.length), total: num(data.meta.total) }) }}</span>
+      <UiPagination v-if="!tiles" :meta="data.meta" />
     </div>
 
     <div v-if="dropTo !== null" class="fm__drop">

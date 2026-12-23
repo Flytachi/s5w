@@ -113,7 +113,9 @@ export interface FileItem {
   createdAt: string
   updatedAt: string
 }
-export interface FilePage extends Page<FileItem> { folders: FolderCard[]; total: number }
+/** `next` — the cursor the list goes on from after this page. */
+export interface FilePage extends Page<FileItem> { folders: FolderCard[]; total: number; next: string | null }
+export interface FileFeed { data: FileItem[]; next: string | null }
 
 export interface UploadSession {
   id: string

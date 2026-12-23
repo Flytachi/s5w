@@ -3,6 +3,7 @@
 namespace Dash\Services;
 
 use Dash\Requests\BucketListRequest;
+use Dash\Requests\FileFeedRequest;
 use Dash\Requests\LinkListRequest;
 use Dash\Requests\PanelListRequest;
 use Dash\Requests\TokenListRequest;
@@ -11,6 +12,7 @@ use Dash\Responses\BucketCardView;
 use Dash\Responses\BucketOverviewView;
 use Dash\Responses\CountedPageView;
 use Dash\Responses\DashboardView;
+use Dash\Responses\FileFeedView;
 use Dash\Responses\FilePageView;
 use Dash\Responses\TrafficView;
 use Flytachi\Winter\DI\Attribute\Autowired;
@@ -79,14 +81,23 @@ final class PanelService
     public function filePage(string $bucketId, PanelListRequest $request, string $baseUrl): FilePageView
     {
         $card = $this->bucketStatsService->card($bucketId);
-        $page = $this->fileService->getAll($bucketId, $request->toFileList(), $baseUrl);
+        $list = $request->toFileList();
+        $page = $this->fileService->getAll($bucketId, $list, $baseUrl);
 
         return new FilePageView(
             $page->meta,
             $page->data,
             $this->bucketStatsService->folderCards($bucketId),
             $card->files,
+            $page->meta->next === null ? null : $this->fileService->cursorAfter($list, $page->data[array_key_last($page->data)]),
         );
+    }
+
+    public function fileFeed(string $bucketId, FileFeedRequest $request, string $baseUrl): FileFeedView
+    {
+        $page = $this->fileService->getAfter($bucketId, $request->toFileList(), $request->cursor, $baseUrl);
+
+        return new FileFeedView($page->data, $page->meta->cursorNext);
     }
 
     public function tokenPage(string $bucketId, TokenListRequest $request): CountedPageView

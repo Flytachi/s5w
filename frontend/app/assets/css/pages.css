@@ -655,6 +655,9 @@
   color: var(--gray-5);
 }
 .fgrid__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.75rem; }
+/* Список может вырасти до тысяч плиток: то, что за экраном, браузер не рисует. */
+.fgrid__list > li { content-visibility: auto; contain-intrinsic-size: auto 11rem; overflow-clip-margin: 0.5rem; }
+.fgrid__tail { display: flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 3rem; padding-top: 0.75rem; }
 
 .ftile {
   position: relative;
