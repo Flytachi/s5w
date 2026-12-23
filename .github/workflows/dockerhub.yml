@@ -1,0 +1,34 @@
+name: Docker Hub page
+
+# "Repository overview" from docs/dockerhub.md and the short description. An edit made on the
+# Docker Hub site is overwritten here: edit docs/dockerhub.md.
+#
+# Runs after every release (called by deploy.yml), so the page never describes what is not
+# out yet, and by hand — to fix the text without a release:
+# Actions → Docker Hub page → Run workflow.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the tags: the newest release is named on the page
+
+      - name: Put in the version and the date
+        run: sh docs/dockerhub.sh > dockerhub-page.md
+
+      # DOCKERHUB_TOKEN must be allowed to edit the page (Read, Write, Delete).
+      - name: Update the Docker Hub page
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ secrets.DOCKERHUB_USERNAME }}/s5w
+          readme-filepath: ./dockerhub-page.md
+          short-description: 'Self-hosted file storage and CDN in one container: upload API, temporary links, admin panel.'

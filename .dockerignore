@@ -38,6 +38,9 @@ logs
 phpunit.xml
 .phpunit.result.cache
 
+# Pictures of the Docker Hub page
+docs/images
+
 # Docker files
 docker-compose.yml
 Dockerfile

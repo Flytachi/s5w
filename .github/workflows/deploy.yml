@@ -54,3 +54,10 @@ jobs:
             COMPOSER_ROOT_VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # The Docker Hub page: only once the images are out, and not for a pre-release (v2.1.0-rc.1).
+  description:
+    needs: docker
+    if: ${{ !contains(github.ref_name, '-') }}
+    uses: ./.github/workflows/dockerhub.yml
+    secrets: inherit
