@@ -911,6 +911,9 @@
 .ftype--audio { background: var(--ok-soft);    color: var(--ok); }
 .ftype--doc   { background: var(--warn-soft);  color: var(--warn); }
 .ftype--arch  { background: var(--gray-2);     color: var(--gray-6); }
+/* Бакет — цветом статуса, как в сайдбаре. */
+.ftype--ok    { background: var(--ok-soft);    color: var(--ok); }
+.ftype--warn  { background: var(--warn-soft);  color: var(--warn); }
 /* Папке — свой оттенок из палитры диаграмм: не спутать ни с типом файла, ни со смысловым цветом. */
 .ftype--folder { background: color-mix(in srgb, var(--chart-6) 14%, var(--white)); color: var(--chart-6); }
 .ftype--sm { width: 2.125rem; height: 2.125rem; border-radius: 0.625rem; }

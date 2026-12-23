@@ -530,6 +530,8 @@ export const ru = {
   "table.created": "Создан",
 
   "cache.default": "по умолчанию",
+  "cache.defaultAge": "Срок хранения — по умолчанию",
+  "cache.seconds": "{n} с",
   "bucket.cachePolicy": "Политика кэша",
 
   "empty.nothing": "Ничего не нашлось",

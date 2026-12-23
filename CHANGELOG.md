@@ -50,6 +50,8 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   small window.
 - **The overviews:** dates in words, less than 1% is no longer shown as 0%, buttons of the cards
   line up with their text.
+- **The list of buckets:** a bucket's sign has the colour of its status, as in the sidebar; its ID is
+  copied from the menu; the default cache age moved to a hint.
 - **Files on a phone:** the toolbar keeps to two rows whatever the folder's name, the search is
   wider and takes the whole row while it is used. The files' count moved to the foot of the list, and
   the new-folder button to the bucket's menu.

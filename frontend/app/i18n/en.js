@@ -530,6 +530,8 @@ export const en = {
   "table.created": "Created",
 
   "cache.default": "default",
+  "cache.defaultAge": "The default max-age",
+  "cache.seconds": "{n} s",
   "bucket.cachePolicy": "Cache policy",
 
   "empty.nothing": "Nothing found",

@@ -90,7 +90,7 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
               <UiSortTh field="name" :label="t('table.bucket')" :sort="query.sort" :dir="query.dir" @change="set($event)" />
               <UiSortTh :label="t('table.status')" :sort="query.sort" :dir="query.dir" />
               <UiSortTh field="used" :label="t('table.quota')" :sort="query.sort" :dir="query.dir" class="col-quota" @change="set($event)" />
-              <th class="num">{{ t('table.filesBlobs') }}</th>
+              <th>{{ t('table.filesBlobs') }}</th>
               <th>{{ t('table.cache') }}</th>
               <UiSortTh field="created" :label="t('table.created')" :sort="query.sort" :dir="query.dir" class="col-optional" @change="set($event)" />
               <th><span class="visually-hidden">{{ t('common.actions') }}</span></th>
@@ -100,7 +100,8 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
             <tr v-for="card in data.data" :key="card.bucket.id" :class="{ 'is-dimmed': card.bucket.status.name === 'PENDING' }">
               <td data-primary>
                 <NuxtLink class="fileline" :to="`/buckets/${card.bucket.id}`">
-                  <span class="ftype ftype--image"><UiIcon name="database" /></span>
+                  <!-- The sign of the sidebar: its colour is the bucket's status. -->
+                  <span class="ftype" :class="`ftype--${bucketTone(card.bucket.status)}`"><UiIcon name="bucket" /></span>
                   <span class="fileline__body">
                     <span class="fileline__name">{{ card.bucket.name }}</span>
                     <span class="fileline__meta">{{ card.bucket.description }}</span>
@@ -116,18 +117,20 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
               <td :data-label="t('table.quota')" class="col-quota">
                 <UiQuota :used="card.bucket.bytes.used" :quota="card.bucket.bytes.quota" />
               </td>
-              <td :data-label="t('table.filesBlobs')" data-half class="num nowrap">
+              <td :data-label="t('table.filesBlobs')" data-half class="nowrap">
                 {{ num(card.files) }} <span class="text-muted">/ {{ num(card.blobs) }}</span>
               </td>
               <td :data-label="t('table.cache')" data-half class="col-cache">
                 <span class="cache-cell">
-                  <span class="tone" :class="`tone--${cacheTones[card.bucket.cache.visibility.name] ?? 'mute'}`">
+                  <span
+                    class="tone" :class="`tone--${cacheTones[card.bucket.cache.visibility.name] ?? 'mute'}`"
+                    :data-hint="card.bucket.cache.maxAge === null ? t('cache.defaultAge') : undefined"
+                  >
                     {{ t('cache.visibility.' + card.bucket.cache.visibility.name) }}
                   </span>
-                  <span class="text-sm text-muted">
-                    <template v-if="card.bucket.cache.maxAge === null">{{ t('cache.default') }}</template>
-                    <template v-else>{{ card.bucket.cache.maxAge }}s</template>
-                  </span>
+                  <!-- Cards are for a finger, and a finger gets no hint. -->
+                  <span v-if="card.bucket.cache.maxAge === null" class="only-cards text-sm text-muted">{{ t('cache.default') }}</span>
+                  <span v-else class="text-sm text-muted">{{ t('cache.seconds', { n: num(card.bucket.cache.maxAge) }) }}</span>
                 </span>
               </td>
               <td :data-label="t('table.created')" data-half class="text-muted text-sm nowrap col-optional">{{ dateTime(card.bucket.createdAt) }}</td>
@@ -136,6 +139,7 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
                   <UiMenuItem icon="arrow-right" :to="`/buckets/${card.bucket.id}`">{{ t('common.open') }}</UiMenuItem>
                   <UiMenuItem icon="edit" @select="actions.edit(card.bucket)">{{ t('common.edit') }}</UiMenuItem>
                   <UiMenuItem icon="clock" @select="actions.cache(card.bucket)">{{ t('bucket.cachePolicy') }}</UiMenuItem>
+                  <UiMenuItem icon="copy" @select="copyText(card.bucket.id)">{{ t('modal.file.copyId') }}</UiMenuItem>
                   <UiMenuItem icon="trash" danger @select="actions.remove(card.bucket)">{{ t('common.delete') }}</UiMenuItem>
                 </UiRowMenu>
               </td>

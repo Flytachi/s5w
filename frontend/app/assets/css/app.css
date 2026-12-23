@@ -66,6 +66,10 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
   .only-cards { display: none !important; }
 }
 .cache-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+/* An age of its own stands beside the pill where the table has room to spare. */
+@container panel (min-width: 80rem) {
+  .cache-cell { flex-direction: row; align-items: center; gap: 0.5rem; white-space: nowrap; }
+}
 
 @container panel (max-width: 49.99875rem) {
   /* The row rule `.table td[data-primary]` (max-width: 0, min-width: 200px) outweighs
@@ -74,9 +78,9 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
 }
 
 /* In a bucket card the cache pairs with the creation date only while its pill stays on one
-   line: "everyone and CDN" takes ~140px, more than half of a card under ~400px wide. Same
+   line: "everyone and CDN" takes ~140px, more than half of the narrowest cards. Same
    weight as the `[data-label][data-half]` pair rule; this file comes later. */
-@container panel (max-width: 21.24875rem) {
+@container panel (max-width: 18.74875rem) {
   .table--cards td[data-half].col-cache { grid-column: 1 / -1; }
 }
 
