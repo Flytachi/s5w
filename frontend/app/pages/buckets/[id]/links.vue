@@ -7,11 +7,19 @@ const { t, plural, num, ago, left } = useLang()
 useBucketHeader()
 
 const { query, set } = useListQuery({ page: 1, limit: 15, search: null, sort: 'created', dir: 'desc' })
+const requestKey = computed(() => JSON.stringify(query.value))
 const { data, error, refresh } = useAsyncData(
   () => `links-${id.value}`,
-  () => api.get<CountedPage<LinkCard, LinkCounts>>(`/panel/buckets/${id.value}/links`, query.value),
-  { watch: [id, query] },
+  async () => {
+    const key = requestKey.value
+    return { ...(await api.get<CountedPage<LinkCard, LinkCounts>>(`/panel/buckets/${id.value}/links`, query.value)), key }
+  },
+  { watch: [id, requestKey] },
 )
+// The page stands from the first frame; what waits is its figures and rows. The rows of the
+// previous question stay, pale, until the new ones come.
+const { acting, act } = useActing()
+const waiting = computed(() => acting.value || data.value?.key !== requestKey.value)
 const searching = computed(() => !!query.value.search)
 const sorts = computed(() => [
   { key: 'created', label: t('sort.by.created') },
@@ -28,27 +36,33 @@ const downloadTone = (card: LinkCard) => {
 async function revoke(card: LinkCard) {
   const ok = await confirmDialog({ title: t('link.revokeTitle'), html: esc(t('link.revokeText')), confirmLabel: t('link.revoke') })
   if (!ok || card.link.id === null) return
-  if (!(await attempt(() => api.delete(`/buckets/${id.value}/links/${card.link.id}`)))) return
-  await refresh()
-  toast.ok(t('link.revoked'))
+  await act(async () => {
+    if (!(await attempt(() => api.delete(`/buckets/${id.value}/links/${card.link.id}`)))) return
+    await refresh()
+    toast.ok(t('link.revoked'))
+  })
 }
 
 async function revokeAll() {
   const ok = await confirmDialog({ title: t('link.revokeAllTitle'), html: esc(t('link.revokeAllText')), confirmLabel: t('links.revokeAll') })
   if (!ok) return
-  if (!(await attempt(() => api.delete(`/buckets/${id.value}/links`)))) return
-  await refresh()
-  toast.ok(t('link.allRevoked'), t('link.allRevokedNote'))
+  await act(async () => {
+    if (!(await attempt(() => api.delete(`/buckets/${id.value}/links`)))) return
+    await refresh()
+    toast.ok(t('link.allRevoked'), t('link.allRevokedNote'))
+  })
 }
 
 async function purge(state: 'revoked' | 'expired') {
   const prefix = state === 'revoked' ? 'link.purgeRevoked' : 'link.purgeExpired'
   const ok = await confirmDialog({ title: t(prefix + 'Title'), html: esc(t(prefix + 'Text')), confirmLabel: t('common.delete') })
   if (!ok) return
-  let removed = 0
-  if (!(await attempt(async () => (removed = (await api.delete<{ removed: number }>(`/buckets/${id.value}/links/purge/${state}`)).removed)))) return
-  toast.show(removed === 0 ? t('link.nothingToPurge') : plural('link.purged', removed), { type: removed === 0 ? 'info' : 'ok' })
-  await refresh()
+  await act(async () => {
+    let removed = 0
+    if (!(await attempt(async () => (removed = (await api.delete<{ removed: number }>(`/buckets/${id.value}/links/purge/${state}`)).removed)))) return
+    await refresh()
+    toast.show(removed === 0 ? t('link.nothingToPurge') : plural('link.purged', removed), { type: removed === 0 ? 'info' : 'ok' })
+  })
 }
 </script>
 
@@ -58,54 +72,40 @@ async function purge(state: 'revoked' | 'expired') {
     <div class="alert__body"><div class="alert__text">{{ error.message }}</div></div>
   </div>
 
-  <template v-else-if="data">
+  <template v-else>
     <div class="grid grid--4 metrics-row mb-3">
-      <div class="card stat stat--ok">
-        <span class="stat__icon"><UiIcon name="link" /></span>
-        <span class="stat__value" :class="{ 'is-zero': data.counts.active === 0 }">{{ num(data.counts.active) }}</span>
-        <span class="stat__body"><span class="stat__label">{{ t('links.stat.active') }}</span><span class="stat__note">{{ t('links.stat.activeNote') }}</span></span>
-      </div>
-      <div class="card stat stat--brand">
-        <span class="stat__icon"><UiIcon name="layers" /></span>
-        <span class="stat__value">{{ num(data.counts.total) }}</span>
-        <span class="stat__body"><span class="stat__label">{{ t('links.stat.issued') }}</span><span class="stat__note">{{ t('links.stat.issuedNote') }}</span></span>
-      </div>
-      <div class="card stat stat--danger">
-        <span class="stat__icon"><UiIcon name="x-circle" /></span>
-        <span class="stat__value" :class="{ 'is-zero': data.counts.revoked === 0 }">{{ num(data.counts.revoked) }}</span>
-        <span class="stat__body"><span class="stat__label">{{ t('links.stat.revoked') }}</span><span class="stat__note">{{ t('links.stat.revokedNote') }}</span></span>
-      </div>
-      <div class="card stat stat--warn">
-        <span class="stat__icon"><UiIcon name="clock" /></span>
-        <span class="stat__value" :class="{ 'is-zero': data.counts.expired === 0 }">{{ num(data.counts.expired) }}</span>
-        <span class="stat__body"><span class="stat__label">{{ t('links.stat.expired') }}</span><span class="stat__note">{{ t('time.expired') }}</span></span>
-      </div>
+      <UiStat icon="link" tone="ok" :value="data?.counts.active" :label="t('links.stat.active')" :note="t('links.stat.activeNote')" />
+      <UiStat icon="layers" tone="brand" :value="data?.counts.total" :label="t('links.stat.issued')" :note="t('links.stat.issuedNote')" />
+      <UiStat icon="x-circle" tone="danger" :value="data?.counts.revoked" :label="t('links.stat.revoked')" :note="t('links.stat.revokedNote')" />
+      <UiStat icon="clock" tone="warn" :value="data?.counts.expired" :label="t('links.stat.expired')" :note="t('time.expired')" />
     </div>
 
-    <div class="card panel panel--links">
+    <div class="card panel panel--links panel--fill" :class="{ 'is-waiting': waiting }" :aria-busy="waiting">
       <div class="card__header">
         <div>
           <h2 class="card__title">{{ t('links.title') }}</h2>
           <div class="card__subtitle">{{ t('links.subtitleBefore') }} <span class="mono">/t</span> {{ t('links.subtitleAfter') }}</div>
         </div>
         <div class="card__spacer" />
-        <div class="panel__tools">
+        <div class="panel__tools" :class="{ 'is-idle': !data }" :inert="!data">
           <UiSearch :value="query.search" :placeholder="t('links.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
           <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
-          <button v-if="data.counts.revoked > 0" type="button" class="btn btn--danger-soft btn--sm" @click="purge('revoked')">
-            <UiIcon name="trash" size="sm" /> <span>{{ t('links.purgeRevoked') }}</span> <span class="badge badge--danger">{{ num(data.counts.revoked) }}</span>
-          </button>
-          <button v-if="data.counts.expired > 0" type="button" class="btn btn--danger-soft btn--sm" @click="purge('expired')">
-            <UiIcon name="clock" size="sm" /> <span>{{ t('links.purgeExpired') }}</span> <span class="badge badge--danger">{{ num(data.counts.expired) }}</span>
-          </button>
-          <button v-if="data.counts.active > 0" type="button" class="btn btn--ghost btn--sm" @click="revokeAll">
-            <UiIcon name="x-circle" size="sm" /> <span>{{ t('links.revokeAll') }}</span>
-          </button>
+          <UiRowMenu>
+            <template #trigger>
+              <button type="button" class="icon-btn icon-btn--sm fm__btn" :disabled="acting" :aria-label="t('common.actions')" :data-hint="t('common.actions')">
+                <UiIcon name="more-v" />
+              </button>
+            </template>
+            <UiMenuItem icon="trash" danger :disabled="!data?.counts.revoked" @select="purge('revoked')">{{ t('links.purgeRevoked') }} <span class="text-muted">{{ num(data?.counts.revoked ?? 0) }}</span></UiMenuItem>
+            <UiMenuItem icon="clock" danger :disabled="!data?.counts.expired" @select="purge('expired')">{{ t('links.purgeExpired') }} <span class="text-muted">{{ num(data?.counts.expired ?? 0) }}</span></UiMenuItem>
+            <div class="dropdown__divider" role="separator" />
+            <UiMenuItem icon="x-circle" danger :disabled="!data?.counts.active" @select="revokeAll">{{ t('links.revokeAll') }} <span class="text-muted">{{ num(data?.counts.active ?? 0) }}</span></UiMenuItem>
+          </UiRowMenu>
         </div>
       </div>
 
       <div class="panel__scroll">
-        <table class="table table--cards">
+        <table v-if="data" class="table table--cards">
           <thead>
             <tr>
               <UiSortTh field="file" :label="t('table.file')" :sort="query.sort" :dir="query.dir" @change="set($event)" />
@@ -160,7 +160,7 @@ async function purge(state: 'revoked' | 'expired') {
             </tr>
           </tbody>
         </table>
-        <div v-if="data.data.length === 0" class="empty">
+        <div v-if="data?.data.length === 0" class="empty">
           <UiIcon name="link" />
           <template v-if="searching">
             <div class="empty__title">{{ t('empty.nothing') }}</div>
@@ -172,9 +172,8 @@ async function purge(state: 'revoked' | 'expired') {
           </template>
         </div>
       </div>
-      <UiPagination :meta="data.meta" />
+      <UiPagination v-if="data" :meta="data.meta" />
+      <div v-if="waiting" class="panel__wait"><UiLoader size="xl" /></div>
     </div>
   </template>
-
-  <div v-else class="card loading"><UiLoader size="xl" /></div>
 </template>

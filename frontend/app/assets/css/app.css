@@ -18,6 +18,7 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
 .cselect__menu.is-reka-select .cselect__option[data-highlighted] { background: var(--gray-2); outline: none; }
 .dropdown__item.is-danger { color: var(--danger); }
 .dropdown__item.is-danger[data-highlighted] { background: var(--danger-soft); }
+.dropdown__item[data-disabled] { color: var(--gray-5); opacity: 0.6; pointer-events: none; }
 .cselect__option[data-state="checked"] { background: var(--brand-soft); color: var(--brand-600); font-weight: 600; }
 .cselect__option[data-state="checked"] .icon--check { opacity: 1; }
 .cselect.is-invalid .cselect__btn { border-color: var(--danger); }
@@ -229,17 +230,16 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
 
 /* A section on a phone: its head took most of the screen before the first row. The tools are
    one row, as on the files' page — the search, and round buttons beside it (a finger still
-   hits 44px); the cleaning of links keeps its words, a row below. */
+   hits 44px). */
 @media (max-width: 639.98px) {
   .panel > .card__header { --h-ctl-sm: 2.375rem; margin-bottom: 0.75rem; }
   .panel > .card__header > .card__spacer { display: none; }
   .panel > .card__header .card__subtitle { font-size: var(--fs-sm); }
   .panel__tools > .search-pill { flex: 1 1 8rem; }
-  .panel__tools > .btn { flex: 1 1 auto; gap: 0.375rem; padding-inline: 0.5rem; font-size: var(--fs-sm); }
-  .panel__tools > .btn:not(.btn--primary) > .icon { display: none; }
   .panel__tools > .dropdown, .panel__tools > .btn--primary { flex: 0 0 auto; }
   .panel__tools > .dropdown > .btn, .panel__tools > .btn--primary { position: relative; width: 2.375rem; padding: 0; }
   .panel__tools > .dropdown > .btn { background: var(--gray-1); }
+  .panel__tools > .dropdown > .icon-btn { width: 2.375rem; height: 2.375rem; }
   .panel__tools > .dropdown > .btn::after, .panel__tools > .btn--primary::after { content: ""; position: absolute; inset: -0.1875rem; }
   .panel__tools > .dropdown > .btn > :is(.btn__label, .btn__chev, .text-muted),
   .panel__tools > .btn--primary > .btn__label { display: none; }
