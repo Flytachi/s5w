@@ -284,7 +284,7 @@ export const en = {
   "modal.link.noteHint": "Visible only in the link list.",
   "modal.link.revocable": "Allow revoking the link",
   "modal.link.revocableHint": "It shows up in the Links list and can be closed with one button.",
-  "modal.link.warn": "The link lives long, and it can only be revoked together with all the others. Turn on revoking or a limit.",
+  "modal.link.unlisted": "The link will not be in the list: it can only be revoked together with all the others. Its note is not kept.",
 
   "error.generic": "Something went wrong",
   "error.request": "Could not complete the request",

@@ -20,6 +20,12 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   the panel is not counted in the bucket's statistics, and private files no longer need a temporary
   link for it. The file's card has a button to it in place of its own small preview.
 
+### Changed
+
+- **The panel's temporary link form:** revoking is on by default, so a new link is in the list.
+  Turned off with no download limit set, the form says at once that the link will be in no list, and
+  the note, which such a link never kept, cannot be typed. The API is as it was.
+
 ## [2.0.0] — 2026-12-17
 
 The 2.0 release: the same service on a new foundation. The client API `/v1`, delivery `/o`, `/p`,
