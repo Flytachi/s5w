@@ -68,6 +68,12 @@ async function changed({ folders = [], renamed }: FilesChange = {}) {
 
 const folders = reactive(useFolderActions(id, bucket, changed))
 const files = reactive(useFileActions(id, changed))
+const activeFile = computed(() => (files.viewerOpen || files.drawerOpen ? files.selected?.id ?? null : null))
+// The viewer's arrows walk the list its file is in: the page, or an open folder's branch.
+const neighbours = computed(() => {
+  const lists = [data.value?.data ?? [], ...Object.values(branches.value).map((branch) => branch.files)]
+  return lists.find((list) => list.some((file) => file.id === files.selected?.id)) ?? []
+})
 const placeFolder = computed(() => (place.value.kind === 'folder' ? place.value.name : ''))
 
 // A double click goes into a folder: the branch its first click has just opened closes again.
@@ -86,7 +92,8 @@ function enter(name: string) {
 
 function fileMenu(file: FileItem): MenuAction[] {
   return [
-    { icon: 'eye', label: t('file.details'), run: () => files.details(file) },
+    { icon: 'info', label: t('file.details'), run: () => files.details(file) },
+    { icon: 'eye', label: t('file.view'), run: () => files.view(file) },
     { icon: 'copy', label: t('file.copyLink'), run: () => files.copyLink(file) },
     { icon: 'link', label: t('file.tempLink'), run: () => files.issueLink(file) },
     { icon: 'edit', label: t('file.rename'), run: () => files.place(file, 'rename'), group: true },
@@ -108,7 +115,7 @@ function folderMenu(target: FolderCard, inside = false): MenuAction[] {
 
 const rootMenu = computed<MenuAction[]>(() => [
   { icon: 'upload', label: t('files.upload'), run: () => files.upload() },
-  { icon: 'plus', label: t('files.newFolder'), run: () => folders.create() },
+  { icon: 'folder-plus', label: t('files.newFolder'), run: () => folders.create() },
 ])
 const placeMenu = computed(() => (card.value ? folderMenu(card.value, true) : rootMenu.value))
 
@@ -147,6 +154,11 @@ const views = computed(() => [
 // Rows or tiles — the viewer's own habit, kept on this device.
 const LAYOUT_KEY = 'files.layout'
 const tiles = ref(recall(LAYOUT_KEY) === 'tiles')
+// The button shows the layout a click switches to, not the current one.
+const layoutSwitch = computed(() => (tiles.value
+  ? { icon: 'list', label: t('files.showRows') }
+  : { icon: 'grid', label: t('files.showTiles') }))
+
 function toggleTiles() {
   tiles.value = !tiles.value
   remember(LAYOUT_KEY, tiles.value ? 'tiles' : 'rows')
@@ -191,13 +203,13 @@ const hint = computed(() => t(matchMedia('(pointer: coarse)').matches ? 'files.h
         <UiSearch :value="query.search" :placeholder="t('files.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
         <UiSortMenu :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
         <button
-          type="button" class="icon-btn icon-btn--sm fm__btn" :class="{ 'is-on': tiles }"
-          :aria-pressed="tiles" :aria-label="t('files.tiles')" :title="t('files.tiles')" @click="toggleTiles"
+          type="button" class="icon-btn icon-btn--sm fm__btn"
+          :aria-label="layoutSwitch.label" :title="layoutSwitch.label" @click="toggleTiles"
         >
-          <UiIcon name="grid" />
+          <UiIcon :name="layoutSwitch.icon" />
         </button>
         <button type="button" class="icon-btn icon-btn--sm fm__btn" :aria-label="t('files.newFolder')" :title="t('files.newFolder')" @click="folders.create()">
-          <UiIcon name="plus" />
+          <UiIcon name="folder-plus" />
         </button>
         <button type="button" class="btn btn--primary btn--sm" :aria-label="t('files.upload')" @click="files.upload(placeFolder)">
           <UiIcon name="upload" size="sm" /> <span class="fm__label">{{ t('files.upload') }}</span>
@@ -210,16 +222,16 @@ const hint = computed(() => t(matchMedia('(pointer: coarse)').matches ? 'files.h
         <template v-if="treeFolders.length > 0 || data.data.length > 0">
           <FileGrid
             v-if="tiles"
-            :folders="treeFolders" :files="data.data" :show-folder="place.kind !== 'folder'"
-            :active="files.drawerOpen ? files.selected?.id : null" :aimed="aimed"
-            @enter="go({ kind: 'folder', name: $event })" @open="files.details"
+            :bucket-id="id" :folders="treeFolders" :files="data.data" :show-folder="place.kind !== 'folder'"
+            :active="activeFile" :aimed="aimed"
+            @enter="go({ kind: 'folder', name: $event })" @open="files.view"
           />
           <FileTree
             v-else
             :folders="treeFolders" :files="data.data" :branches="branches"
             :show-folder="place.kind !== 'folder'"
-            :active="files.drawerOpen ? files.selected?.id : null" :aimed="aimed"
-            @toggle="toggle" @enter="enter" @more="more" @retry="retry" @open="files.details"
+            :active="activeFile" :aimed="aimed"
+            @toggle="toggle" @enter="enter" @more="more" @retry="retry" @open="files.view"
           />
         </template>
         <div v-else class="empty">
@@ -248,9 +260,13 @@ const hint = computed(() => t(matchMedia('(pointer: coarse)').matches ? 'files.h
 
   <FolderFormModal v-model:open="folders.formOpen" :bucket-id="id" :folder="folders.editing" @created="folders.onCreated" @updated="folders.onUpdated" />
   <CachePolicyModal v-model:open="folders.cacheOpen" :target="folders.cacheTarget" @saved="changed()" />
+  <FileViewer
+    v-model:open="files.viewerOpen" :bucket-id="id" :file="files.selected" :list="neighbours"
+    @show="files.view" @details="files.details"
+  />
   <FileDrawer
     v-model:open="files.drawerOpen" :bucket-id="id" :file="files.selected" :links-version="files.linksVersion"
-    @rename="files.place($event, 'rename')" @move="files.place($event, 'move')" @link="files.issueLink" @remove="files.remove"
+    @view="files.view" @rename="files.place($event, 'rename')" @move="files.place($event, 'move')" @link="files.issueLink" @remove="files.remove"
   />
   <FilePlaceModal v-model:open="files.placeOpen" :bucket-id="id" :file="files.selected" :mode="files.placeMode" :folders="cards" @saved="files.onPlaced" />
   <FileLinkModal v-model:open="files.linkOpen" :bucket-id="id" :file="files.selected" @issued="files.onIssued" />

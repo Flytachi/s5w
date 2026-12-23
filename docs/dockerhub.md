@@ -68,6 +68,7 @@ Everything stateful lives in **one volume**, `/var/lib/s5w`:
   postgresql/        the PostgreSQL cluster — metadata
   buckets/           files, one directory per bucket
   staging/           unfinished chunked uploads
+  previews/          small copies of images for the panel, made again when missing
   .runtime_secrets   the WINTER_KEY generated on the first start
 ```
 

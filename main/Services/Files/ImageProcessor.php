@@ -131,6 +131,37 @@ final class ImageProcessor
         );
     }
 
+    /**
+     * A small WebP copy for the panel, turned as EXIF says; of an animation — its first frame.
+     */
+    public function preview(string $srcPath, string $outPath, int $side): void
+    {
+        $info = extension_loaded('gd') ? @getimagesize($srcPath) : false;
+        if (
+            $info === false
+            || !in_array($info['mime'], self::DECODABLE, true)
+            || $info[0] * $info[1] > self::MAX_PIXELS
+        ) {
+            ClientError::throw('This file has no preview', HttpCode::UNPROCESSABLE_ENTITY);
+        }
+        $this->requireEncoder('image/webp');
+
+        $image = $this->decode($srcPath, $info['mime']);
+        if (!imageistruecolor($image)) {
+            imagepalettetotruecolor($image);
+        }
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+
+        $scale = $this->scaleFor(imagesx($image), imagesy($image), $side, $side);
+        if ($scale < 1.0) {
+            $image = $this->resize($image, $scale);
+        }
+        $image = $this->applyOrientation($image, $this->orientation($srcPath, $info['mime']));
+
+        $this->encode($image, $outPath, 'image/webp', 80);
+    }
+
     private function scaleFor(int $width, int $height, ?int $maxWidth, ?int $maxHeight): float
     {
         $scale = 1.0;

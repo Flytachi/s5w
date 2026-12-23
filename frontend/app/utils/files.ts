@@ -1,4 +1,4 @@
-import type { Folder } from '~/types/panel'
+import type { FileItem, Folder } from '~/types/panel'
 import type { FilePlace } from '~/types/ui'
 
 /** The file's kind for its badge: a css modifier and an icon. */
@@ -11,13 +11,31 @@ export function kind(mime: string | null | undefined): { kind: string; icon: str
   return { kind: 'doc', icon: 'file' }
 }
 
-/** `text` says it all (a tooltip, a screen reader); `short`, when the chip needs fewer words. */
+/** What reads as text. RTF does not: it is markup nobody reads raw. */
+export const isText = (mime: string): boolean =>
+  /^(text\/(?!rtf)|application\/(json|xml|yaml|sql|javascript|x-ndjson)$)/.test(mime)
+
+/** The file through the admin API: for the panel alone, whatever its folder; not counted as a download. */
+export function contentUrl(bucketId: string, file: FileItem, download = false): string {
+  return `/admin/buckets/${bucketId}/files/${file.id}/content${download ? '?download=1' : ''}`
+}
+
+/** Images the service can read (ImageProcessor::DECODABLE): it re-encodes them and makes previews. */
+export const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif']
+
+/** Drawings the service gives as they are (PreviewService::AS_IS): logos and icons, shown uncut. */
+export const DRAWING_MIMES = ['image/svg+xml', 'image/vnd.microsoft.icon', 'image/x-icon']
+
+/**
+ * `text` says it all (a tooltip, a screen reader); `short`, when the chip needs fewer
+ * words; an empty one — the icon alone is enough.
+ */
 export interface FolderMark { icon: string; tone: string; text: string; short?: string }
 
 /** A folder's marks: closed, with a retention, with its own cache. */
 export function folderMarks(folder: Folder): FolderMark[] {
   const marks: FolderMark[] = []
-  if (!folder.public) marks.push({ icon: 'lock', tone: 'brand', text: t('folder.mark.private') })
+  if (!folder.public) marks.push({ icon: 'lock', tone: 'brand', text: t('folder.mark.private'), short: '' })
   if (folder.retention.id > 0) {
     const key = 'retention.' + folder.retention.name
     marks.push({ icon: 'clock', tone: 'warn', text: t('folder.mark.retention', { value: '@' + key }), short: t(key) })

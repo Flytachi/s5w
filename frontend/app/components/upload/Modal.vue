@@ -13,8 +13,6 @@ const { t, plural, bytes } = useLang()
 const CHUNK_THRESHOLD = 16 * 1024 * 1024
 const CHUNK_SIZE = 8 * 1024 * 1024
 const CHUNK_RETRIES = 3
-/** Formats the service can re-encode (ImageProcessor::SUPPORTED). */
-const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif']
 
 interface Item {
   key: number

@@ -5,6 +5,7 @@
 import type { FileItem, FolderCard } from '~/types/panel'
 
 defineProps<{
+  bucketId: string
   folders: FolderCard[]
   files: FileItem[]
   showFolder?: boolean
@@ -81,7 +82,7 @@ function nearest(tiles: HTMLElement[], from: HTMLElement, way: 1 | -1) {
       <ul class="fgrid__list" role="list">
         <li v-for="file in files" :key="file.id">
           <FileTile
-            :file="file" :show-folder="showFolder"
+            :bucket-id="bucketId" :file="file" :show-folder="showFolder"
             :active="active === file.id" :aimed="aimed === 'file:' + file.id"
             @open="emit('open', $event)"
           />

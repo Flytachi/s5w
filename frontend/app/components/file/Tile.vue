@@ -1,13 +1,21 @@
 <script setup lang="ts">
 // One file as a tile: its kind as a large badge with the extension, the name on two lines,
-// size and age below. No picture of the file itself: delivery counts every download in the
-// statistics, so a grid of previews would show traffic nobody made.
+// size and age below. An image shows itself: from the admin API, not by the file's own link —
+// delivery counts every download, and a grid would show traffic nobody made. While it loads,
+// and when there is none, the badge stays.
 import type { FileItem } from '~/types/panel'
 
-const props = defineProps<{ file: FileItem; showFolder?: boolean; active?: boolean; aimed?: boolean }>()
+const props = defineProps<{ bucketId: string; file: FileItem; showFolder?: boolean; active?: boolean; aimed?: boolean }>()
 const emit = defineEmits<{ open: [file: FileItem] }>()
 const { bytes } = useLang()
 const { badge, expiring, when, whenTitle } = useFileFacts(() => props.file)
+
+const drawing = computed(() => DRAWING_MIMES.includes(props.file.content.mime))
+const preview = computed(() => (drawing.value || IMAGE_MIMES.includes(props.file.content.mime)
+  ? `/admin/buckets/${props.bucketId}/files/${props.file.id}/preview`
+  : null))
+const shown = ref(false)
+watch(preview, () => (shown.value = false))
 
 // A folder tile opens with one click, but the habit of a double-click stays: its second click
 // would open whichever file took the folder's place.
@@ -25,8 +33,14 @@ function open(event: MouseEvent) {
     :data-aim="`file:${file.id}`"
     @click="open"
   >
-    <span class="ftile__art" :class="`ftype--${badge.kind}`">
+    <span class="ftile__art" :class="[`ftype--${badge.kind}`, { 'is-shown': shown }]">
       <UiIcon :name="badge.icon" />
+      <img
+        v-if="preview" class="ftile__img"
+        :class="{ 'ftile__img--whole': drawing, 'ftile__img--icon': file.content.extension === 'ico' }"
+        :src="preview" alt="" loading="lazy" decoding="async" draggable="false"
+        @load="shown = true" @error="shown = false"
+      >
       <span v-if="file.content.extension" class="ftile__ext">{{ file.content.extension }}</span>
     </span>
     <span class="tone tone--sm chan ftile__chan" :class="file.public ? 'chan--o' : 'chan--p'">/{{ file.public ? 'o' : 'p' }}</span>

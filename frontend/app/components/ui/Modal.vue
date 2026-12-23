@@ -11,6 +11,8 @@ const dialog = ref<HTMLDialogElement | null>(null)
 const shown = ref(false)
 let trigger: HTMLElement | null = null
 let stopLeaving: (() => void) | null = null
+// Between showModal() and the clean-up after closing.
+let live = false
 
 // A dialog opened by a double click gets the second click on its backdrop at once: that
 // one belongs to the opening — the browser counts it as click 2 — not a click outside.
@@ -27,6 +29,7 @@ function leave(el: HTMLDialogElement) {
   const done = () => {
     stopLeaving?.()
     el.close()
+    onClose()
   }
   const onEnd = (event: AnimationEvent) => {
     if (event.target === el && !event.pseudoElement) done()
@@ -52,6 +55,7 @@ watch(open, async (value) => {
     if (el.open) return
     trigger = focusOrigin()
     el.showModal()
+    live = true
     pushDialog(el)
     toast.raise()
     // On a phone the keyboard would cover half the sheet: no autofocus there. Focus goes to
@@ -67,7 +71,11 @@ watch(open, async (value) => {
   }
 }, { immediate: true })
 
+// Runs right after close(), not by its event: that one comes a task later, and a dialog opened
+// again in between would be emptied by it. The event still covers a close by the browser.
 function onClose() {
+  if (!live || dialog.value?.open) return
+  live = false
   stopLeaving?.()
   shown.value = false
   if (dialog.value) dropDialog(dialog.value)

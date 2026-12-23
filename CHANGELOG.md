@@ -10,6 +10,16 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 ## [Unreleased]
 
+### Added
+
+- **Image previews in the panel's tiles**, private files included. The small copies are made on the
+  first showing and kept in `previews/` on the volume; they count neither towards the bucket's quota
+  nor its traffic. Those not shown for 30 days are removed nightly.
+- **A viewer in the panel:** a click on a file shows it — pictures, video, audio, text, PDF — and
+  the arrows walk the list; anything else is offered as a download. Viewing or downloading through
+  the panel is not counted in the bucket's statistics, and private files no longer need a temporary
+  link for it. The file's card has a button to it in place of its own small preview.
+
 ## [2.0.0] — 2026-12-17
 
 The 2.0 release: the same service on a new foundation. The client API `/v1`, delivery `/o`, `/p`,

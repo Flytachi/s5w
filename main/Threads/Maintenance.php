@@ -13,6 +13,7 @@ use Main\Services\Maintenance\OrphanBlobFilesSweeper;
 use Main\Services\Maintenance\OrphanBlobsSweeper;
 use Main\Services\Maintenance\OrphanBucketDirsSweeper;
 use Main\Services\Maintenance\QuotaReconciler;
+use Main\Services\Maintenance\StalePreviewsSweeper;
 use Main\Services\Maintenance\Sweeper;
 use Main\Services\Maintenance\SweepLock;
 use Main\Services\Traffic\TrafficMeter;
@@ -38,6 +39,7 @@ final class Maintenance
         'dirs' => 'removed %d orphaned bucket dir(s)',
         'traffic' => 'removed %d traffic row(s) older than a year',
         'quota' => 'corrected %d counter(s)',
+        'previews' => 'removed %d stale preview(s)',
     ];
 
     #[Autowired]
@@ -66,6 +68,9 @@ final class Maintenance
 
     #[Autowired]
     private QuotaReconciler $quota;
+
+    #[Autowired]
+    private StalePreviewsSweeper $stalePreviews;
 
     #[Autowired]
     private SweepLock $lock;
@@ -133,6 +138,12 @@ final class Maintenance
         $this->run('quota');
     }
 
+    #[Scheduled(cron: '30 4 * * *')]
+    public function previews(): void
+    {
+        $this->run('previews');
+    }
+
     /**
      * @return array<string, Sweeper>
      */
@@ -147,6 +158,7 @@ final class Maintenance
             'dirs' => $this->orphanDirs,
             'traffic' => $this->expiredTraffic,
             'quota' => $this->quota,
+            'previews' => $this->stalePreviews,
         ];
     }
 

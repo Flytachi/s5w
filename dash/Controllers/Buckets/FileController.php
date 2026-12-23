@@ -9,11 +9,13 @@ use Flytachi\Winter\Kernel\Http\Request\Annotation\PathVariable;
 use Flytachi\Winter\Kernel\Http\Request\Annotation\RequestFile;
 use Flytachi\Winter\Kernel\Http\Request\Annotation\RequestForm;
 use Flytachi\Winter\Kernel\Http\Request\Annotation\RequestJson;
+use Flytachi\Winter\Kernel\Http\Request\Annotation\RequestParam;
 use Flytachi\Winter\Kernel\Http\Request\Annotation\RequestQuery;
 use Flytachi\Winter\Kernel\Http\Request\Validation\Size;
 use Flytachi\Winter\Kernel\Http\Request\Validation\Uuid;
 use Flytachi\Winter\Kernel\Http\Request\Validation\Valid;
 use Flytachi\Winter\Kernel\Http\Response\ResponseEntity;
+use Flytachi\Winter\Kernel\Http\Response\ResponseStreamFile;
 use Flytachi\Winter\Kernel\Http\Stereotype\Controller;
 use Flytachi\Winter\Kernel\Route\Annotation\DeleteMapping;
 use Flytachi\Winter\Kernel\Route\Annotation\GetMapping;
@@ -24,6 +26,7 @@ use Main\Requests\FileListRequest;
 use Main\Requests\FilePlacementRequest;
 use Main\Requests\FileUploadRequest;
 use Main\Services\Files\FileService;
+use Main\Services\Files\PreviewService;
 use Main\Utils\BaseUrl;
 use Main\Utils\Slug;
 
@@ -33,6 +36,9 @@ final class FileController extends Controller
 {
     #[Autowired]
     private FileService $service;
+
+    #[Autowired]
+    private PreviewService $previews;
 
     #[GetMapping]
     public function list(
@@ -66,6 +72,23 @@ final class FileController extends Controller
         return ResponseEntity::ok(
             $this->service->getOne($bucketId, $slug, BaseUrl::of($http))
         );
+    }
+
+    #[GetMapping('{slug}/preview')]
+    public function preview(
+        #[PathVariable, Uuid] string $bucketId,
+        #[PathVariable, Size(min: Slug::LENGTH, max: Slug::LENGTH)] string $slug,
+    ): ResponseStreamFile {
+        return $this->previews->open($bucketId, $slug);
+    }
+
+    #[GetMapping('{slug}/content')]
+    public function content(
+        #[PathVariable, Uuid] string $bucketId,
+        #[PathVariable, Size(min: Slug::LENGTH, max: Slug::LENGTH)] string $slug,
+        #[RequestParam] ?string $download = null,
+    ): ResponseStreamFile {
+        return $this->previews->content($bucketId, $slug, $download === '1');
     }
 
     #[PutMapping('{slug}')]

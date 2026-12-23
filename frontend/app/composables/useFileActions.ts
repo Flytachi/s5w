@@ -1,4 +1,4 @@
-// What can be done to a file — its card, rename and move, a temporary link, delete — and
+// What can be done to a file — the viewer, its card, rename and move, a temporary link, delete — and
 // uploading. The tree's context menu, the card's buttons and the toolbar call the same ones;
 // `changed` is told which folders' lists went stale.
 import type { FileItem, ShareLink } from '~/types/panel'
@@ -6,6 +6,7 @@ import type { FilesChange } from '~/types/ui'
 
 export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change: FilesChange) => unknown) {
   const selected = ref<FileItem | null>(null)
+  const viewerOpen = ref(false)
   const drawerOpen = ref(false)
   const placeOpen = ref(false)
   const placeMode = ref<'rename' | 'move'>('rename')
@@ -13,6 +14,13 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
   const linksVersion = ref(0)
   const uploadOpen = ref(false)
   const uploadFolder = ref('')
+
+  function view(file: FileItem) {
+    selected.value = file
+    // From the card: it may lie on top of the viewer it was opened from.
+    drawerOpen.value = false
+    viewerOpen.value = true
+  }
 
   function details(file: FileItem) {
     selected.value = file
@@ -56,7 +64,10 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
     const ok = await confirmDialog({ title: t('file.deleteTitle'), html: tb('file.deleteText', { name: file.name }) })
     if (!ok) return
     if (!(await attempt(() => api.delete(`/buckets/${bucketId.value}/files/${file.id}`)))) return
-    if (selected.value?.id === file.id) drawerOpen.value = false
+    if (selected.value?.id === file.id) {
+      drawerOpen.value = false
+      viewerOpen.value = false
+    }
     toast.ok(tb('file.deleted', { name: file.name }))
     changed({ folders: [file.folder] })
   }
@@ -76,7 +87,7 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
   onBeforeUnmount(() => clearTimeout(reloadTimer))
 
   return {
-    selected, drawerOpen, placeOpen, placeMode, linkOpen, linksVersion, uploadOpen, uploadFolder,
-    details, place, issueLink, copyLink, upload, remove, onPlaced, onIssued, onUploaded,
+    selected, viewerOpen, drawerOpen, placeOpen, placeMode, linkOpen, linksVersion, uploadOpen, uploadFolder,
+    view, details, place, issueLink, copyLink, upload, remove, onPlaced, onIssued, onUploaded,
   }
 }

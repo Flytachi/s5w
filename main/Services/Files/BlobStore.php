@@ -14,6 +14,8 @@ final class BlobStore
 
     private const string UPLOADS = 'staging';
 
+    private const string PREVIEWS = 'previews';
+
     public function rootPath(): string
     {
         return self::DATA_ROOT . '/' . self::ROOT;
@@ -37,7 +39,17 @@ final class BlobStore
 
     public function removeBucketDir(string $bucketId): void
     {
+        $this->removeDir($this->previewRoot() . '/' . $bucketId);
+
         $path = $this->bucketPath($bucketId);
+        $this->removeDir($path);
+        if (is_dir($path)) {
+            throw new \RuntimeException("Failed to remove the storage directory of bucket {$bucketId}");
+        }
+    }
+
+    private function removeDir(string $path): void
+    {
         if (!is_dir($path)) {
             return;
         }
@@ -51,9 +63,8 @@ final class BlobStore
             $entry->isDir() ? @rmdir($entry->getPathname()) : @unlink($entry->getPathname());
         }
 
-        if (!@rmdir($path) && is_dir($path)) {
-            throw new \RuntimeException("Failed to remove the storage directory of bucket {$bucketId}");
-        }
+        @rmdir($path);
+        clearstatcache(true, $path);
     }
 
     public function blobPath(string $bucketId, string $hash): string
@@ -94,6 +105,29 @@ final class BlobStore
         $path = $this->blobPath($bucketId, $hash);
         if (is_file($path)) {
             @unlink($path);
+        }
+        @unlink($this->previewPath($bucketId, $hash));
+    }
+
+    /**
+     * Previews live outside `buckets/` too: there OrphanBlobFilesSweeper would delete them,
+     * and they are no part of what the bucket stores.
+     */
+    public function previewRoot(): string
+    {
+        return self::DATA_ROOT . '/' . self::PREVIEWS;
+    }
+
+    public function previewPath(string $bucketId, string $hash): string
+    {
+        return $this->previewRoot() . '/' . $bucketId . '/' . $hash;
+    }
+
+    public function createPreviewDir(string $bucketId): void
+    {
+        $path = $this->previewRoot() . '/' . $bucketId;
+        if (!is_dir($path) && !@mkdir($path, 0775, true) && !is_dir($path)) {
+            throw new \RuntimeException("Failed to create the previews directory of bucket {$bucketId}");
         }
     }
 
