@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import type { Traffic } from '~/types/panel'
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
-const { t, plural, num, bytes } = useLang()
+const { t, plural, num, bytes, days } = useLang()
 useBucketHeader()
 
 const { query, set } = useListQuery({ from: null, to: null })
@@ -32,6 +33,20 @@ const presets = computed(() => [7, 30, 90].map((span) => {
 }))
 const isActive = (preset: { from: string; to: string }) => data.value?.from === preset.from && data.value?.to === preset.to
 
+const period = computed(() => (data.value ? days(data.value.from, data.value.to) : ''))
+
+const datesOpen = ref(false)
+// Dates typed but not shown are dropped with the window.
+watch(datesOpen, (open) => {
+  if (!open || !data.value) return
+  from.value = data.value.from
+  to.value = data.value.to
+})
+function showDates() {
+  set({ from: from.value, to: to.value })
+  datesOpen.value = false
+}
+
 const average = computed(() => {
   const totals = data.value?.totals
   return totals && totals.deliveries > 0 ? Math.floor(totals.egress / totals.deliveries) : 0
@@ -45,27 +60,40 @@ const average = computed(() => {
   </div>
 
   <template v-else-if="data">
-    <form class="drange mb-3" @submit.prevent="set({ from: from || null, to: to || null })">
-      <span class="drange__label from-md">{{ t('stats.date') }}</span>
-      <input v-model="from" class="input drange__date" type="date" :aria-label="t('stats.from')">
-      <span class="drange__dash from-md">—</span>
-      <input v-model="to" class="input drange__date" type="date" :aria-label="t('stats.to')">
-      <button class="btn btn--sm btn--primary" type="submit">{{ t('stats.show') }}</button>
-      <span class="drange__spacer" />
-      <div class="drange__presets">
+    <div class="period mb-3">
+      <nav class="seg" :aria-label="t('stats.period')">
         <NuxtLink
           v-for="preset in presets"
           :key="preset.span"
-          class="btn btn--sm"
-          :class="isActive(preset) ? 'btn--primary' : 'btn--ghost'"
+          class="seg__item"
+          :class="{ 'is-on': isActive(preset) }"
           :aria-current="isActive(preset) ? 'true' : undefined"
+          :aria-label="plural('stats.days', preset.span)"
           :to="{ query: { from: preset.from, to: preset.to } }"
           replace
         >
-          {{ t('stats.preset', { n: preset.span }) }}
+          <span class="period__long">{{ plural('stats.days', preset.span) }}</span>
+          <span class="period__short">{{ t('stats.preset', { n: preset.span }) }}</span>
         </NuxtLink>
-      </div>
-    </form>
+      </nav>
+
+      <PopoverRoot v-model:open="datesOpen">
+        <PopoverTrigger as-child>
+          <button type="button" class="period__dates" :class="{ 'is-on': !presets.some(isActive) }" :aria-label="`${t('stats.ownPeriod')}: ${period}`">
+            <UiIcon name="calendar" size="sm" /> <span class="period__text">{{ period }}</span> <UiIcon name="chevron-down" size="sm" class="period__chev" />
+          </button>
+        </PopoverTrigger>
+        <PopoverPortal>
+          <PopoverContent class="dropdown__menu is-reka period__menu" align="start" :side-offset="8" :collision-padding="8" :aria-label="t('stats.ownPeriod')">
+            <form @submit.prevent="showDates">
+              <label class="period__field"><span>{{ t('stats.from') }}</span> <input v-model="from" class="input" type="date" required></label>
+              <label class="period__field"><span>{{ t('stats.to') }}</span> <input v-model="to" class="input" type="date" required></label>
+              <button class="btn btn--sm btn--primary" type="submit">{{ t('stats.show') }}</button>
+            </form>
+          </PopoverContent>
+        </PopoverPortal>
+      </PopoverRoot>
+    </div>
 
     <div class="grid grid--4 metrics-row mb-3">
       <div class="card">
@@ -90,7 +118,7 @@ const average = computed(() => {
       <div class="card__header">
         <div class="card__title">{{ t('stats.trafficTitle') }}</div>
         <div class="card__spacer" />
-        <span class="text-sm text-muted">{{ data.from }} — {{ data.to }}, {{ plural('stats.days', data.series.length) }}</span>
+        <span class="text-sm text-muted">{{ period }}, {{ plural('stats.days', data.series.length) }}</span>
       </div>
       <UiTrafficChart :series="data.series">
         <template v-if="data.totals.egress + data.totals.ingress > 0" #legend>

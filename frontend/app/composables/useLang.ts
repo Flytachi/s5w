@@ -91,6 +91,14 @@ export function day(value: string, options: Intl.DateTimeFormatOptions): string 
   return format.format(date)
 }
 
+/** "24 Nov — 23 Dec". The years are named only when they are not the current one. */
+export function days(from: string, to: string): string {
+  const year = String(new Date().getFullYear())
+  const withYear = !from.startsWith(year) || !to.startsWith(year)
+  const name = (value: string) => day(value, { day: 'numeric', month: 'short', ...(withYear && { year: 'numeric' }) }).replace(/\s*г\.$/, '')
+  return from === to ? name(from) : `${name(from)} — ${name(to)}`
+}
+
 export function setLang(next: Lang): void {
   if (!LANGS.includes(next) || next === lang.value) return
   lang.value = next
@@ -99,5 +107,5 @@ export function setLang(next: Lang): void {
 }
 
 export function useLang() {
-  return { lang: readonly(lang), langs: LANGS, t, plural, num, bytes, ago, left, day, setLang }
+  return { lang: readonly(lang), langs: LANGS, t, plural, num, bytes, ago, left, day, days, setLang }
 }

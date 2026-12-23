@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Dashboard } from '~/types/panel'
 
-const { t, plural, num, bytes } = useLang()
+const { t, plural, num, bytes, days } = useLang()
 usePageHeader(() => ({ titleKey: 'page.dashboard.title' }))
 
 const { data, error, status } = useAsyncData('dashboard', () => api.get<Dashboard>('/panel/dashboard'))
@@ -96,7 +96,7 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
       <div class="card__header">
         <div>
           <div class="card__title">{{ t('dash.traffic') }}</div>
-          <div class="card__subtitle">{{ t('dash.allBuckets') }}, {{ data.traffic.from }} — {{ data.traffic.to }}</div>
+          <div class="card__subtitle">{{ t('dash.allBuckets') }}, {{ days(data.traffic.from, data.traffic.to) }}</div>
         </div>
       </div>
       <UiTrafficChart :series="data.traffic.series">

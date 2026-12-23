@@ -288,40 +288,51 @@
 }
 
 /* Строка выбора периода. */
-.drange {
-  display: flex;
+/* Быстрые отрезки и свои даты — две плашки рядом; даты правятся в окошке под своей. */
+.period { --h-ctl-sm: 2.75rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.period .seg { margin-left: 0; background: var(--white); box-shadow: var(--shadow-sm); }
+.period .seg__item { white-space: nowrap; }
+.period__long { display: none; }
+.period__dates {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  flex-wrap: wrap;
-  padding: 0.625rem 0.875rem;
-  border-radius: var(--r-md);
+  flex: 1 1 auto;
+  min-height: var(--h-ctl-sm);
+  padding: 0 0.875rem;
+  border-radius: var(--r-pill);
   background: var(--white);
   box-shadow: var(--shadow-sm);
-  --h-ctl: var(--h-ctl-sm);
+  color: var(--gray-6);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
 }
-@media not all and (pointer: coarse) {
-  .drange .input { padding-block: 0.25rem; font-size: var(--fs-md); }
+.period__dates:hover, .period__dates[data-state="open"] { color: var(--dark); }
+.period__dates.is-on { color: var(--brand-600); }
+.period__chev { opacity: 0.6; }
+.dropdown__menu.period__menu { padding: 0.875rem; }
+.period__menu form { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr)); gap: 0.625rem; width: min(20rem, calc(100vw - 3rem)); }
+.period__menu .btn { grid-column: 1 / -1; }
+.period__field { display: grid; gap: 0.25rem; min-width: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--gray-6); }
+.period__field .input { min-width: 0; }
+
+/* Телефон: обе плашки в один ряд; не влезли — каждая во всю ширину. */
+@media (max-width: 639.98px) {
+  .period { --h-ctl-sm: 2.5rem; gap: 0.375rem; }
+  .period .seg { flex: 1 0 auto; }
+  .period .seg__item { flex: 1 1 auto; justify-content: center; padding: 0 0.5rem; }
+  .period .seg__item::after { content: ""; position: absolute; inset: -0.3125rem 0; }
+  .period__dates { gap: 0.375rem; padding: 0 0.625rem; }
+  .period__chev { display: none; }
 }
-.drange__label { font-size: var(--fs-md); font-weight: 600; color: var(--gray-6); }
-.drange__dash { color: var(--gray-5); }
-/* Два поля в ряд, пока помещаются целиком: дата в WebKit шире, чем в Chrome, и на 320px
-   год обрезался — тогда каждое на свою строку. */
-.drange__date { flex: 1 1 9.375rem; min-width: 0; }
-.drange__spacer { flex: 1 1 100%; height: 0; }
-.drange__presets { display: flex; gap: 0.375rem; flex: 1 1 auto; }
-.drange__presets .btn { flex: 1 1 auto; }
-.drange > [type="submit"] { flex: 1 1 100%; }
 
 @media (min-width: 640px) {
-  .drange__date { flex: 0 0 auto; width: auto; }
-  .drange > [type="submit"] { flex: 0 0 auto; }
-  .drange__presets { flex: 0 0 auto; }
-  .drange__presets .btn { flex: 0 0 auto; }
-}
-
-@media (min-width: 768px) {
-  .drange__spacer { flex: 1 1 auto; }
-  .drange__presets { margin-left: auto; }
+  .period__dates { flex: 0 0 auto; }
+  .period__long { display: inline; }
+  .period__short { display: none; }
 }
 
 .stat-tile { margin-top: 0.375rem; font-size: var(--fs-2xl); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
@@ -357,7 +368,11 @@
 .ring__total { font-size: 14px; font-weight: 700; }
 .ring__cap { font-size: 8px; fill: var(--gray-5); letter-spacing: 0.1em; text-transform: uppercase; }
 
-.kinds-scroll { flex: 1; min-width: 0; width: 100%; max-height: 17.5rem; overflow-y: auto; scrollbar-width: thin; }
+/* Полоса прокрутки — в поле карточки, а не вплотную к процентам. */
+.kinds-scroll { flex: 1; min-width: 0; width: calc(100% + 1rem); max-height: 17.5rem; margin-right: -1rem; padding-right: 1rem; overflow-y: auto; scrollbar-width: thin; }
+@media not all and (pointer: coarse) {
+  .kinds-scroll { padding-right: 0.375rem; scrollbar-gutter: stable; }
+}
 .kinds { width: 100%; font-size: var(--fs-base); }
 .kinds tr { border-bottom: 1px solid var(--gray-2); transition: background 0.12s ease; }
 .kinds tr:last-child { border-bottom: none; }

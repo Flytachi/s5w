@@ -179,7 +179,7 @@ export const en = {
   "overview.cacheNoteB": "; on",
   "overview.cacheNoteC": "and",
   "overview.cacheNoteD": "it is served as",
-  "overview.spendFor": "Spend for",
+  "overview.trafficFor": "Traffic for",
   "overview.forPeriod": "by period",
   "overview.emptyMonth": "This month the bucket has neither served nor received anything",
   "overview.deliveryRequests": { "one": "{n} delivery request", "other": "{n} delivery requests" },
@@ -540,7 +540,8 @@ export const en = {
   "page.next": "Next",
   "page.number": "Page {n}",
 
-  "stats.date": "Date",
+  "stats.period": "Period",
+  "stats.ownPeriod": "Custom period",
   "stats.from": "From",
   "stats.to": "To",
   "stats.show": "Show",

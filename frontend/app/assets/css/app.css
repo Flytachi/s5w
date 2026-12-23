@@ -164,8 +164,8 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
   .copyable { min-height: 1.875rem; padding-block: 0.25rem; }
   .kinds td { padding-block: 0.4375rem; }
 
-  .drange { --h-ctl: 2rem; --h-ctl-sm: 2rem; --fs-md: 0.8125rem; padding-block: 0.5rem; }
-  .drange .btn { padding-inline: 0.75rem; }
+  .period { --h-ctl-sm: 2.25rem; --fs-md: 0.8125rem; }
+  .period__menu .input { padding: 0.25rem 0.625rem; font-size: var(--fs-md); }
 
   .auth__card { --h-ctl: 2.25rem; --h-ctl-sm: 2.25rem; --h-ctl-xs: 1.875rem; --fs-md: 0.8125rem; }
   .auth__card .input { font-size: var(--fs-base); }
@@ -262,4 +262,17 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
   .metrics-row:has(+ .panel) .stat { gap: 0.3125rem; padding-right: 0.5rem; }
   .metrics-row:has(+ .panel) .stat__icon { width: 1.5rem; height: 1.5rem; }
   .metrics-row:has(+ .panel) .stat__label { font-size: var(--fs-xs); }
+}
+
+/* The head of a card on the overviews: its button or badge stays on the title's row, a long
+   title wraps instead; a button without a plate ends where the card's text does. */
+.card:not(.panel) > .card__header:has(> .btn--sm, > .tone) { flex-wrap: nowrap; }
+.card:not(.panel) > .card__header:has(> .btn--sm, > .tone) > .card__spacer { display: none; }
+.card:not(.panel) > .card__header > :is(.btn--sm, .tone) { flex: none; margin-left: auto; }
+.card:not(.panel) > .card__header > .btn--ghost { padding-inline: 0.625rem; margin-right: -0.625rem; }
+/* Three narrow cards in a row: the longest words of the titles fit whole. */
+@media (min-width: 1024px) and (max-width: 1099.98px) {
+  .card:not(.panel) > .card__header:has(> .btn--sm, > .tone) { gap: 0.375rem; }
+  .card:not(.panel) > .card__header:has(> .btn--sm, > .tone) .card__title { font-size: 0.875rem; }
+  .card:not(.panel) > .card__header > .btn--sm > .icon:first-child { display: none; }
 }

@@ -109,7 +109,7 @@ const base = computed(() => `/buckets/${id.value}`)
 
     <div class="card mb-3">
       <div class="card__header">
-        <div class="card__title">{{ t('overview.spendFor') }} {{ month }}</div>
+        <div class="card__title">{{ t('overview.trafficFor') }} {{ month }}</div>
         <div class="card__spacer" />
         <NuxtLink class="btn btn--ghost btn--sm" :to="`${base}/stats`">{{ t('overview.forPeriod') }} <UiIcon name="arrow-right" size="sm" /></NuxtLink>
       </div>
@@ -174,7 +174,7 @@ const base = computed(() => `/buckets/${id.value}`)
       <NuxtLink class="card stat stat--ok access-tile" :to="`${base}/tokens`">
         <span class="stat__icon"><UiIcon name="key" /></span>
         <span class="stat__value" :class="{ 'is-zero': data.tokens.active === 0 }">{{ data.tokens.active }}</span>
-        <span class="stat__body"><span class="stat__label">{{ t('nav.tokens') }}</span><span class="stat__note">{{ t('token.state.active') }}</span></span>
+        <span class="stat__body"><span class="stat__label">{{ t('nav.tokens') }}</span><span class="stat__note">{{ t('tokens.stat.active') }}</span></span>
       </NuxtLink>
       <NuxtLink class="card stat stat--danger access-tile" :to="`${base}/tokens`">
         <span class="stat__icon"><UiIcon name="clock" /></span>

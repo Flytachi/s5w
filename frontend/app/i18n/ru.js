@@ -179,7 +179,7 @@ export const ru = {
   "overview.cacheNoteB": "; на",
   "overview.cacheNoteC": "и",
   "overview.cacheNoteD": "отдаётся",
-  "overview.spendFor": "Расход за",
+  "overview.trafficFor": "Трафик за",
   "overview.forPeriod": "за период",
   "overview.emptyMonth": "В этом месяце бакет ещё ничего не отдавал и не принимал",
   "overview.deliveryRequests": { "one": "{n} запрос к раздаче", "few": "{n} запроса к раздаче", "many": "{n} запросов к раздаче" },
@@ -540,7 +540,8 @@ export const ru = {
   "page.next": "Вперёд",
   "page.number": "Страница {n}",
 
-  "stats.date": "Дата",
+  "stats.period": "Период",
+  "stats.ownPeriod": "Свой период",
   "stats.from": "С",
   "stats.to": "По",
   "stats.show": "Показать",

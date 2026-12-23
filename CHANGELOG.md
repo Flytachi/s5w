@@ -46,6 +46,10 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   buttons one row, so the list itself starts on the first screen.
 - **A link's note** in the panel stands under the file's name instead of a column of its own, and
   the file's ID there is copied by a press.
+- **The statistics' period** is two compact controls: 7, 30 or 90 days, and dates of your own in a
+  small window.
+- **The overviews:** dates in words, less than 1% is no longer shown as 0%, buttons of the cards
+  line up with their text.
 - **Files on a phone:** the toolbar keeps to two rows whatever the folder's name, the search is
   wider and takes the whole row while it is used. The files' count moved to the foot of the list, and
   the new-folder button to the bucket's menu.
