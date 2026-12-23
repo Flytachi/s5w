@@ -20,6 +20,6 @@
         "ext-fileinfo": "*"
     },
     "require-dev": {
-        "flytachi/winter-ai": "^1.2"
+        "flytachi/winter-ai": "^1.5"
     }
 }

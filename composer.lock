@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "918c7fc729024e3c0e834e8d3b26a9e8",
+    "content-hash": "2de386493653b6ef2b010b3fdb90e0b0",
     "packages": [
         {
             "name": "flytachi/file-store",
@@ -350,16 +350,16 @@
         },
         {
             "name": "flytachi/winter-kernel",
-            "version": "v4.8.3",
+            "version": "v4.8.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Flytachi/winter-kernel.git",
-                "reference": "d365226023190fe3c43308f301445b748432a5ff"
+                "reference": "efbfb5c1e6c33be35c237ab1db16f777045edc18"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-kernel/zipball/d365226023190fe3c43308f301445b748432a5ff",
-                "reference": "d365226023190fe3c43308f301445b748432a5ff",
+                "url": "https://api.github.com/repos/Flytachi/winter-kernel/zipball/efbfb5c1e6c33be35c237ab1db16f777045edc18",
+                "reference": "efbfb5c1e6c33be35c237ab1db16f777045edc18",
                 "shasum": ""
             },
             "require": {
@@ -442,8 +442,8 @@
                 "issues": "https://github.com/flytachi/winter-kernel/issues",
                 "source": "https://github.com/flytachi/winter-kernel"
             },
-            "time": "2026-12-08T22:42:48+00:00",
-            "published-time": "2026-12-08T22:43:24+00:00"
+            "time": "2026-12-20T21:48:31+00:00",
+            "published-time": "2026-12-20T21:49:08+00:00"
         },
         {
             "name": "flytachi/winter-logger",
@@ -509,16 +509,16 @@
         },
         {
             "name": "flytachi/winter-ppa",
-            "version": "v2.0.3",
+            "version": "v2.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Flytachi/winter-ppa.git",
-                "reference": "aee758644ae404f32779e6a972aed8f1d886a2de"
+                "reference": "cc89d38ad940b484eb1e466d75fb11f70baffa2a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-ppa/zipball/aee758644ae404f32779e6a972aed8f1d886a2de",
-                "reference": "aee758644ae404f32779e6a972aed8f1d886a2de",
+                "url": "https://api.github.com/repos/Flytachi/winter-ppa/zipball/cc89d38ad940b484eb1e466d75fb11f70baffa2a",
+                "reference": "cc89d38ad940b484eb1e466d75fb11f70baffa2a",
                 "shasum": ""
             },
             "require": {
@@ -582,8 +582,8 @@
                 "issues": "https://github.com/flytachi/winter-ppa/issues",
                 "source": "https://github.com/flytachi/winter-ppa"
             },
-            "time": "2026-12-03T19:23:03+00:00",
-            "published-time": "2026-12-03T19:26:44+00:00"
+            "time": "2026-12-22T11:18:36+00:00",
+            "published-time": "2026-12-22T11:21:17+00:00"
         },
         {
             "name": "flytachi/winter-service-postgres",
@@ -1477,16 +1477,16 @@
     "packages-dev": [
         {
             "name": "flytachi/winter-ai",
-            "version": "v1.2.0",
+            "version": "v1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Flytachi/winter-ai.git",
-                "reference": "945b120d05388687dbfb47d139bfda44f40f62ed"
+                "reference": "bce1f221671a8de56f591fd12d046c852a2b1196"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Flytachi/winter-ai/zipball/945b120d05388687dbfb47d139bfda44f40f62ed",
-                "reference": "945b120d05388687dbfb47d139bfda44f40f62ed",
+                "url": "https://api.github.com/repos/Flytachi/winter-ai/zipball/bce1f221671a8de56f591fd12d046c852a2b1196",
+                "reference": "bce1f221671a8de56f591fd12d046c852a2b1196",
                 "shasum": ""
             },
             "require": {
@@ -1522,8 +1522,8 @@
                 "issues": "https://github.com/flytachi/winter-ai/issues",
                 "source": "https://github.com/flytachi/winter-ai"
             },
-            "time": "2026-12-09T20:20:47+00:00",
-            "published-time": "2026-12-09T20:21:32+00:00"
+            "time": "2026-12-22T14:19:43+00:00",
+            "published-time": "2026-12-22T14:41:15+00:00"
         }
     ],
     "aliases": [],
