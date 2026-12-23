@@ -15,8 +15,6 @@ export const en = {
 
   "lang.switch": "Language",
   "theme.toggle": "Theme",
-  "theme.light": "Light theme",
-  "theme.dark": "Dark theme",
   "theme.mode.light": "Light",
   "theme.mode.dark": "Dark",
   "theme.mode.system": "System",

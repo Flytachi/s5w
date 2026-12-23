@@ -279,3 +279,7 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
   .card:not(.panel) > .card__header:has(> .btn--sm, > .tone) .card__title { font-size: 0.875rem; }
   .card:not(.panel) > .card__header > .btn--sm > .icon:first-child { display: none; }
 }
+
+/* A change of theme (useTheme): one picture of the page fades into the other. Short:
+   till it ends the browser lets no click through to the page. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; animation-timing-function: ease; }

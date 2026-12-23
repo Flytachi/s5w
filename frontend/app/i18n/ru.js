@@ -15,8 +15,6 @@ export const ru = {
 
   "lang.switch": "Язык",
   "theme.toggle": "Тема",
-  "theme.light": "Светлая тема",
-  "theme.dark": "Тёмная тема",
   "theme.mode.light": "Светлая",
   "theme.mode.dark": "Тёмная",
   "theme.mode.system": "Как в системе",
