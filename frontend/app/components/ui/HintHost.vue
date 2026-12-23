@@ -20,10 +20,13 @@ const hinted = (event: Event) => (event.target instanceof Element ? event.target
 const says = (el: HTMLElement, hint: string) => [...el.querySelectorAll<HTMLElement>('span')]
   .some((part) => part.offsetWidth > 2 && part.childElementCount === 0 && part.textContent.includes(hint))
 
+/** A text that hints itself in full (a note cut to a line) and is not cut. */
+const whole = (el: HTMLElement, hint: string) => el.childElementCount === 0 && el.textContent === hint && el.scrollWidth <= el.clientWidth
+
 /** Nothing to add: the words are on the button already, or its own menu is open under it. */
 function redundant(el: HTMLElement): boolean {
   const hint = el.dataset.hint ?? ''
-  return hint === '' || says(el, hint) || (el.hasAttribute('aria-haspopup') && el.getAttribute('aria-expanded') === 'true')
+  return hint === '' || says(el, hint) || whole(el, hint) || (el.hasAttribute('aria-haspopup') && el.getAttribute('aria-expanded') === 'true')
 }
 
 function hide() {

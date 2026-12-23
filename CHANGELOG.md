@@ -42,6 +42,10 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 - **The upload dialog:** files can be dropped anywhere on the page or pasted (a screenshot too),
   pictures show themselves, the rows are half as high and go in the order they are uploaded in, and
   the queue can be cleared at once. Files added during an upload are uploaded too.
+- **Buckets, tokens and links on a phone:** the figures take a line each and the search with its
+  buttons one row, so the list itself starts on the first screen.
+- **A link's note** in the panel stands under the file's name instead of a column of its own, and
+  the file's ID there is copied by a press.
 - **Files on a phone:** the toolbar keeps to two rows whatever the folder's name, the search is
   wider and takes the whole row while it is used. The files' count moved to the foot of the list, and
   the new-folder button to the bucket's menu.

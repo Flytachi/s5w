@@ -507,6 +507,9 @@ export const en = {
   "token.enable": "Enable",
 
   "tokens.title": "Access tokens",
+  "tokens.count": { "one": "{n} token", "other": "{n} tokens" },
+  "tokens.inSearch": "matching the search",
+  "tokens.about": "· keys to private files and the API",
   "tokens.stat.active": "Active",
   "tokens.stat.full": "Full access",
   "tokens.stat.fullNote": "can write to the bucket",

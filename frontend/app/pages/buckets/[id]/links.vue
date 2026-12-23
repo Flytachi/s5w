@@ -113,7 +113,6 @@ async function purge(state: 'revoked' | 'expired') {
               <UiSortTh :label="t('table.downloads')" :sort="query.sort" :dir="query.dir" />
               <UiSortTh field="state" :label="t('table.state')" :sort="query.sort" :dir="query.dir" @change="set($event)" />
               <UiSortTh field="created" :label="t('table.createdF')" :sort="query.sort" :dir="query.dir" class="col-optional" @change="set($event)" />
-              <UiSortTh :label="t('table.note')" :sort="query.sort" :dir="query.dir" />
               <th><span class="visually-hidden">{{ t('common.actions') }}</span></th>
             </tr>
           </thead>
@@ -124,7 +123,10 @@ async function purge(state: 'revoked' | 'expired') {
                   <span class="ftype ftype--video"><UiIcon name="link" /></span>
                   <span class="fileline__body">
                     <span class="fileline__name">{{ card.file?.name ?? t('link.fileGone') }}</span>
-                    <span class="fileline__meta mono">{{ card.file?.slug ?? '' }}</span>
+                    <span class="fileline__meta linkmeta">
+                      <UiCopyCode v-if="card.file" :value="card.file.slug" :label="t('modal.file.copyId')" />
+                      <span v-if="card.link.note !== ''" class="linkmeta__note" :data-hint="card.link.note">{{ card.link.note }}</span>
+                    </span>
                   </span>
                 </div>
               </td>
@@ -144,8 +146,8 @@ async function purge(state: 'revoked' | 'expired') {
               <td :data-label="t('table.createdF')" data-half class="text-sm nowrap col-optional" :title="dateTime(card.createdAt)">
                 <span class="text-muted">{{ ago(card.createdAt) }}</span>
               </td>
-              <td v-if="card.link.note !== ''" :data-label="t('table.note')" class="text-sm text-muted break">{{ card.link.note }}</td>
-              <td v-else class="hide-in-cards" />
+              <!-- In rows the note stands under the file's name; a card has a line for it. -->
+              <td v-if="card.link.note !== ''" :data-label="t('table.note')" class="only-cards text-sm text-muted break">{{ card.link.note }}</td>
               <td data-actions>
                 <div v-if="card.state === 'active'" class="row-actions">
                   <UiCopyButton class="icon-btn--ghost" :value="card.link.url" :label="t('link.copy')" />

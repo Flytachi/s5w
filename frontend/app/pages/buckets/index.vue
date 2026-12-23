@@ -77,8 +77,8 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
         <div class="panel__tools">
           <UiSearch :value="query.search" :placeholder="t('buckets.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
           <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
-          <button type="button" class="btn btn--primary btn--sm" @click="actions.create()">
-            <UiIcon name="plus" size="sm" /> <span>{{ t('buckets.new') }}</span>
+          <button type="button" class="btn btn--primary btn--sm" :aria-label="t('buckets.new')" @click="actions.create()">
+            <UiIcon name="plus" size="sm" /> <span class="btn__label">{{ t('buckets.new') }}</span>
           </button>
         </div>
       </div>

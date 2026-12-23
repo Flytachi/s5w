@@ -30,14 +30,15 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
   inset: auto;
   margin: 0;
   border: 0;
-  max-width: calc(100vw - 1rem);
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 1rem));
   padding: 0.3125rem 0.625rem;
   border-radius: 0.5rem;
   background: var(--dark);
   color: var(--white);
   font-size: var(--fs-xs);
   font-weight: 600;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   box-shadow: var(--shadow-sm);
   pointer-events: none;
   animation: menu-in 0.12s ease;
@@ -66,9 +67,7 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
 }
 .cache-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 
-/* An empty cell keeps the table's columns in rows; in cards it would be an empty line. */
 @container panel (max-width: 49.99875rem) {
-  .table--cards td.hide-in-cards { display: none; }
   /* The row rule `.table td[data-primary]` (max-width: 0, min-width: 200px) outweighs
      the card one and squeezed the name into 200px of a 320px card. */
   .table--cards td[data-primary] { max-width: none; min-width: 0; }
@@ -208,4 +207,59 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
       mask-image: linear-gradient(to bottom, #000 4.875rem, transparent);
     }
   }
+}
+
+/* Under a link's file: its ID, copied by a press, and the note — cut to one line, whole in the
+   hint. In cards the note has a line of its own. */
+.fileline__meta.linkmeta { display: flex; align-items: center; overflow: visible; }
+.linkmeta__note { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copycode + .linkmeta__note::before { content: "·"; margin: 0 0.375rem; }
+.copycode { position: relative; display: inline-flex; align-items: center; gap: 0.3125rem; flex: 0 0 auto; max-width: 100%; color: inherit; cursor: pointer; }
+.copycode::after { content: ""; position: absolute; inset: -0.25rem -0.375rem; }
+.copycode__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copycode .icon { flex: none; width: 0.8125rem; height: 0.8125rem; opacity: 0.6; }
+.copycode:hover { color: var(--brand-600); }
+.copycode.is-copied { color: var(--ok); }
+.copycode:hover .icon, .copycode.is-copied .icon { opacity: 1; }
+@container panel (max-width: 49.99875rem) {
+  .linkmeta__note { display: none; }
+  .copycode::after { inset: -0.5rem -0.5rem -0.75rem; }
+}
+
+/* A section on a phone: its head took most of the screen before the first row. The tools are
+   one row, as on the files' page — the search, and round buttons beside it (a finger still
+   hits 44px); the cleaning of links keeps its words, a row below. */
+@media (max-width: 639.98px) {
+  .panel > .card__header { --h-ctl-sm: 2.375rem; margin-bottom: 0.75rem; }
+  .panel > .card__header > .card__spacer { display: none; }
+  .panel > .card__header .card__subtitle { font-size: var(--fs-sm); }
+  .panel__tools > .search-pill { flex: 1 1 8rem; }
+  .panel__tools > .btn { flex: 1 1 auto; gap: 0.375rem; padding-inline: 0.5rem; font-size: var(--fs-sm); }
+  .panel__tools > .btn:not(.btn--primary) > .icon { display: none; }
+  .panel__tools > .dropdown, .panel__tools > .btn--primary { flex: 0 0 auto; }
+  .panel__tools > .dropdown > .btn, .panel__tools > .btn--primary { position: relative; width: 2.375rem; padding: 0; }
+  .panel__tools > .dropdown > .btn { background: var(--gray-1); }
+  .panel__tools > .dropdown > .btn::after, .panel__tools > .btn--primary::after { content: ""; position: absolute; inset: -0.1875rem; }
+  .panel__tools > .dropdown > .btn > :is(.btn__label, .btn__chev, .text-muted),
+  .panel__tools > .btn--primary > .btn__label { display: none; }
+  /* A link's three actions stand closer, and its code ends before them. */
+  .panel--links .table--cards td[data-actions] .row-actions { gap: 0; }
+  .panel--links .table--cards td[data-actions] .row-actions .icon-btn { width: 2.375rem; }
+  .panel--links .table--cards tr:has(.row-actions .icon-btn) td[data-primary] { padding-right: 6.75rem; }
+  .card--brand .usage + * { margin-top: 1rem; }
+
+  /* The figures above a list — a line each: the sign, the word, the number. */
+  .metrics-row:has(+ .panel) { gap: 0.5rem; }
+  .metrics-row:has(+ .panel) .stat { display: flex; gap: 0.4375rem; padding: 0.4375rem 0.625rem 0.4375rem 0.4375rem; border-radius: var(--r-md); }
+  .metrics-row:has(+ .panel) .stat__icon { width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; }
+  .metrics-row:has(+ .panel) .stat__icon .icon { width: 0.9375rem; height: 0.9375rem; }
+  .metrics-row:has(+ .panel) .stat__body { flex: 1 1 0; }
+  .metrics-row:has(+ .panel) .stat__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .metrics-row:has(+ .panel) .stat__note { display: none; }
+  .metrics-row:has(+ .panel) .stat__value { order: 1; font-size: var(--fs-base); white-space: nowrap; }
+}
+@media (max-width: 374.98px) {
+  .metrics-row:has(+ .panel) .stat { gap: 0.3125rem; padding-right: 0.5rem; }
+  .metrics-row:has(+ .panel) .stat__icon { width: 1.5rem; height: 1.5rem; }
+  .metrics-row:has(+ .panel) .stat__label { font-size: var(--fs-xs); }
 }

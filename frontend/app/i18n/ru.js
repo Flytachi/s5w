@@ -507,6 +507,9 @@ export const ru = {
   "token.enable": "Включить",
 
   "tokens.title": "Токены доступа",
+  "tokens.count": { "one": "{n} токен", "few": "{n} токена", "many": "{n} токенов" },
+  "tokens.inSearch": "по запросу",
+  "tokens.about": "· ключи к приватным файлам и API",
   "tokens.stat.active": "Активные",
   "tokens.stat.full": "Полный доступ",
   "tokens.stat.fullNote": "пишут в бакет",
