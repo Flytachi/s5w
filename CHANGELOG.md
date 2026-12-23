@@ -10,6 +10,44 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-24
+
+Large buckets and a calmer panel. The client API, delivery and the settings are as they were.
+
+**⚠ Upgrade:** the database gets three indexes on the files, built by the service itself on the first
+start. With millions of files that start takes longer than usual, and the indexes take about 200 MB
+of the volume per million files. Smaller storages will not notice either.
+
+### Added
+
+- **Tiles go on by themselves:** the next files load as the list is scrolled, with no pages to turn,
+  and the viewer's arrows go on past what has been scrolled to.
+- **The system's theme on the sign-in page:** the button there goes through the system's, the light
+  and the dark theme. One theme fades into another.
+
+### Changed
+
+- **Buckets with millions of files** open and scroll fast in the panel: the list by date no longer
+  slows down with the size of the bucket, and a bucket's overview comes at once, the count of its
+  files a moment later.
+- **Pages stand in place from the first frame:** cards, search and buttons are there at once, only
+  the figures and rows wait. On a new page, order or search the previous rows stay, pale, till the
+  answer comes.
+- **After an action on files** only the folders it touched are asked for again, and the files already
+  shown stay in place.
+- **Forms are locked while they are sent,** the sign-in included. If the server refuses, the focus
+  returns to the field it was in.
+- **A missing `PUBLIC_BASE_URL`** is told by a sign in the header instead of a banner over the page.
+  It stays until the variable is set.
+- **A link's actions** in the panel's list moved to its menu.
+
+### Fixed
+
+- **Signing out that failed** — no network, an error of the server — showed the sign-in page while
+  the session was still alive. The panel now stays where it is and says so.
+- **The files of the bucket's root** were shown for a moment while a folder was being opened.
+- **The sidebar** said there were no buckets while their list was still loading, or had failed to.
+
 ## [2.1.0] — 2026-12-23
 
 The panel release: the client API, delivery and the database are as they were. Nothing to do when
@@ -278,7 +316,8 @@ First release.
 - Traffic statistics per bucket and day.
 - Bundled PostgreSQL and scheduled maintenance in one container, all data in one volume.
 
-[Unreleased]: https://github.com/Flytachi/s5w/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Flytachi/s5w/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/Flytachi/s5w/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Flytachi/s5w/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Flytachi/s5w/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/Flytachi/s5w/compare/v1.1.3...v1.2.0

@@ -6,11 +6,11 @@ Security fixes go into the latest minor release and are published as a new patch
 
 | Version | Supported |
 |---|---|
-| 2.1.x | ✅ |
-| 2.0.x | ❌ — upgrade to 2.1, nothing else to do |
-| 1.x | ❌ — upgrade to 2.1 ([what to do](README.md#upgrading-from-1x)) |
+| 2.2.x | ✅ |
+| 2.0.x, 2.1.x | ❌ — upgrade to 2.2, nothing else to do |
+| 1.x | ❌ — upgrade to 2.2 ([what to do](README.md#upgrading-from-1x)) |
 
-Run a pinned tag (`flytachi/s5w:2.1.x`) in production and follow the [changelog](CHANGELOG.md).
+Run a pinned tag (`flytachi/s5w:2.2.x`) in production and follow the [changelog](CHANGELOG.md).
 
 ## Reporting a vulnerability
 
