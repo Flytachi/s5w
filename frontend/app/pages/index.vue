@@ -4,7 +4,7 @@ import type { Dashboard } from '~/types/panel'
 const { t, plural, num, bytes, days } = useLang()
 usePageHeader(() => ({ titleKey: 'page.dashboard.title' }))
 
-const { data, error, status } = useAsyncData('dashboard', () => api.get<Dashboard>('/panel/dashboard'))
+const { data, error } = useAsyncData('dashboard', () => api.get<Dashboard>('/panel/dashboard'))
 
 const WINDOW = 30
 const used = computed(() => percentOf(data.value?.buckets.used ?? 0, data.value?.buckets.quota ?? 0))
@@ -36,8 +36,6 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
     <UiIcon name="alert-triangle" />
     <div class="alert__body"><div class="alert__text">{{ error.message }}</div></div>
   </div>
-
-  <div v-else-if="status === 'pending' && !data" class="skeleton-page" aria-busy="true" />
 
   <template v-else-if="data">
     <div class="dashtop mb-3">
@@ -225,4 +223,6 @@ const avg = (egress: number, deliveries: number) => (deliveries > 0 ? Math.floor
       </div>
     </div>
   </template>
+
+  <div v-else class="card loading"><UiLoader size="xl" /></div>
 </template>

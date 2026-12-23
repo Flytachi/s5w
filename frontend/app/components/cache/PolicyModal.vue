@@ -190,7 +190,7 @@ const choices = computed(() => [
 
       <footer class="modal__footer">
         <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
-        <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy">{{ t('common.save') }}</button>
+        <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy"><UiLoader v-if="busy" size="sm" />{{ t('common.save') }}</button>
       </footer>
     </form>
   </UiModal>

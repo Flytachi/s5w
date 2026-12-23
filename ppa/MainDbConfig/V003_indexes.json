@@ -1,0 +1,13 @@
+{
+    "version": "V003",
+    "name": "indexes",
+    "driver": "pgsql",
+    "changes": [
+        {
+            "op": "addIndex",
+            "table": "public.files",
+            "name": "files_blob_id_id_idx",
+            "sql": "CREATE INDEX files_blob_id_id_idx ON public.files USING BTREE (blob_id, id)"
+        }
+    ]
+}

@@ -3,9 +3,6 @@
 /* A logout is a button now, not a link; it keeps the nav item's look. */
 button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 
-/* While the first answer is on its way: holds the page instead of collapsing it. */
-.skeleton-page { min-height: 60vh; }
-
 /* Row menus and select lists on Reka: it positions them, so no `is-floating` here. */
 .dropdown__menu.is-reka,
 .cselect__menu.is-reka-select {

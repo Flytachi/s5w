@@ -341,7 +341,7 @@ watch(menuOpen, (value) => {
               <span class="text-warn">{{ feed.error }}</span>
               <button type="button" class="btn btn--ghost btn--sm" @click="loadMore">{{ t('files.retry') }}</button>
             </template>
-            <span v-else>{{ t('file.loading') }}</span>
+            <UiLoader v-else />
           </div>
         </template>
         <div v-else class="empty">
@@ -374,6 +374,8 @@ watch(menuOpen, (value) => {
       <span>{{ dropTo ? t('files.dropTo', { folder: dropTo }) : t('files.dropToRoot') }}</span>
     </div>
   </section>
+
+  <div v-else class="card loading"><UiLoader size="xl" /></div>
 
   <FolderFormModal v-model:open="folders.formOpen" :bucket-id="id" :folder="folders.editing" @created="folders.onCreated" @updated="folders.onUpdated" />
   <CachePolicyModal v-model:open="folders.cacheOpen" :target="folders.cacheTarget" @saved="changed()" />

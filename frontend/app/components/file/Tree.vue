@@ -102,7 +102,7 @@ function onKeydown(event: KeyboardEvent) {
             @open="emit('open', $event)"
           />
         </li>
-        <li v-if="node.branch.loading" class="ftree__note">{{ t('file.loading') }}</li>
+        <li v-if="node.branch.loading" class="ftree__note"><UiLoader /></li>
         <li v-else-if="node.branch.error" class="ftree__note text-warn">
           <span>{{ node.branch.error }}</span>
           <button type="button" class="btn btn--ghost btn--sm" @click="emit('retry', node.name)">{{ t('files.retry') }}</button>

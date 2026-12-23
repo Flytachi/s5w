@@ -49,20 +49,39 @@
 
 .btn:disabled, .btn.is-disabled { opacity: 0.55; pointer-events: none; }
 
-/* Кнопка на время запроса: подпись остаётся, рядом крутится точка. */
-.btn.is-busy { position: relative; color: transparent !important; }
-.btn.is-busy::after {
-  content: "";
-  position: absolute;
-  width: 1.125rem; height: 1.125rem;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  color: var(--white);
-  animation: spin 0.7s linear infinite;
+/* Кнопка на время запроса: подпись остаётся, перед ней загрузчик (UiLoader). */
+.btn.is-busy:disabled { opacity: 0.8; }
+
+/* ============ Загрузчик ============
+   Знак s5w стоит бледным, по контуру бежит линия. Цвет — от места (в кнопке — её текста).
+   Появляется не сразу: быстрый ответ не должен мигать. */
+.loader { display: inline-flex; flex: none; color: var(--brand); animation: loader-in 0.2s ease 0.15s backwards; }
+.loader svg {
+  width: 100%; height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.btn--ghost.is-busy::after, .btn--outline.is-busy::after { color: var(--brand); }
-@keyframes spin { to { transform: rotate(360deg); } }
+.loader__base { opacity: 0.22; }
+.loader__line { stroke-dasharray: 30 70; animation: loader-run 1.4s linear infinite; }
+.loader__line--late { animation-delay: -0.7s; }
+.loader__core { fill: currentColor; stroke: none; animation: loader-core 1.4s ease-in-out infinite; }
+.loader--sm { width: 1.125rem; height: 1.125rem; }
+.loader--md { width: 1.5rem; height: 1.5rem; }
+.loader--lg { width: 2.25rem; height: 2.25rem; }
+.loader--xl { width: 3.25rem; height: 3.25rem; }
+/* В мелком размере линии толще, а бледный знак заметнее: иначе он теряется на заливке. */
+.loader--sm svg { stroke-width: 2.6; }
+.loader--sm .loader__base { opacity: 0.35; }
+.btn .loader, .icon-btn .loader { color: inherit; animation: none; }
+/* Страница или таблица, которой ещё нет: карточка с загрузчиком посередине. */
+.loading { display: grid; place-items: center; min-height: 18rem; }
+@keyframes loader-in { from { opacity: 0; } }
+@keyframes loader-run { to { stroke-dashoffset: -100; } }
+@keyframes loader-core { 50% { opacity: 0.35; } }
 
 /* Круглые кнопки-иконки. */
 .icon-btn {

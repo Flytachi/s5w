@@ -131,7 +131,7 @@ const tone = (item: UploadItem) => ({ draft: 'tone--mute', waiting: 'tone--mute'
         <span class="grow" />
         <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.close') }}</button>
         <button type="button" class="btn btn--primary" :class="{ 'is-busy': sending && ready.length === 0 }" :disabled="ready.length === 0" data-upload-start @click="uploads.submit(bucketId, target)">
-          <UiIcon name="upload" size="sm" /> <span>{{ t('files.upload') }}</span>
+          <UiLoader v-if="sending && ready.length === 0" size="sm" /><UiIcon v-else name="upload" size="sm" /> <span>{{ t('files.upload') }}</span>
         </button>
       </footer>
       <div v-if="dragging" class="drop-veil"><UiIcon name="upload" /> {{ t('upload.release') }}</div>

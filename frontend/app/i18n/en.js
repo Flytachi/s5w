@@ -53,6 +53,7 @@ export const en = {
 
   "quota.of": "of",
 
+  "common.loading": "Loading",
   "common.close": "Close",
   "common.actions": "Actions",
   "search.reset": "Clear search",
@@ -335,7 +336,6 @@ export const en = {
   "file.urlPublicHint": "Opens for anyone who knows it",
   "file.urlToken": "Address by token",
   "file.urlTokenHint": "Needs the bucket's token",
-  "file.loading": "loading…",
   "file.noLinks": "No revocable links",
   "file.listFailed": "could not fetch the list",
   "file.saved": "File {name} saved",

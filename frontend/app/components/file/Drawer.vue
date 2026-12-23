@@ -144,7 +144,7 @@ async function revoke(link: ShareLink) {
           <h3 class="fcard__title">{{ t('links.title') }} <span class="fcard__hint">{{ t('modal.file.linksNote') }}</span></h3>
           <div class="stack" data-file-links>
             <span v-if="failed" class="text-sm text-warn">{{ failed }}</span>
-            <span v-else-if="links === null" class="text-sm text-muted">{{ t('file.loading') }}</span>
+            <UiLoader v-else-if="links === null" />
             <span v-else-if="links.length === 0" class="text-sm text-muted">{{ t('file.noLinks') }}</span>
             <div v-for="link in links ?? []" v-else :key="link.id ?? link.url" class="link-row" :class="{ 'is-off': !state(link).live }">
               <span class="tone chan chan--t">/t</span>

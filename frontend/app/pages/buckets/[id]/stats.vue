@@ -138,4 +138,6 @@ const average = computed(() => {
       <UiTrafficChart :series="data.series" metric="hits" :height="170" empty-key="stats.emptyHits" :peak-hint="false" />
     </div>
   </template>
+
+  <div v-else class="card loading"><UiLoader size="xl" /></div>
 </template>

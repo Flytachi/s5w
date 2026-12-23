@@ -53,6 +53,7 @@ export const ru = {
 
   "quota.of": "из",
 
+  "common.loading": "Загружаем",
   "common.close": "Закрыть",
   "common.actions": "Действия",
   "search.reset": "Сбросить поиск",
@@ -335,7 +336,6 @@ export const ru = {
   "file.urlPublicHint": "Откроется у всех, кто его знает",
   "file.urlToken": "Адрес по токену",
   "file.urlTokenHint": "Нужен токен бакета",
-  "file.loading": "загружаем…",
   "file.noLinks": "Отзываемых ссылок нет",
   "file.listFailed": "не удалось получить список",
   "file.saved": "Файл {name} сохранён",

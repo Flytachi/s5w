@@ -1,0 +1,23 @@
+<!-- The application is starting: the drawing of UiLoader, on its own, for no style or script
+     is here yet. The theme is already set on <html> by the script in <head>. -->
+<style>
+  .boot { position: fixed; inset: 0; display: grid; place-items: center; background: #dfe6f2; color: #3b5bdb; }
+  :root[data-theme="dark"] .boot { background: #0a1020; color: #6f8bff; }
+  .boot svg { width: 72px; height: 72px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; animation: boot-in 0.25s ease 0.15s backwards; }
+  .boot g { opacity: 0.22; }
+  .boot .line { stroke-dasharray: 30 70; animation: boot-run 1.4s linear infinite; }
+  .boot .late { animation-delay: -0.7s; }
+  .boot path { fill: currentColor; stroke: none; animation: boot-core 1.4s ease-in-out infinite; }
+  @keyframes boot-in { from { opacity: 0; } }
+  @keyframes boot-run { to { stroke-dashoffset: -100; } }
+  @keyframes boot-core { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .boot .line { animation: none; } }
+</style>
+<div class="boot" role="status" aria-label="S5W">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g><rect x="3" y="3" width="12" height="12" rx="3.2"/><rect x="9" y="9" width="12" height="12" rx="3.2"/></g>
+    <rect class="line" x="3" y="3" width="12" height="12" rx="3.2" pathLength="100"/>
+    <rect class="line late" x="9" y="9" width="12" height="12" rx="3.2" pathLength="100"/>
+    <path d="M12 9 H15 V12 A3 3 0 0 1 12 15 H9 V12 A3 3 0 0 1 12 9 Z"/>
+  </svg>
+</div>

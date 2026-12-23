@@ -55,6 +55,7 @@ class FileEntry
         FKAction::RESTRICT,
         FKAction::CASCADE,
     )]
+    #[Index(['blob_id', 'id'])]
     public int $blob_id;
 
     #[Varchar(255)]

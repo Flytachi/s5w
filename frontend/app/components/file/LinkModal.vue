@@ -92,7 +92,7 @@ async function issue() {
       </div>
       <footer class="modal__footer">
         <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
-        <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy">{{ t('modal.issue') }}</button>
+        <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy"><UiLoader v-if="busy" size="sm" />{{ t('modal.issue') }}</button>
       </footer>
     </form>
   </UiModal>

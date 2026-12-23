@@ -175,4 +175,6 @@ async function purge(state: 'revoked' | 'expired') {
       <UiPagination :meta="data.meta" />
     </div>
   </template>
+
+  <div v-else class="card loading"><UiLoader size="xl" /></div>
 </template>

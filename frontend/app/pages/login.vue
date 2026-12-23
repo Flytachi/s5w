@@ -98,7 +98,8 @@ async function submit() {
           <div class="alert__body"><div class="alert__text">{{ error }}</div></div>
         </div>
 
-        <button type="submit" class="btn btn--primary btn--lg btn--block" :disabled="busy" :aria-busy="busy">
+        <button type="submit" class="btn btn--primary btn--lg btn--block" :class="{ 'is-busy': busy }" :disabled="busy" :aria-busy="busy">
+          <UiLoader v-if="busy" size="sm" />
           {{ t('login.submit') }}
         </button>
       </div>

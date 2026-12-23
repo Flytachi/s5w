@@ -197,5 +197,7 @@ async function remove(token: AccessToken) {
     </div>
   </template>
 
+  <div v-else class="card loading"><UiLoader size="xl" /></div>
+
   <TokenIssueModal v-model:open="issueOpen" :bucket-id="id" @issued="onIssued" />
 </template>
