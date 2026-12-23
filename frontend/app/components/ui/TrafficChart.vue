@@ -128,8 +128,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="peak === 0" class="tchart-empty" :style="{ '--tchart-h': height + 'px' }">{{ t(emptyKey) }}</div>
-  <div v-else ref="wrap" class="tchart-wrap" :class="density && `tchart-wrap--${density}`" :style="{ '--tchart-h': height + 'px' }">
+  <div v-if="peak === 0" class="tchart-empty" :style="{ '--tchart-h': height / 16 + 'rem' }">{{ t(emptyKey) }}</div>
+  <div v-else ref="wrap" class="tchart-wrap" :class="density && `tchart-wrap--${density}`" :style="{ '--tchart-h': height / 16 + 'rem' }">
     <div class="tchart-axis" aria-hidden="true">
       <span v-for="(line, i) in grid" :key="i">{{ line }}</span><span>0</span>
     </div>

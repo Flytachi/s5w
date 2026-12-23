@@ -50,7 +50,7 @@ const average = computed(() => {
       <input v-model="from" class="input drange__date" type="date" :aria-label="t('stats.from')">
       <span class="drange__dash from-md">—</span>
       <input v-model="to" class="input drange__date" type="date" :aria-label="t('stats.to')">
-      <button class="btn btn--primary" type="submit">{{ t('stats.show') }}</button>
+      <button class="btn btn--sm btn--primary" type="submit">{{ t('stats.show') }}</button>
       <span class="drange__spacer" />
       <div class="drange__presets">
         <NuxtLink

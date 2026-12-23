@@ -134,7 +134,7 @@ async function purge(state: 'revoked' | 'expired') {
                 </span>
               </td>
               <td :data-label="t('table.downloads')" data-half>
-                <span v-if="card.link.maxDownloads === null" class="text-sm">{{ card.link.downloads }} <span class="text-muted">{{ t('link.noLimit') }}</span></span>
+                <span v-if="card.link.maxDownloads === null" class="text-sm nowrap">{{ card.link.downloads }} <span class="text-muted">{{ t('link.noLimit') }}</span></span>
                 <span v-else class="tone" :class="`tone--${downloadTone(card)}`">{{ card.link.downloads }} / {{ card.link.maxDownloads }}</span>
               </td>
               <td :data-label="t('table.state')" data-half class="text-sm nowrap">
