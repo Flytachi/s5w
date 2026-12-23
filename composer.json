@@ -17,7 +17,8 @@
         "flytachi/winter-service-postgres": "^1.0",
         "flytachi/winter-front-nuxt": "^1.0",
         "monolog/monolog": "@stable",
-        "ext-fileinfo": "*"
+        "ext-fileinfo": "*",
+        "flytachi/winter-cast": "^2.0"
     },
     "require-dev": {
         "flytachi/winter-ai": "^1.5"

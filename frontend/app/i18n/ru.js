@@ -45,6 +45,9 @@ export const ru = {
   "nav.newTab": "откроется в новой вкладке",
   "nav.whatsNew": "Что нового в этой версии",
   "nav.devBuild": "Сборка для разработки",
+  "update.title": "Доступна {version}",
+  "update.more": "Что нового",
+  "update.hide": "Скрыть до следующей версии",
 
   "bucket.empty": "бакетов пока нет",
 

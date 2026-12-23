@@ -2,7 +2,6 @@
 
 namespace Dash\Services;
 
-use Composer\InstalledVersions;
 use Dash\Requests\BucketListRequest;
 use Dash\Requests\LinkListRequest;
 use Dash\Requests\PanelListRequest;
@@ -19,6 +18,7 @@ use Flytachi\Winter\DI\Attribute\Singleton;
 use Main\Dto\CacheVisibility;
 use Main\Services\Buckets\BucketService;
 use Main\Services\Files\FileService;
+use Main\Services\Updates\UpdateService;
 
 /**
  * The panel's summaries that belong to no single entity: the dashboard, a bucket's
@@ -49,31 +49,24 @@ final class PanelService
     #[Autowired]
     private FileService $fileService;
 
+    #[Autowired]
+    private UpdateService $updateService;
+
     /**
      * What the panel cannot know by itself: where the client API and delivery live.
      * `configured` is false when PUBLIC_BASE_URL is unset and the address is a guess from
      * the request — the panel says so.
      *
-     * @return array{baseUrl: string, configured: bool, version: string}
+     * @return array{baseUrl: string, configured: bool, version: string, update: ?string}
      */
     public function info(string $baseUrl): array
     {
         return [
             'baseUrl' => $baseUrl,
             'configured' => (string) env('PUBLIC_BASE_URL', '') !== '',
-            'version' => $this->version(),
+            'version' => $this->updateService->version(),
+            'update' => $this->updateService->available(),
         ];
-    }
-
-    /**
-     * The release the image was built from: `2.1.0`. Anything else composer may name — a
-     * branch, `1.0.0+no-version-set` where it knew nothing — is not a release: `dev`.
-     */
-    private function version(): string
-    {
-        $version = ltrim(InstalledVersions::getRootPackage()['pretty_version'], 'v');
-
-        return preg_match('/^\d+\.\d+\.\d+(-[\w.-]+)?$/', $version) === 1 ? $version : 'dev';
     }
 
     public function bucketPage(BucketListRequest $request): CountedPageView

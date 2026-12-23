@@ -108,6 +108,7 @@ signing in to the panel needs the first two.
 | `CACHE_DEFAULT_MAX_AGE` | `86400` | Default `max-age` of the shared (CDN) cache. |
 | `CACHE_PRIVATE_MAX_AGE` | `0` | Default `max-age` of the private (browser) cache. |
 | `LOG_LEVEL` | `critical` | `debug` · `info` · `notice` · `warning` · `error` · `critical`. Set `info` to see what the service and its database do. |
+| `UPDATE_CHECK` | `true` | Once a day the service asks Docker Hub for the list of its versions, and the panel says when a newer one is out. `false` — it asks nobody. |
 | `SERVER_MEMORY_LIMIT` | `512M` | Memory ceiling of an application worker. |
 | `WINTER_KEY` | _(generated)_ | Key that signs temporary links. Without it one is generated on the first start and kept in the volume (`/var/lib/s5w/.runtime_secrets`). |
 

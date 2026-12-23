@@ -12,15 +12,13 @@ const DOCS: Record<Lang, string> = {
   ru: 'https://winterframe.net/ru/apps/s5w/overview',
 }
 
-// The version leads to its own section of the page of updates: the docs make the anchor of
-// the heading "2.1.0" out of its digits, #210; a pre-release goes to its release. A build that
-// is not a release is "dev" and leads to the page itself.
+// The version leads to its own section of the page of updates; a build that is not a release
+// is "dev" and leads to the page itself.
 const version = computed(() => {
   const name = info.value?.version
   if (!name) return null
-  const page = `https://winterframe.net/${lang.value}/apps/s5w/upgrading`
-  if (name === 'dev') return { name, dev: true, href: page, hint: t('nav.devBuild') }
-  return { name: `v${name}`, dev: false, href: `${page}#${name.replace(/-.*/, '').replaceAll('.', '')}`, hint: t('nav.whatsNew') }
+  if (name === 'dev') return { name, dev: true, href: updatesPage(lang.value), hint: t('nav.devBuild') }
+  return { name: `v${name}`, dev: false, href: updatesPage(lang.value, name), hint: t('nav.whatsNew') }
 })
 const links = computed(() => [
   { href: DOCS[lang.value], icon: 'book', label: t('nav.docs') },
@@ -70,6 +68,8 @@ async function logout() {
     </nav>
 
     <ShellBucketTree />
+
+    <ShellUpdateNote />
 
     <div class="sidebar__footer">
       <button type="button" class="nav-item sidebar__logout" @click="logout">

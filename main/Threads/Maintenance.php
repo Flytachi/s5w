@@ -17,6 +17,7 @@ use Main\Services\Maintenance\StalePreviewsSweeper;
 use Main\Services\Maintenance\Sweeper;
 use Main\Services\Maintenance\SweepLock;
 use Main\Services\Traffic\TrafficMeter;
+use Main\Services\Updates\UpdateService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -73,6 +74,9 @@ final class Maintenance
     private StalePreviewsSweeper $stalePreviews;
 
     #[Autowired]
+    private UpdateService $updates;
+
+    #[Autowired]
     private SweepLock $lock;
 
     #[Autowired]
@@ -94,6 +98,13 @@ final class Maintenance
     public function retention(): void
     {
         $this->run('retention');
+    }
+
+    // Counted from the start, not by the clock: the instances do not all ask at one minute.
+    #[Scheduled(fixedDelay: 86400.0, initialDelay: 30.0)]
+    public function updateCheck(): void
+    {
+        $this->updates->check();
     }
 
     #[Scheduled(cron: '0 * * * *')]

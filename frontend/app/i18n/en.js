@@ -45,6 +45,9 @@ export const en = {
   "nav.newTab": "opens in a new tab",
   "nav.whatsNew": "What is new in this version",
   "nav.devBuild": "Development build",
+  "update.title": "{version} is available",
+  "update.more": "What is new",
+  "update.hide": "Hide until the next version",
 
   "bucket.empty": "no buckets yet",
 

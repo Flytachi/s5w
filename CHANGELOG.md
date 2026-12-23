@@ -20,6 +20,11 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   the panel is not counted in the bucket's statistics, and private files no longer need a temporary
   link for it. The file's card has a button to it in place of its own small preview.
 
+- **The panel says when a newer version is out:** a note above "Sign out" with a link to what is new
+  in it, hidden by its cross until the next version. Once a day the service asks Docker Hub for the
+  list of its versions; `UPDATE_CHECK=false` turns this off, and without the internet nothing
+  changes.
+
 ### Changed
 
 - **Choosing a folder** on upload and on move: the list has a search, and shows which folders are
