@@ -48,6 +48,8 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   the file's ID there is copied by a press.
 - **The statistics' period** is two compact controls: 7, 30 or 90 days, and dates of your own in a
   small window.
+- **The general overview** leads with the space allocated to buckets, names the bucket that is at its
+  limit and opens it; the charts' scales have round numbers.
 - **The overviews:** dates in words, less than 1% is no longer shown as 0%, buttons of the cards
   line up with their text.
 - **The list of buckets:** a bucket's sign has the colour of its status, as in the sidebar; its ID is

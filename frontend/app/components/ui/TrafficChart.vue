@@ -31,11 +31,24 @@ const labels = computed((): [string, string] => (inBytes.value ? ['Egress', 'Ing
 const short = (iso: string) => day(iso, { day: 'numeric', month: 'short' })
 
 const peak = computed(() => props.series.reduce((max, d) => Math.max(max, top(d) + bottom(d)), 0))
-const grid = computed(() =>
-  peak.value > 0
-    ? Array.from({ length: GRID_LINES }, (_, i) => fmt(Math.round((peak.value * (GRID_LINES - i)) / GRID_LINES)))
-    : [],
-)
+// The scale ends on a round number, so that the lines between are round too: 0.5, 1, 1.5,
+// 2 GB and not 514.3 MB. One unit for the whole axis; a byte or a request is not divided.
+const scale = computed(() => {
+  const units = inBytes.value ? t('unit.bytes').split(',') : ['']
+  const raw = peak.value / GRID_LINES
+  let size = 1
+  let unit = 0
+  while (peak.value / size >= 1024 && unit < units.length - 1) {
+    size *= 1024
+    unit++
+  }
+  const ten = 10 ** Math.floor(Math.log10(raw / size))
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((n) => n * ten)
+    .find((n) => n * size >= raw * 0.9999 && (unit > 0 || Number.isInteger(n))) ?? 1
+  const name = (n: number) => (inBytes.value ? Number(n.toFixed(3)) + ' ' + units[unit] : num(n))
+  return { top: step * size * GRID_LINES, lines: Array.from({ length: GRID_LINES }, (_, i) => name(step * (GRID_LINES - i))) }
+})
+const share = (value: number) => (peak.value > 0 ? (value / scale.value.top) * 100 : 0)
 const density = computed(() => {
   const days = props.series.length
   return days > DENSER_DAYS ? 'denser' : days > DENSE_DAYS ? 'dense' : null
@@ -71,8 +84,8 @@ const columns = computed(() =>
     const date = new Date(d.day + 'T00:00:00')
     const a = top(d)
     const b = bottom(d)
-    const topPercent = peak.value > 0 ? (a / peak.value) * 100 : 0
-    const bottomPercent = peak.value > 0 ? (b / peak.value) * 100 : 0
+    const topPercent = share(a)
+    const bottomPercent = share(b)
     return {
       key: d.day,
       title: day(d.day, { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -131,7 +144,7 @@ onBeforeUnmount(() => {
   <div v-if="peak === 0" class="tchart-empty" :style="{ '--tchart-h': height / 16 + 'rem' }">{{ t(emptyKey) }}</div>
   <div v-else ref="wrap" class="tchart-wrap" :class="density && `tchart-wrap--${density}`" :style="{ '--tchart-h': height / 16 + 'rem' }">
     <div class="tchart-axis" aria-hidden="true">
-      <span v-for="(line, i) in grid" :key="i">{{ line }}</span><span>0</span>
+      <span v-for="(line, i) in scale.lines" :key="i">{{ line }}</span><span>0</span>
     </div>
     <div class="tchart" role="img" :aria-label="t('chart.aria', { a: labels[0], b: labels[1] })" @pointerleave="hide">
       <div
