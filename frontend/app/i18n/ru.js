@@ -633,5 +633,4 @@ export const ru = {
   "login.submit": "Войти",
   "notice.baseUrl.title": "Не задан PUBLIC_BASE_URL",
   "notice.baseUrl.text": "Адреса файлов, временных ссылок и команды для токенов собраны по адресу этой панели: {url}. Если API и раздача доступны по другому адресу — например, через прокси на своём домене, — задайте PUBLIC_BASE_URL.",
-  "notice.hide": "Скрыть",
 };

@@ -20,7 +20,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div class="main" :class="{ 'main--fit': !!route.meta.fit }">
       <ShellTopbar @menu="menu = true" />
       <main id="content" class="content">
-        <ShellBaseUrlNotice />
         <slot />
       </main>
     </div>

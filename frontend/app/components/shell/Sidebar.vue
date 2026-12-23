@@ -26,17 +26,21 @@ const links = computed(() => [
   { href: 'https://hub.docker.com/r/flytachi/s5w', icon: 'docker', label: 'Docker Hub' },
 ])
 
+// One wait, up to the sign-in page: the button is held till it is shown.
+const leaving = ref(false)
 async function logout() {
   const uploads = useUploads()
   if (uploads.busy.value) {
     const ok = await confirmDialog({ title: t('uploads.logoutTitle'), html: esc(t('uploads.logoutText')), confirmLabel: t('nav.logout') })
     if (!ok) return
   }
+  leaving.value = true
   uploads.dropAll()
   try {
     await api.post('/auth/logout')
   } finally {
     await navigateTo('/login')
+    leaving.value = false
   }
 }
 </script>
@@ -72,8 +76,8 @@ async function logout() {
     <ShellUpdateNote />
 
     <div class="sidebar__footer">
-      <button type="button" class="nav-item sidebar__logout" @click="logout">
-        <UiIcon name="logout" /> <span>{{ t('nav.logout') }}</span>
+      <button type="button" class="nav-item sidebar__logout" :disabled="leaving" :aria-busy="leaving" @click="logout">
+        <UiLoader v-if="leaving" size="sm" /><UiIcon v-else name="logout" /> <span>{{ t('nav.logout') }}</span>
       </button>
       <a
         v-for="link in links" :key="link.icon" class="icon-btn icon-btn--ghost icon-btn--sm sidebar__link"

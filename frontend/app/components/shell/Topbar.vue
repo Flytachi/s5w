@@ -34,6 +34,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     </h1>
 
     <ShellUploads />
+    <ShellBaseUrlNotice />
 
     <span class="topbar__tz" :title="t('tz.hint')">
       <UiIcon name="clock" size="sm" />

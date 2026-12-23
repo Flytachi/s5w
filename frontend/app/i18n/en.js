@@ -633,5 +633,4 @@ export const en = {
   "login.submit": "Sign in",
   "notice.baseUrl.title": "PUBLIC_BASE_URL is not set",
   "notice.baseUrl.text": "File addresses, temporary links and token commands are built from this panel's address: {url}. If the API and delivery are reached at another address — say, through a proxy on their own domain — set PUBLIC_BASE_URL.",
-  "notice.hide": "Hide",
 };
