@@ -9,6 +9,8 @@ const props = defineProps<{
   folders: FolderCard[]
   files: FileItem[]
   branches: Record<string, Branch>
+  /** Folders an action is going on in. */
+  held?: string[]
   showFolder?: boolean
   /** The file whose card is open. */
   active?: string | null
@@ -32,6 +34,7 @@ const nodes = computed(() => props.folders.map((card, i) => ({
   id: `branch-${i}`,
   count: plural('files.count', card.files),
   branch: props.branches[card.folder.name] ?? null,
+  busy: props.branches[card.folder.name]?.loading === 'list' || (props.held?.includes(card.folder.name) ?? false),
 })))
 
 // A folder unfolds once there is something to show: till then its row alone says it is loading.
@@ -84,7 +87,7 @@ function onKeydown(event: KeyboardEvent) {
         :data-folder="node.name"
         :data-aim="node.aim"
         :aria-expanded="node.branch !== null"
-        :aria-busy="node.branch?.loading === 'list'"
+        :aria-busy="node.busy"
         :aria-controls="unfolded(node.branch) ? node.id : undefined"
         @click="$event.detail < 2 && emit('toggle', node.name)"
         @dblclick="emit('enter', node.name)"
@@ -93,13 +96,13 @@ function onKeydown(event: KeyboardEvent) {
         <span class="ftype ftype--sm ftype--folder"><UiIcon name="folder" /></span>
         <span class="fileline__body">
           <span class="fileline__name" :title="node.name">{{ node.name }}</span>
-          <UiLoader v-if="node.branch?.loading === 'list'" size="sm" />
+          <UiLoader v-if="node.busy" size="sm" />
         </span>
         <FolderMarks :folder="node.card.folder" />
         <span class="frow__when text-muted">{{ node.count }}</span>
       </button>
 
-      <ul v-if="node.branch && unfolded(node.branch)" :id="node.id" class="ftree__branch" :class="{ 'is-held': node.branch.loading === 'list' }" role="list">
+      <ul v-if="node.branch && unfolded(node.branch)" :id="node.id" class="ftree__branch" :class="{ 'is-held': node.busy }" role="list">
         <li v-for="file in node.branch.files" :key="file.id">
           <FileRow
             :file="file" :parent="node.name"

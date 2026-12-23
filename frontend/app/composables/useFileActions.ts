@@ -56,7 +56,7 @@ export function useFileActions(
     const from = selected.value?.folder ?? null
     selected.value = file
     toast.ok(tb('file.saved', { name: file.name }), file.folder ? esc(t('file.inFolder', { folder: file.folder })) : t('file.inRoot'))
-    act(() => changed({ folders: [from, file.folder] }))
+    act(() => changed({ folders: [from, file.folder] }), [from, file.folder])
   }
 
   function onIssued(link: ShareLink) {
@@ -78,10 +78,10 @@ export function useFileActions(
         drawerOpen.value = false
         viewerOpen.value = false
       }
-      refreshUsage()
+      refreshUsage(bucketId.value)
       await changed({ folders: [file.folder] })
       toast.ok(tb('file.deleted', { name: file.name }))
-    })
+    }, [file.folder])
   }
 
   // The queue uploads one file after another: one reload once it has been quiet a moment. It

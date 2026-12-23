@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FileFeed, FileItem, FilePage, FolderCard } from '~/types/panel'
 import type { FilePlace, FilesChange, MenuAction } from '~/types/ui'
+import type { Act } from '~/composables/useActing'
 
 // The manager fills the window and scrolls inside its own blocks: the toolbar, the
 // breadcrumb and the pages stay where they are however long the list is.
@@ -84,7 +85,7 @@ async function loadMore() {
 // The list on the screen does not answer the question asked: there is none yet, or it is the
 // previous place's. The manager itself stands from the first frame, at its full size.
 const stale = computed(() => data.value?.key !== requestKey.value)
-const { acting, act } = useActing()
+const { acting, act: hold } = useActing()
 const waiting = computed(() => stale.value || acting.value)
 
 const cards = computed(() => data.value?.folders ?? [])
@@ -113,15 +114,44 @@ const sorts = computed(() => [
 ])
 
 const order = computed(() => ({ sort: query.value.sort, dir: query.value.dir }))
-const { branches, toggle: toggleBranch, close: closeBranch, more, retry, reload } = useFileBranches(id, order)
+const { branches, toggle: toggleBranch, close: closeBranch, more, retry, reload, recount } = useFileBranches(id, order)
 
 const linkTo = (next: FilePlace) => ({ query: { ...route.query, folder: folderParam(next), page: undefined } })
 const go = (next: FilePlace) => set({ folder: folderParam(next) ?? null, page: 1 })
 // A found folder opens whole: the search that found it would hide most of its files.
 const openFolder = (name: string) => set({ folder: name, page: 1, search: null })
 
-/** After an action: the list again, and the open folders it touched. */
+// In the tree a change inside folders is theirs alone: they are held and asked again, and the
+// root — whose answer counts the files of every folder — is left in peace.
+const held = ref<string[]>([])
+const inFolders = (folders: (string | null)[]): folders is string[] =>
+  tree.value && !tiles.value && folders.length > 0 && folders.every((name) => cards.value.some((c) => c.folder.name === name))
+
+async function holdFolders(names: string[], run: () => Promise<unknown>) {
+  held.value = [...held.value, ...names]
+  try {
+    await run()
+  } finally {
+    const left = [...held.value]
+    for (const name of names) left.splice(left.indexOf(name), 1)
+    held.value = left
+  }
+}
+const act: Act = (run, folders = []) => (inFolders(folders) ? holdFolders(folders, run) : hold(run))
+
+async function recountFolders(names: string[]) {
+  const bucketId = id.value
+  const totals = new Map(await Promise.all([...new Set(names)].map(async (name) => [name, await recount(name)] as const)))
+  if (!data.value || bucketId !== id.value) return
+  data.value = {
+    ...data.value,
+    folders: data.value.folders.map((c) => ({ ...c, files: totals.get(c.folder.name) ?? c.files })),
+  }
+}
+
+/** After an action: the folders it touched, or the whole list with the open ones among them. */
 async function changed({ folders = [], renamed }: FilesChange = {}) {
+  if (!renamed && inFolders(folders)) return holdFolders(folders, () => recountFolders(folders))
   if (renamed) closeBranch(renamed.from)
   const here = place.value
   if (renamed && here.kind === 'folder' && here.name === renamed.from) {
@@ -341,7 +371,7 @@ watch(menuOpen, (value) => {
           />
           <FileTree
             v-else
-            :folders="treeFolders" :files="data.data" :branches="branches"
+            :folders="treeFolders" :files="data.data" :branches="branches" :held="held"
             :show-folder="place.kind !== 'folder'"
             :active="activeFile" :aimed="aimed"
             @toggle="toggle" @enter="enter" @more="more" @retry="retry" @open="files.view"

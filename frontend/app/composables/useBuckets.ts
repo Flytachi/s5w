@@ -11,14 +11,20 @@ async function load(): Promise<void> {
 
 // Files land one after another: one request answers for all of a moment's.
 const USAGE_MS = 500
-let usageTimer: ReturnType<typeof setTimeout> | undefined
+const usageTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
-/** Files were added or deleted: the used space is asked again. */
-export function refreshUsage() {
-  usageTimer ??= setTimeout(() => {
-    usageTimer = undefined
-    load().catch(() => {})
-  }, USAGE_MS)
+/** Files were added to a bucket or deleted from it: its used space is asked again. */
+export function refreshUsage(id: string) {
+  if (usageTimers.has(id)) return
+  usageTimers.set(id, setTimeout(async () => {
+    usageTimers.delete(id)
+    try {
+      const fresh = await api.get<Bucket>(`/buckets/${id}`)
+      list.value = list.value.map((bucket) => (bucket.id === id ? fresh : bucket))
+    } catch {
+      // the figure stays as it was: the next change asks again
+    }
+  }, USAGE_MS))
 }
 
 export function useBuckets() {

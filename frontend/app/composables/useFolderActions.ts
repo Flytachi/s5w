@@ -61,7 +61,7 @@ export function useFolderActions(
     if (!ok) return
     await act(async () => {
       if (!(await attempt(() => api.delete(`/buckets/${bucketId.value}/folders/${encodeURIComponent(name)}`)))) return
-      refreshUsage()
+      refreshUsage(bucketId.value)
       await changed({ renamed: { from: name, to: null } })
       toast.ok(tb('folder.deleted', { name }), card.files > 0 ? esc(t('folder.deletedWith', { files: plural('files.count', card.files) })) : undefined)
     })

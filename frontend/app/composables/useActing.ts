@@ -1,6 +1,8 @@
 // An action on a list: its request and the reload after it are one wait, and the list is
 // held for all of it — nothing in it can be pressed twice or looks stuck.
-export type Act = (run: () => Promise<unknown>) => Promise<void>
+// `folders` — the only ones it touches, null being the root: a list that shows them apart may
+// hold just them.
+export type Act = (run: () => Promise<unknown>, folders?: (string | null)[]) => Promise<void>
 
 export function useActing() {
   const running = ref(0)
