@@ -32,6 +32,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       </span>
     </h1>
 
+    <ShellUploads />
+
     <span class="topbar__tz" :title="t('tz.hint')">
       <UiIcon name="clock" size="sm" />
       <span><span class="visually-hidden">{{ t('tz.label') }}: </span>{{ timezone }}</span>

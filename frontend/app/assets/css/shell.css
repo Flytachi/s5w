@@ -444,6 +444,19 @@ html { scroll-padding-top: calc(var(--topbar-h) + 16px + env(safe-area-inset-top
 .topbar__prefs[data-state="open"] { background: var(--gray-2); }
 .dropdown__menu--prefs { min-width: 230px; }
 
+/* Фоновые загрузки: значок с процентом слева от пояса, список — по нажатию. */
+.topbar__uploads { flex: 0 0 auto; height: var(--h-ctl-sm); padding: 0 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.topbar__uploads .icon { width: 16px; height: 16px; }
+.topbar__uploads:hover, .topbar__uploads[data-state="open"] { box-shadow: inset 0 0 0 1.5px currentColor; }
+.dropdown__menu.uploads { width: min(420px, calc(100vw - 16px)); padding: 12px; }
+.uploads__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 10px; font-weight: 600; }
+.uploads__list { max-height: min(380px, 60vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.uploads__where { color: var(--brand); }
+.uploads__where:hover { text-decoration: underline; }
+.progress__bar.uploads__bar { background: var(--ok); }
+.uploads__error { grid-column: 1 / -1; padding: 4px 4px 2px; font-size: var(--fs-sm); color: var(--danger); }
+.uploads__empty { padding: 16px 4px; text-align: center; font-size: var(--fs-md); color: var(--gray-5); }
+
 /* Код языка — на месте значка: той же ширины и так же приглушён до выбора. */
 .dropdown__code {
   width: 16px;

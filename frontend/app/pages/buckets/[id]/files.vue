@@ -304,5 +304,5 @@ watch(menuOpen, (value) => {
   />
   <FilePlaceModal v-model:open="files.placeOpen" :bucket-id="id" :file="files.selected" :mode="files.placeMode" :folders="cards" @saved="files.onPlaced" />
   <FileLinkModal v-model:open="files.linkOpen" :bucket-id="id" :file="files.selected" @issued="files.onIssued" />
-  <UploadModal ref="uploader" v-model:open="files.uploadOpen" :bucket-id="id" :folders="cards" :folder="files.uploadFolder" @uploaded="files.onUploaded" />
+  <UploadModal ref="uploader" v-model:open="files.uploadOpen" :bucket-id="id" :bucket-name="bucket?.name ?? ''" :folders="cards" :folder="files.uploadFolder" @uploaded="files.onUploaded" />
 </template>

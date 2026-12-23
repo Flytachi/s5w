@@ -24,6 +24,8 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 - **Choosing a folder** on upload and on move: the list has a search, and shows which folders are
   private, keep files for a limited time or have a cache policy of their own.
+- **Uploads go on in the background:** the header of every page shows how far they are and, on a
+  click, which file goes where, with a cancel and a retry. Closing the tab meanwhile asks first.
 - **Files can be dropped right on the list**, or on a folder in it: the upload dialog opens with
   them and with that folder chosen.
 - **The upload dialog:** files can be dropped anywhere on the page or pasted (a screenshot too),

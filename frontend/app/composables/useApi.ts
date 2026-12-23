@@ -18,6 +18,15 @@ export class ApiError extends Error {
 
 export const viewerTimezone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
+/** `lost` — the server no longer knows us and the page is on its way to the login. */
+export const session = { lost: false }
+
+export function toLogin() {
+  if (location.pathname === '/login') return
+  session.lost = true
+  location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search))
+}
+
 type Query = Record<string, string | number | null | undefined>
 
 /** What an error answer carries: a message and, for a form, the errors of its fields. */
@@ -54,7 +63,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   }
 
   if (res.status === 401 && location.pathname !== '/login') {
-    location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search))
+    toLogin()
     await new Promise(() => {})
   }
   if (!res.ok) {

@@ -21,6 +21,12 @@ function load(bucketId: string) {
     .finally(() => loading.delete(bucketId))
 }
 
+/** Fetches again a list that is shown somewhere: its counts have changed. */
+function reload(bucketId: string) {
+  if (!(bucketId in cards.value)) return
+  api.get<FolderCard[]>(`/panel/buckets/${bucketId}/folders`).then((list) => put(bucketId, list)).catch(() => {})
+}
+
 export function useFolderCards() {
-  return { cards: readonly(cards), load, put }
+  return { cards: readonly(cards), load, reload, put }
 }

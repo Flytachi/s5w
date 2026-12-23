@@ -22,6 +22,12 @@ const links = computed(() => [
 ])
 
 async function logout() {
+  const uploads = useUploads()
+  if (uploads.busy.value) {
+    const ok = await confirmDialog({ title: t('uploads.logoutTitle'), html: esc(t('uploads.logoutText')), confirmLabel: t('nav.logout') })
+    if (!ok) return
+  }
+  uploads.dropAll()
   try {
     await api.post('/auth/logout')
   } finally {
