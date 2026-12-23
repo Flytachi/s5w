@@ -63,6 +63,9 @@
 /* Рейтинг бакетов на обзоре. */
 .tbrank { display: flex; flex-direction: column; gap: 0.375rem; }
 
+/* Строки ещё не пришли: место под две-три, загрузчик посередине. */
+.tbrank__wait { display: grid; place-items: center; min-height: 9rem; }
+
 .tbrank__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -354,6 +357,7 @@
 .stat-tile .loader { display: block; width: 1.1em; height: 1.1em; }
 .usage__value .loader { display: block; width: 1.1em; height: 1.1em; color: #fff; }
 .pair__value .loader { display: block; width: 1em; height: 1em; }
+.metric__value .loader { display: block; width: 1.1em; height: 1.1em; }
 
 /* ============ Обзор бакета ============ */
 

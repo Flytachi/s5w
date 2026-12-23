@@ -3,10 +3,13 @@
 import type { Bucket, Page } from '~/types/panel'
 
 const list = ref<Bucket[]>([])
+// No buckets yet is not the same as no buckets: till the first answer the list is unknown.
+const state = ref<'loading' | 'ready' | 'failed'>('loading')
 let loaded: Promise<void> | null = null
 
 async function load(): Promise<void> {
   list.value = (await api.get<Page<Bucket>>('/buckets', { limit: 100 })).data
+  state.value = 'ready'
 }
 
 // Files land one after another: one request answers for all of a moment's.
@@ -28,9 +31,16 @@ export function refreshUsage(id: string) {
 }
 
 export function useBuckets() {
-  if (!loaded) loaded = load().catch(() => { loaded = null })
+  if (!loaded) {
+    if (state.value === 'failed') state.value = 'loading'
+    loaded = load().catch(() => {
+      loaded = null
+      state.value = 'failed'
+    })
+  }
   return {
     buckets: readonly(list),
+    state: readonly(state),
     refresh: () => (loaded = load()),
   }
 }

@@ -236,6 +236,8 @@
   .btree__filter input { font-size: var(--fs-md); }
 }
 
+/* Список ещё не пришёл. */
+.btree__wait { display: grid; place-items: center; padding: 0.75rem 0.5rem; }
 .btree__empty { padding: 0.25rem 0.5rem; font-size: var(--fs-md); color: var(--gray-5); }
 
 /* Своя прокрутка списка: тени у краёв видны, только когда за краем есть ещё бакеты

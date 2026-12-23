@@ -6,7 +6,7 @@ import type { Bucket } from '~/types/panel'
 
 const { t, num } = useLang()
 const route = useRoute()
-const { buckets } = useBuckets()
+const { buckets, state } = useBuckets()
 
 // A filter pays off once the list no longer fits a glance.
 const FILTER_FROM = 8
@@ -68,7 +68,8 @@ const shown = computed(() => {
       <input v-model="query" type="search" :placeholder="t('nav.filterBuckets')" :aria-label="t('nav.filterBuckets')" enterkeyhint="search" @keydown.esc="query = ''">
     </label>
 
-    <p v-if="buckets.length === 0" class="btree__empty">{{ t('bucket.empty') }}</p>
+    <div v-if="state === 'loading'" class="btree__wait"><UiLoader size="lg" /></div>
+    <p v-else-if="buckets.length === 0" class="btree__empty">{{ t(state === 'failed' ? 'error.request' : 'bucket.empty') }}</p>
     <p v-else-if="shown.length === 0" class="btree__empty">{{ t('buckets.empty.search', { query: query.trim() }) }}</p>
 
     <AccordionRoot v-model="open" type="multiple" class="btree__list" role="group" aria-labelledby="btree-label">

@@ -26,7 +26,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     </button>
 
     <h1 class="topbar__title">
-      <span class="topbar__name" :title="title">{{ title }}</span>
+      <UiLoader v-if="header.loading" size="lg" />
+      <span v-else class="topbar__name" :title="title">{{ title }}</span>
       <span v-if="header.status" class="tone" :class="`tone--${tones[header.status] ?? 'mute'}`">
         {{ t('status.' + header.status) }}
       </span>

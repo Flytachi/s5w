@@ -4,6 +4,8 @@ export interface PageHeader {
   titleKey?: string
   title?: string
   status?: string
+  /** The name is still on its way: a loader stands in its place. */
+  loading?: boolean
 }
 
 export const usePageHeaderState = () => useState<PageHeader>('page-header', () => ({}))
@@ -18,5 +20,5 @@ export function usePageHeader(header: () => PageHeader) {
   watchEffect(() => {
     state.value = header()
   })
-  useHead({ title: () => pageTitle(state.value) + ' — S5W' })
+  useHead({ title: () => [pageTitle(state.value), 'S5W'].filter(Boolean).join(' — ') })
 }
