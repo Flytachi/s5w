@@ -41,7 +41,6 @@ export const en = {
   "nav.prefs": "Preferences",
   "nav.bucketList": "Buckets",
   "nav.filterBuckets": "Find a bucket",
-  "nav.moreFolders": "+{n} more",
   "nav.docs": "Documentation",
   "nav.newTab": "opens in a new tab",
 
@@ -106,7 +105,8 @@ export const en = {
   "files.all": "All files",
   "files.bucketRoot": "Bucket root",
   "files.count": { "one": "{n} file", "other": "{n} files" },
-  "files.searchPlaceholder": "Search by name",
+  "files.searchPlaceholder": "File or folder",
+  "files.searchInFolder": "File in this folder",
   "files.upload": "Upload",
   "files.empty.search": "Nothing here matches “{query}”",
   "files.empty.title": "Empty",

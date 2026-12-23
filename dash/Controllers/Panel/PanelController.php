@@ -87,14 +87,6 @@ final class PanelController extends Controller
         );
     }
 
-    #[GetMapping('buckets/{id}/folders')]
-    public function folders(#[PathVariable, Uuid] string $id): ResponseEntity
-    {
-        return ResponseEntity::ok(
-            $this->service->folders($id)
-        );
-    }
-
     #[GetMapping('buckets/{id}/tokens')]
     public function tokens(#[PathVariable, Uuid] string $id, #[RequestQuery, Valid] TokenListRequest $request): ResponseEntity
     {

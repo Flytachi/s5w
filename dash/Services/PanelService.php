@@ -12,7 +12,6 @@ use Dash\Responses\BucketOverviewView;
 use Dash\Responses\CountedPageView;
 use Dash\Responses\DashboardView;
 use Dash\Responses\FilePageView;
-use Dash\Responses\FolderCardView;
 use Dash\Responses\TrafficView;
 use Flytachi\Winter\DI\Attribute\Autowired;
 use Flytachi\Winter\DI\Attribute\Singleton;
@@ -82,14 +81,6 @@ final class PanelService
             $this->bucketStatsService->folderCards($bucketId),
             $card->files,
         );
-    }
-
-    /** @return list<FolderCardView> */
-    public function folders(string $bucketId): array
-    {
-        $this->bucketService->get($bucketId);
-
-        return $this->bucketStatsService->folderCards($bucketId);
     }
 
     public function tokenPage(string $bucketId, TokenListRequest $request): CountedPageView

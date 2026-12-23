@@ -65,9 +65,7 @@ type Landed = (file: FileItem) => void
 const listeners = new Map<string, Set<Landed>>()
 
 function land(bucketId: string, file: FileItem) {
-  const heard = listeners.get(bucketId)
-  if (heard?.size) for (const listener of heard) listener(file)
-  else useFolderCards().reload(bucketId)
+  for (const listener of listeners.get(bucketId) ?? []) listener(file)
 }
 
 function onLanded(bucketId: string, listener: Landed) {

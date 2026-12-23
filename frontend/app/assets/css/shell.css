@@ -251,47 +251,6 @@
 .btree__body { margin: 2px 0 10px 16px; padding-left: 8px; border-left: 1px solid var(--gray-3); }
 .btree__quota { padding: 12px 6px 2px; }
 
-/* Папки под «Файлами» — ещё на ступень правее и мельче, со значками как в менеджере. */
-.btree__folders {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  margin: 2px 0 4px 22px;
-  padding-left: 8px;
-  border-left: 1px solid var(--gray-2);
-}
-
-.btree__folder {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  padding: 4px 10px;
-  border-radius: var(--r-sm);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  color: var(--gray-7);
-  transition: background 0.15s ease;
-}
-
-.btree__folder:hover { background: var(--gray-2); }
-.btree__folder > .icon { color: var(--gray-5); }
-.btree__folder.is-active { background: var(--brand-soft); color: var(--brand-600); font-weight: 600; }
-.btree__folder.is-active > .icon { color: var(--brand); }
-.btree__folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.btree__folder .marks { gap: 3px; }
-.btree__folder .marks .icon { width: 13px; height: 13px; }
-.btree__count { font-size: var(--fs-xs); color: var(--gray-5); font-variant-numeric: tabular-nums; }
-
-.btree__more { display: block; padding: 4px 10px; border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: 600; color: var(--gray-5); }
-.btree__more:hover { background: var(--gray-2); color: var(--brand); }
-
-@media (pointer: coarse) {
-  .btree__folder { min-height: 40px; }
-  .btree__more { padding: 10px; }
-}
-
 /* ---------------- Колонка содержимого ---------------- */
 
 /* Поля колонки — с вырезом экрана: viewport-fit=cover кладёт страницу под «чёлку»

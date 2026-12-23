@@ -10,7 +10,6 @@ const route = useRoute()
 const id = computed(() => String(route.params.id))
 const { t, plural } = useLang()
 const bucket = useBucketHeader()
-const folderStore = useFolderCards()
 
 const { query, set } = useListQuery({ page: 1, limit: 20, search: null, folder: null as string | null, sort: 'created', dir: 'desc' })
 const place = computed(() => placeOf(query.value.folder))
@@ -35,8 +34,14 @@ const card = computed(() => {
   const here = place.value
   return here.kind === 'folder' ? cards.value.find((c) => c.folder.name === here.name) ?? null : null
 })
-// Folders head the first page of the root; the pages after it are files only.
-const treeFolders = computed(() => (tree.value && data.value?.meta.current === 1 ? cards.value : []))
+// Folders head the first page of the root and of a search in the whole bucket; the pages
+// after it are files only. Every list brings all the folders, so they are searched here.
+const treeFolders = computed(() => {
+  if (data.value?.meta.current !== 1 || place.value.kind === 'folder') return []
+  const search = query.value.search
+  if (search) return cards.value.filter((c) => matches(c.folder.name, search))
+  return tree.value ? cards.value : []
+})
 const sorts = computed(() => [
   { key: 'created', label: t('sort.by.date') },
   { key: 'name', label: t('sort.by.name') },
@@ -44,14 +49,13 @@ const sorts = computed(() => [
   { key: 'size', label: t('sort.by.size') },
 ])
 
-// The sidebar lists the same folders: it gets every fresh list.
-watch(data, (value) => value && folderStore.put(id.value, value.folders))
-
 const order = computed(() => ({ sort: query.value.sort, dir: query.value.dir }))
 const { branches, toggle: toggleBranch, close: closeBranch, more, retry, reload } = useFileBranches(id, order)
 
 const linkTo = (next: FilePlace) => ({ query: { ...route.query, folder: folderParam(next), page: undefined } })
 const go = (next: FilePlace) => set({ folder: folderParam(next) ?? null, page: 1 })
+// A found folder opens whole: the search that found it would hide most of its files.
+const openFolder = (name: string) => set({ folder: name, page: 1, search: null })
 
 /** After an action: the list again, and the open folders it touched. */
 async function changed({ folders = [], renamed }: FilesChange = {}) {
@@ -85,7 +89,7 @@ function toggle(name: string) {
 }
 function enter(name: string) {
   if (opened.name === name && performance.now() - opened.at < DOUBLE_CLICK_MS && name in branches.value) closeBranch(name)
-  go({ kind: 'folder', name })
+  openFolder(name)
 }
 
 /* ---------- files dropped on the list ---------- */
@@ -122,7 +126,7 @@ function fileMenu(file: FileItem): MenuAction[] {
 /** `inside` — the menu of the folder being shown, which has nowhere to open. */
 function folderMenu(target: FolderCard, inside = false): MenuAction[] {
   return [
-    ...(inside ? [] : [{ icon: 'arrow-right', label: t('common.open'), run: () => go({ kind: 'folder', name: target.folder.name }) }]),
+    ...(inside ? [] : [{ icon: 'arrow-right', label: t('common.open'), run: () => openFolder(target.folder.name) }]),
     { icon: 'upload', label: t('files.uploadHere'), run: () => files.upload(target.folder.name) },
     { icon: 'edit', label: t('common.edit'), run: () => folders.edit(target.folder), group: true },
     { icon: 'zap', label: t('bucket.cachePolicy'), run: () => folders.cache(target.folder) },
@@ -228,7 +232,7 @@ watch(menuOpen, (value) => {
         </NuxtLink>
       </nav>
       <div class="fm__tools" :class="{ 'is-searching': searching }">
-        <UiSearch :value="query.search" :placeholder="t('files.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
+        <UiSearch :value="query.search" :placeholder="t(place.kind === 'folder' ? 'files.searchInFolder' : 'files.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
         <UiSortMenu :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
         <button
           type="button" class="icon-btn icon-btn--sm fm__btn"
@@ -252,7 +256,7 @@ watch(menuOpen, (value) => {
             v-if="tiles"
             :bucket-id="id" :folders="treeFolders" :files="data.data" :show-folder="place.kind !== 'folder'"
             :active="activeFile" :aimed="aimed"
-            @enter="go({ kind: 'folder', name: $event })" @open="files.view"
+            @enter="openFolder" @open="files.view"
           />
           <FileTree
             v-else

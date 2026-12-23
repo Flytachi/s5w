@@ -41,7 +41,6 @@ export const ru = {
   "nav.prefs": "Настройки",
   "nav.bucketList": "Бакеты",
   "nav.filterBuckets": "Найти бакет",
-  "nav.moreFolders": "ещё {n}",
   "nav.docs": "Документация",
   "nav.newTab": "откроется в новой вкладке",
 
@@ -106,7 +105,8 @@ export const ru = {
   "files.all": "Все файлы",
   "files.bucketRoot": "Корень бакета",
   "files.count": { "one": "{n} файл", "few": "{n} файла", "many": "{n} файлов" },
-  "files.searchPlaceholder": "Поиск по имени",
+  "files.searchPlaceholder": "Файл или папка",
+  "files.searchInFolder": "Файл в этой папке",
   "files.upload": "Загрузить",
   "files.empty.search": "По запросу «{query}» здесь пусто",
   "files.empty.title": "Пусто",

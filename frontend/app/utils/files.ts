@@ -63,6 +63,12 @@ export function placeOf(folder: string | null | undefined): FilePlace {
   return { kind: 'folder', name: folder }
 }
 
+/** Whether a name holds what was typed, in any case; «ё» is «е», as people type it. */
+export function matches(name: string, search: string): boolean {
+  const plain = (text: string) => text.toLowerCase().replaceAll('ё', 'е')
+  return plain(name).includes(plain(search.trim()))
+}
+
 /** The `?folder=` value of a place; undefined drops it from the address. */
 export function folderParam(place: FilePlace): string | undefined {
   return place.kind === 'root' ? undefined : place.kind === 'all' ? ALL_FILES : place.name
