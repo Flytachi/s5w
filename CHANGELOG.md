@@ -24,7 +24,11 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 - **Choosing a folder** on upload and on move: the list has a search, and shows which folders are
   private, keep files for a limited time or have a cache policy of their own.
-- **The sidebar** keeps every bucket you open unfolded and no longer lists folders.
+- **The sidebar** is denser: every bucket you open stays unfolded, as a card of its own, a folded one
+  says how full it is, folders are no longer listed, and a bucket's icon has the colour of its
+  status. The used space follows uploads and deletions at once.
+  Below it, a link to the image on Docker Hub.
+- **Icon buttons name themselves** at once, in the panel's own look, on hover and on keyboard focus.
 - **The files' search finds folders too**, ahead of the files.
 - **Uploads go on in the background:** the header of every page shows how far they are and, on a
   click, which file goes where, with a cancel and a retry. Closing the tab meanwhile asks first.

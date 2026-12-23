@@ -114,7 +114,7 @@ const tone = (item: UploadItem) => ({ draft: 'tone--mute', waiting: 'tone--mute'
               />
               <div class="upload-item__side">
                 <span v-if="item.badge" class="tone tone--sm" :class="tone(item)" data-badge>{{ item.badge }}</span>
-                <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('upload.remove')" :title="t('upload.remove')" @click="uploads.drop(item)">
+                <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('upload.remove')" :data-hint="t('upload.remove')" @click="uploads.drop(item)">
                   <UiIcon name="x" size="sm" />
                 </button>
               </div>

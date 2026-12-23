@@ -41,14 +41,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             {{ bytes(file.content.size) }}<template v-if="index >= 0 && list.length > 1"><span class="dot-sep" />{{ t('viewer.position', { n: index + 1, total: list.length }) }}</template>
           </div>
         </div>
-        <UiCopyButton class="icon-btn--ghost" :value="file.publicUrl ?? file.privateUrl" :label="t('file.copyLink')" :title="t('file.copyLink')" />
-        <a class="icon-btn icon-btn--ghost" :href="contentUrl(bucketId, file, true)" download :aria-label="t('file.download')" :title="t('file.download')">
+        <UiCopyButton class="icon-btn--ghost" :value="file.publicUrl ?? file.privateUrl" :label="t('file.copyLink')" />
+        <a class="icon-btn icon-btn--ghost" :href="contentUrl(bucketId, file, true)" download :aria-label="t('file.download')" :data-hint="t('file.download')">
           <UiIcon name="download" />
         </a>
-        <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('file.details')" :title="t('file.details')" @click="emit('details', file)">
+        <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('file.details')" :data-hint="t('file.details')" @click="emit('details', file)">
           <UiIcon name="info" />
         </button>
-        <button type="button" class="icon-btn icon-btn--ghost" autofocus :aria-label="t('common.close')" :title="t('common.close')" @click="open = false">
+        <button type="button" class="icon-btn icon-btn--ghost" autofocus :aria-label="t('common.close')" :data-hint="t('common.close')" @click="open = false">
           <UiIcon name="x" />
         </button>
       </header>
@@ -66,10 +66,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             </div>
           </template>
         </FileMedia>
-        <button v-if="previous" type="button" class="icon-btn viewer__nav viewer__nav--prev" :aria-label="t('viewer.previous')" :title="t('viewer.previous')" @click="emit('show', previous)">
+        <button v-if="previous" type="button" class="icon-btn viewer__nav viewer__nav--prev" :aria-label="t('viewer.previous')" :data-hint="t('viewer.previous')" @click="emit('show', previous)">
           <UiIcon name="chevron-left" />
         </button>
-        <button v-if="next" type="button" class="icon-btn viewer__nav viewer__nav--next" :aria-label="t('viewer.next')" :title="t('viewer.next')" @click="emit('show', next)">
+        <button v-if="next" type="button" class="icon-btn viewer__nav viewer__nav--next" :aria-label="t('viewer.next')" :data-hint="t('viewer.next')" @click="emit('show', next)">
           <UiIcon name="chevron-right" />
         </button>
       </div>

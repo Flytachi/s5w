@@ -39,7 +39,7 @@ async function submit() {
 </script>
 
 <template>
-  <button type="button" class="icon-btn lang-btn auth__lang" :aria-label="t('lang.switch')" @click="setLang(lang === 'en' ? 'ru' : 'en')">
+  <button type="button" class="icon-btn lang-btn auth__lang" :aria-label="t('lang.switch')" :data-hint="t('lang.switch')" @click="setLang(lang === 'en' ? 'ru' : 'en')">
     <span>{{ lang.toUpperCase() }}</span>
   </button>
   <UiThemeToggle class="auth__theme" />
@@ -85,7 +85,7 @@ async function submit() {
             >
             <button
               type="button" class="icon-btn icon-btn--ghost icon-btn--sm input-group__end"
-              :aria-label="t(peek ? 'login.hide' : 'login.peek')" :aria-pressed="peek"
+              :aria-label="t(peek ? 'login.hide' : 'login.peek')" :data-hint="t(peek ? 'login.hide' : 'login.peek')" :aria-pressed="peek"
               @click="peek = !peek; passwordInput?.focus()"
             >
               <UiIcon :name="peek ? 'eye-off' : 'eye'" size="sm" />

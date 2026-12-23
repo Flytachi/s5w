@@ -24,7 +24,7 @@ const linkTo = (item: UploadItem) => ({ path: `/buckets/${item.bucket.id}/files`
 <template>
   <PopoverRoot v-if="visible" v-model:open="open">
     <PopoverTrigger as-child>
-      <button type="button" class="topbar__uploads tone" :class="`tone--${state.tone}`" :aria-label="state.label" :title="state.label">
+      <button type="button" class="topbar__uploads tone" :class="`tone--${state.tone}`" :aria-label="state.label" :data-hint="state.label">
         <UiIcon :name="state.icon" size="sm" />
         <span v-if="figure">{{ figure }}</span>
       </button>
@@ -47,12 +47,12 @@ const linkTo = (item: UploadItem) => ({ path: `/buckets/${item.bucket.id}/files`
             </div>
             <div class="upload-item__side">
               <span class="tone tone--sm" :class="item.status === 'failed' ? 'tone--danger' : item.status === 'waiting' ? 'tone--mute' : 'tone--ok'">{{ item.badge || t('uploads.waiting') }}</span>
-              <button v-if="item.status === 'failed'" type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('files.retry')" :title="t('files.retry')" @click="retry(item)">
+              <button v-if="item.status === 'failed'" type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('files.retry')" :data-hint="t('files.retry')" @click="retry(item)">
                 <UiIcon name="refresh" size="sm" />
               </button>
               <button
                 v-if="item.status !== 'done'" type="button" class="icon-btn icon-btn--ghost icon-btn--sm"
-                :aria-label="t(item.status === 'failed' ? 'upload.remove' : 'uploads.cancel')" :title="t(item.status === 'failed' ? 'upload.remove' : 'uploads.cancel')" @click="drop(item)"
+                :aria-label="t(item.status === 'failed' ? 'upload.remove' : 'uploads.cancel')" :data-hint="t(item.status === 'failed' ? 'upload.remove' : 'uploads.cancel')" @click="drop(item)"
               >
                 <UiIcon name="x" size="sm" />
               </button>

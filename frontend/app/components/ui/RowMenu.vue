@@ -17,7 +17,7 @@ watch(open, (value) => {
     <div ref="anchor" class="dropdown" :class="{ 'is-open': open }">
       <DropdownMenuTrigger as-child>
         <slot name="trigger">
-          <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('common.actions')">
+          <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('common.actions')" :data-hint="t('common.actions')">
             <UiIcon name="more-h" />
           </button>
         </slot>

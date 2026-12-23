@@ -9,4 +9,6 @@ export function quotaState(percent: number): string {
   return ''
 }
 
-export const isActive = (status: { name: string }) => status.name === 'ACTIVE'
+/** A bucket's status as a colour: works, on its way, switched off. */
+export const bucketTone = ({ name }: { name: string }): string =>
+  name === 'ACTIVE' ? 'ok' : name === 'INACTIVE' ? 'mute' : 'warn'

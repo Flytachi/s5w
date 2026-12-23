@@ -21,7 +21,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 <template>
   <div class="topbar-veil" :class="{ 'is-on': stuck }" aria-hidden="true" />
   <header class="topbar">
-    <button type="button" class="icon-btn icon-btn--ghost burger" :aria-label="t('a11y.menu')" aria-controls="sidebar" @click="emit('menu')">
+    <button type="button" class="icon-btn icon-btn--ghost burger" :aria-label="t('a11y.menu')" :data-hint="t('a11y.menu')" aria-controls="sidebar" @click="emit('menu')">
       <UiIcon name="menu" />
     </button>
 

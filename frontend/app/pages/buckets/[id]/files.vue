@@ -226,7 +226,7 @@ watch(menuOpen, (value) => {
         <NuxtLink
           v-for="view in views" :key="view.kind"
           class="seg__item" :class="{ 'is-on': view.on }" :aria-current="view.on ? 'page' : undefined"
-          :to="linkTo({ kind: view.kind })" :title="view.label" :aria-label="view.label" replace
+          :to="linkTo({ kind: view.kind })" :data-hint="view.label" :aria-label="view.label" replace
         >
           <UiIcon :name="view.icon" size="sm" /><span class="fm__label">{{ view.label }}</span>
         </NuxtLink>
@@ -236,11 +236,11 @@ watch(menuOpen, (value) => {
         <UiSortMenu :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
         <button
           type="button" class="icon-btn icon-btn--sm fm__btn"
-          :aria-label="layoutSwitch.label" :title="layoutSwitch.label" @click="toggleTiles"
+          :aria-label="layoutSwitch.label" :data-hint="layoutSwitch.label" @click="toggleTiles"
         >
           <UiIcon :name="layoutSwitch.icon" />
         </button>
-        <button type="button" class="icon-btn icon-btn--sm fm__btn fm__new" :aria-label="t('files.newFolder')" :title="t('files.newFolder')" @click="folders.create()">
+        <button type="button" class="icon-btn icon-btn--sm fm__btn fm__new" :aria-label="t('files.newFolder')" :data-hint="t('files.newFolder')" @click="folders.create()">
           <UiIcon name="folder-plus" />
         </button>
         <button type="button" class="btn btn--primary btn--sm" :aria-label="t('files.upload')" @click="files.upload(placeFolder)">

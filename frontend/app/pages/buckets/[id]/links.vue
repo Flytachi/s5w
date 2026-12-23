@@ -148,9 +148,9 @@ async function purge(state: 'revoked' | 'expired') {
               <td v-else class="hide-in-cards" />
               <td data-actions>
                 <div v-if="card.state === 'active'" class="row-actions">
-                  <UiCopyButton class="icon-btn--ghost" :value="card.link.url" :label="t('link.copy')" :title="t('link.copy')" />
+                  <UiCopyButton class="icon-btn--ghost" :value="card.link.url" :label="t('link.copy')" />
                   <UiOpenLink class="icon-btn--ghost" :href="card.link.url" />
-                  <button type="button" class="icon-btn icon-btn--ghost text-danger" :aria-label="t('link.revoke')" :title="t('link.revoke')" @click="revoke(card)">
+                  <button type="button" class="icon-btn icon-btn--ghost text-danger" :aria-label="t('link.revoke')" :data-hint="t('link.revoke')" @click="revoke(card)">
                     <UiIcon name="x-circle" />
                   </button>
                 </div>

@@ -14,7 +14,7 @@ const marks = computed(() => folderMarks(props.folder).map((mark) => ({ ...mark,
     <span
       v-for="mark in marks" :key="mark.icon"
       class="marks__item" :class="mark.word ? ['tone', 'tone--sm', `tone--${mark.tone}`] : `text-${mark.tone}`"
-      role="img" :aria-label="mark.text" :title="mark.text"
+      role="img" :aria-label="mark.text" :data-hint="mark.text"
     >
       <UiIcon :name="mark.icon" size="sm" />
       <span v-if="mark.word" class="marks__text">{{ mark.word }}</span>

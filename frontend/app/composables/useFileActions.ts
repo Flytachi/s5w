@@ -69,6 +69,7 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
       viewerOpen.value = false
     }
     toast.ok(tb('file.deleted', { name: file.name }))
+    refreshUsage()
     changed({ folders: [file.folder] })
   }
 

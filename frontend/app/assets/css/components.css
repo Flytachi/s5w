@@ -158,7 +158,6 @@
   display: inline-block;
   flex: 0 0 auto;
 }
-.status-dot--mid { background: var(--warn); }
 .status-dot--current { background: currentColor; }
 
 /* Тон: цветные плашки одной формы. */

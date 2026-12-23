@@ -24,6 +24,24 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
 .cselect__option[data-state="checked"] { background: var(--brand-soft); color: var(--brand-600); font-weight: 600; }
 .cselect__option[data-state="checked"] .icon--check { opacity: 1; }
 .cselect.is-invalid .cselect__btn { border-color: var(--danger); }
+/* The name of an icon button (UiHintHost): in the top layer, placed by its script. */
+.hint {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  max-width: calc(100vw - 16px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--dark);
+  color: var(--white);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  animation: menu-in 0.12s ease;
+}
 .icon-flip .icon { transform: rotate(180deg); }
 
 /* Between the card layout and a wide screen a full table does not fit its panel and

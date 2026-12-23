@@ -2,6 +2,7 @@
 // Every bucket in the sidebar, as an accordion: an open one shows its sections. Any number
 // stay open — only a click on a bucket closes it — and going to a bucket opens it.
 import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui'
+import type { Bucket } from '~/types/panel'
 
 const { t, num } = useLang()
 const route = useRoute()
@@ -40,6 +41,12 @@ watch(() => buckets.value.length > 0, async (ready) => {
   reveal()
 }, { immediate: true })
 
+// A folded bucket says the one thing worth knowing: how full it is, or why it does not work.
+function aside(bucket: Readonly<Bucket>): string {
+  if (bucketTone(bucket.status) !== 'ok') return t('status.' + bucket.status.name)
+  return bucket.bytes.quota > 0 ? Math.round(percentOf(bucket.bytes.used, bucket.bytes.quota)) + '%' : ''
+}
+
 // By name: a list to find things in reads alphabetically, whatever order the API keeps.
 const sorted = computed(() => [...buckets.value].sort((a, b) => a.name.localeCompare(b.name)))
 const query = ref('')
@@ -71,8 +78,11 @@ const shown = computed(() => {
       >
         <AccordionHeader as="div">
           <AccordionTrigger class="nav-item btree__trigger">
-            <span class="status-dot" :class="{ 'status-dot--mid': !isActive(bucket.status) }" />
+            <span class="btree__mark" :class="`tone--${bucketTone(bucket.status)}`" :data-hint="t('status.' + bucket.status.name)">
+              <UiIcon name="bucket" /><span class="visually-hidden">{{ t('status.' + bucket.status.name) }}</span>
+            </span>
             <span class="btree__name">{{ bucket.name }}</span>
+            <span v-if="aside(bucket)" class="btree__aside" :class="bucketTone(bucket.status) === 'ok' && quotaState(percentOf(bucket.bytes.used, bucket.bytes.quota))" :aria-hidden="bucketTone(bucket.status) !== 'ok'">{{ aside(bucket) }}</span>
             <UiIcon name="chevron-down" size="sm" class="btree__chev" />
           </AccordionTrigger>
         </AccordionHeader>

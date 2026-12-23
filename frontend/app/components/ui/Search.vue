@@ -32,7 +32,7 @@ function reset() {
     <UiIcon name="search" size="sm" />
     <input v-model="text" type="search" :placeholder="placeholder" :aria-label="placeholder" enterkeyhint="search" @input="onInput">
   </form>
-  <button v-if="value" type="button" class="icon-btn icon-btn--ghost" :aria-label="t('search.reset')" :title="t('search.reset')" @click="reset">
+  <button v-if="value" type="button" class="icon-btn icon-btn--ghost" :aria-label="t('search.reset')" :data-hint="t('search.reset')" @click="reset">
     <UiIcon name="x" />
   </button>
 </template>

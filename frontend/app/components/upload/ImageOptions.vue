@@ -49,7 +49,7 @@ const summary = computed(() => `${t('image.title')}: ${parts.value.length ? part
   <div class="upload-options" data-image-options>
     <button
       type="button" class="upload-options__btn" :class="{ 'is-set': parts.length > 0, 'is-open': expanded }"
-      :aria-expanded="expanded" :aria-label="summary" :title="summary" @click="expanded = !expanded"
+      :aria-expanded="expanded" :aria-label="summary" :data-hint="summary" @click="expanded = !expanded"
     >
       <UiIcon name="crop" size="sm" />
       <span class="upload-options__text">{{ parts.length ? parts.join(' · ') : t('image.title') }}</span>

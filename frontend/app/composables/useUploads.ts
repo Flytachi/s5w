@@ -65,6 +65,7 @@ type Landed = (file: FileItem) => void
 const listeners = new Map<string, Set<Landed>>()
 
 function land(bucketId: string, file: FileItem) {
+  refreshUsage()
   for (const listener of listeners.get(bucketId) ?? []) listener(file)
 }
 

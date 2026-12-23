@@ -5,10 +5,11 @@
 const props = defineProps<{ value: string; label?: string }>()
 const { t } = useLang()
 const { copied, copy } = useCopyFeedback()
+const name = computed(() => props.label ?? t('modal.secret.copy'))
 </script>
 
 <template>
-  <button type="button" class="icon-btn" :class="{ 'is-copied': copied }" :aria-label="label ?? t('modal.secret.copy')" @click="copy(props.value)">
+  <button type="button" class="icon-btn" :class="{ 'is-copied': copied }" :aria-label="name" :data-hint="name" @click="copy(props.value)">
     <UiIcon :name="copied ? 'check' : 'copy'" />
   </button>
 </template>

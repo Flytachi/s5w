@@ -28,7 +28,7 @@ const here = computed(() => {
   <nav class="crumbs" :aria-label="t('files.location')">
     <ol class="crumbs__list">
       <li v-if="place.kind !== 'root'" class="crumbs__item">
-        <NuxtLink class="crumbs__link" :to="rootTo" :title="bucket" :aria-label="bucket" replace>
+        <NuxtLink class="crumbs__link" :to="rootTo" :data-hint="bucket" :aria-label="bucket" replace>
           <UiIcon name="bucket" size="sm" /><span class="crumbs__text fm__label">{{ bucket }}</span>
         </NuxtLink>
         <UiIcon name="chevron-right" size="sm" class="crumbs__sep" />

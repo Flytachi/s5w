@@ -71,10 +71,10 @@ async function revoke(link: ShareLink) {
         <div class="grow">
           <h2 id="drawer-file-title" class="modal__title break">{{ file.name }}</h2>
         </div>
-        <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('file.view')" :title="t('file.view')" @click="emit('view', file)">
+        <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('file.view')" :data-hint="t('file.view')" @click="emit('view', file)">
           <UiIcon name="eye" />
         </button>
-        <button type="button" class="icon-btn icon-btn--ghost modal__close" autofocus :aria-label="t('common.close')" @click="open = false">
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" autofocus :aria-label="t('common.close')" :data-hint="t('common.close')" @click="open = false">
           <UiIcon name="x" />
         </button>
       </header>
@@ -84,7 +84,7 @@ async function revoke(link: ShareLink) {
           <h3 class="fcard__title">{{ t('modal.file.id') }}</h3>
           <div class="url-row file-id">
             <span class="url-row__value mono">{{ file.id }}</span>
-            <UiCopyButton class="icon-btn--sm" :value="file.id" :label="t('modal.file.copyId')" :title="t('modal.file.copyId')" />
+            <UiCopyButton class="icon-btn--sm" :value="file.id" :label="t('modal.file.copyId')" />
           </div>
         </section>
 
@@ -133,7 +133,7 @@ async function revoke(link: ShareLink) {
                 <span class="fcard__url mono" :title="row.url">{{ row.url }}</span>
               </span>
               <span class="link-row__actions">
-                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="row.url" :label="t('link.copy')" :title="t('link.copy')" />
+                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="row.url" :label="t('link.copy')" />
                 <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="row.url" />
               </span>
             </div>
@@ -156,9 +156,9 @@ async function revoke(link: ShareLink) {
                 <span class="text-sm text-muted">{{ facts(link) }}</span>
               </span>
               <span v-if="!link.revoked && ticking(link)" class="link-row__actions">
-                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="link.url" :title="t('link.copy')" />
+                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="link.url" :label="t('link.copy')" />
                 <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="link.url" />
-                <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" data-revoke :aria-label="t('link.revoke')" :title="t('link.revokeOne')" @click="revoke(link)">
+                <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" data-revoke :aria-label="t('link.revoke')" :data-hint="t('link.revokeOne')" @click="revoke(link)">
                   <UiIcon name="x-circle" size="sm" />
                 </button>
               </span>
@@ -170,7 +170,7 @@ async function revoke(link: ShareLink) {
           <h3 class="fcard__title">{{ t('modal.file.hash') }}</h3>
           <div class="url-row">
             <span class="fcard__hash mono">{{ file.content.hash }}</span>
-            <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="file.content.hash" :label="t('modal.file.copyHash')" :title="t('modal.file.copyHash')" />
+            <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="file.content.hash" :label="t('modal.file.copyHash')" />
           </div>
         </section>
       </div>

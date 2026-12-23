@@ -23,7 +23,7 @@ const stay = (event: Event) => event.preventDefault()
 <template>
   <UiRowMenu align="end">
     <template #trigger>
-      <button type="button" class="icon-btn icon-btn--ghost topbar__prefs" :aria-label="t('nav.prefs')" :title="t('nav.prefs')">
+      <button type="button" class="icon-btn icon-btn--ghost topbar__prefs" :aria-label="t('nav.prefs')" :data-hint="t('nav.prefs')">
         <UiIcon name="more-v" />
       </button>
     </template>

@@ -5,7 +5,7 @@ const { t } = useLang()
 </script>
 
 <template>
-  <a class="icon-btn" :href="href" target="_blank" rel="noopener" :aria-label="label ?? t('link.openNew')" :title="label ?? t('link.openNew')">
+  <a class="icon-btn" :href="href" target="_blank" rel="noopener" :aria-label="label ?? t('link.openNew')" :data-hint="label ?? t('link.openNew')">
     <UiIcon name="arrow-right" />
   </a>
 </template>

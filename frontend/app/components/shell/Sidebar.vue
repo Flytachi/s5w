@@ -19,6 +19,7 @@ const DOCS: Record<Lang, string> = {
 const links = computed(() => [
   { href: DOCS[lang.value], icon: 'book', label: t('nav.docs') },
   { href: 'https://github.com/Flytachi/s5w', icon: 'github', label: 'GitHub' },
+  { href: 'https://hub.docker.com/r/flytachi/s5w', icon: 'docker', label: 'Docker Hub' },
 ])
 
 async function logout() {
@@ -43,7 +44,7 @@ async function logout() {
         <svg class="sidebar__logo-mark"><use href="/icons.svg#i-logo" /></svg>
         <span class="sidebar__brand">s5w<span v-if="version" class="sidebar__version">v{{ version }}</span></span>
       </NuxtLink>
-      <button type="button" class="icon-btn icon-btn--ghost sidebar__close" :aria-label="t('a11y.closeMenu')" @click="emit('close')">
+      <button type="button" class="icon-btn icon-btn--ghost sidebar__close" :aria-label="t('a11y.closeMenu')" :data-hint="t('a11y.closeMenu')" @click="emit('close')">
         <UiIcon name="x" />
       </button>
     </div>
@@ -60,14 +61,15 @@ async function logout() {
     <ShellBucketTree />
 
     <div class="sidebar__footer">
-      <a v-for="link in links" :key="link.icon" class="nav-item" :href="link.href" target="_blank" rel="noopener">
-        <UiIcon :name="link.icon" /> <span>{{ link.label }}</span>
-        <UiIcon name="arrow-right" size="sm" class="nav-item__ext" />
-        <span class="visually-hidden">({{ t('nav.newTab') }})</span>
-      </a>
-      <button type="button" class="nav-item" @click="logout">
+      <button type="button" class="nav-item sidebar__logout" @click="logout">
         <UiIcon name="logout" /> <span>{{ t('nav.logout') }}</span>
       </button>
+      <a
+        v-for="link in links" :key="link.icon" class="icon-btn icon-btn--ghost icon-btn--sm sidebar__link"
+        :href="link.href" target="_blank" rel="noopener" :data-hint="link.label" :aria-label="`${link.label} (${t('nav.newTab')})`"
+      >
+        <UiIcon :name="link.icon" />
+      </a>
     </div>
   </aside>
 </template>

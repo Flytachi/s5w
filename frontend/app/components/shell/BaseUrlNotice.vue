@@ -34,7 +34,7 @@ function hide() {
       <div class="alert__title">{{ t('notice.baseUrl.title') }}</div>
       <div class="alert__text">{{ t('notice.baseUrl.text', { url: info!.baseUrl }) }}</div>
     </div>
-    <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('notice.hide')" :title="t('notice.hide')" @click="hide">
+    <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('notice.hide')" :data-hint="t('notice.hide')" @click="hide">
       <UiIcon name="x" size="sm" />
     </button>
   </div>
