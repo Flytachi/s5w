@@ -15,6 +15,10 @@ const props = withDefaults(defineProps<{
   peakHint?: boolean
   /** Totals of the two series, printed in their legend items. */
   totals?: [number, number]
+  /** The bars do not answer the question asked: they stand pale under a loader. */
+  waiting?: boolean
+  /** No answer yet at all: the days are right, their figures are not known. */
+  blank?: boolean
 }>(), { metric: 'bytes', height: 240, emptyKey: 'stats.emptyTraffic', peakHint: true, totals: undefined })
 
 const { t, bytes, num, day } = useLang()
@@ -46,6 +50,7 @@ const scale = computed(() => {
   const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((n) => n * ten)
     .find((n) => n * size >= raw * 0.9999 && (unit > 0 || Number.isInteger(n))) ?? 1
   const name = (n: number) => (inBytes.value ? Number(n.toFixed(3)) + ' ' + units[unit] : num(n))
+  if (props.blank) return { top: 1, lines: Array.from({ length: GRID_LINES }, () => '…') }
   return { top: step * size * GRID_LINES, lines: Array.from({ length: GRID_LINES }, (_, i) => name(step * (GRID_LINES - i))) }
 })
 const share = (value: number) => (peak.value > 0 ? (value / scale.value.top) * 100 : 0)
@@ -141,31 +146,34 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="peak === 0" class="tchart-empty" :style="{ '--tchart-h': height / 16 + 'rem' }">{{ t(emptyKey) }}</div>
-  <div v-else ref="wrap" class="tchart-wrap" :class="density && `tchart-wrap--${density}`" :style="{ '--tchart-h': height / 16 + 'rem' }">
-    <div class="tchart-axis" aria-hidden="true">
-      <span v-for="(line, i) in scale.lines" :key="i">{{ line }}</span><span>0</span>
-    </div>
-    <div class="tchart" role="img" :aria-label="t('chart.aria', { a: labels[0], b: labels[1] })" @pointerleave="hide">
-      <div
-        v-for="(col, i) in columns"
-        :key="col.key"
-        class="tchart__col"
-        :style="col.size"
-        @pointerenter="hover(i, $event)"
-        @click="show(i, $event)"
-      >
-        <span class="tchart__day">{{ col.row }}</span>
-        <div class="tchart__stack">
-          <div v-if="col.empty" class="tchart__zero" />
-          <template v-else>
-            <div v-if="col.bottomPercent > 0" class="tchart__bar tchart__bar--in tchart__bar--set" />
-            <div v-if="col.topPercent > 0" class="tchart__bar tchart__bar--out tchart__bar--set" />
-          </template>
+  <div class="tchart-box" :class="{ 'is-waiting': waiting }" :aria-busy="waiting">
+    <div v-if="peak === 0 && !blank" class="tchart-empty" :style="{ '--tchart-h': height / 16 + 'rem' }">{{ t(emptyKey) }}</div>
+    <div v-else ref="wrap" class="tchart-wrap" :class="[density && `tchart-wrap--${density}`, { 'is-blank': blank }]" :style="{ '--tchart-h': height / 16 + 'rem' }">
+      <div class="tchart-axis" aria-hidden="true">
+        <span v-for="(line, i) in scale.lines" :key="i">{{ line }}</span><span>0</span>
+      </div>
+      <div class="tchart" role="img" :aria-label="t('chart.aria', { a: labels[0], b: labels[1] })" @pointerleave="hide">
+        <div
+          v-for="(col, i) in columns"
+          :key="col.key"
+          class="tchart__col"
+          :style="col.size"
+          @pointerenter="hover(i, $event)"
+          @click="show(i, $event)"
+        >
+          <span class="tchart__day">{{ col.row }}</span>
+          <div class="tchart__stack">
+            <div v-if="col.empty && !blank" class="tchart__zero" />
+            <template v-else>
+              <div v-if="col.bottomPercent > 0" class="tchart__bar tchart__bar--in tchart__bar--set" />
+              <div v-if="col.topPercent > 0" class="tchart__bar tchart__bar--out tchart__bar--set" />
+            </template>
+          </div>
+          <span class="tchart__label">{{ col.label }}</span>
         </div>
-        <span class="tchart__label">{{ col.label }}</span>
       </div>
     </div>
+    <div v-if="waiting" class="tchart-box__wait"><UiLoader size="xl" /></div>
   </div>
 
   <Teleport to="body">
@@ -201,7 +209,7 @@ onBeforeUnmount(() => {
       <span class="legend__hint">· {{ t('chart.hint.' + labels[1].toLowerCase()) }}</span>
       <b v-if="totals">{{ fmt(totals[1]) }}</b>
     </span>
-    <span v-if="peakHint && peak > 0" class="legend__item legend__hint">{{ t('stats.peak') }} — {{ fmt(peak) }}</span>
+    <span v-if="peakHint && (blank || peak > 0)" class="legend__item legend__hint">{{ t('stats.peak') }} — {{ blank ? '…' : fmt(peak) }}</span>
     <slot name="legend" />
   </div>
 </template>
