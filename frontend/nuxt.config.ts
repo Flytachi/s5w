@@ -1,10 +1,3 @@
-import { readFileSync } from 'node:fs'
-
-// The release the panel was built from, shown in the sidebar. The panel and the service
-// ship as one image, so the panel's own version is the service's — kept in package.json
-// and raised with every release, as the CHANGELOG is.
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
-
 // SPA: the HTML is a shell and the app renders in the browser. The application serves
 // the build on its own port (Nuxt::spa in bootstrap.php), and /admin on that port goes
 // to the controllers — one origin, so the admin session cookie just works.
@@ -13,8 +6,6 @@ export default defineNuxtConfig({
   ssr: false,
   devtools: { enabled: false },
   telemetry: false,
-
-  runtimeConfig: { public: { version } },
 
   css: [
     '~/assets/css/fonts.css',
@@ -27,7 +18,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 's5w',
+      title: 'S5W',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },

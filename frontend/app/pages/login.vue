@@ -48,7 +48,7 @@ async function submit() {
     <form class="auth__card" autocomplete="on" @submit.prevent="submit">
       <div class="auth__logo">
         <svg><use href="/icons.svg#i-logo" /></svg>
-        s5w
+        S5W
       </div>
       <div class="auth__sub">{{ t('login.sub') }}</div>
 

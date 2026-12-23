@@ -5,17 +5,23 @@ defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const { t, lang } = useLang()
 const info = useInfo()
-const config = useRuntimeConfig()
-
-// The server's version wins if it names one; otherwise the panel's own build — one image
-// ships both. One "v" in front, whichever form the version comes in.
-const version = computed(() => (info.value?.version || config.public.version || '').replace(/^v/i, '') || null)
 
 // The project's own documentation, in the panel's language.
 const DOCS: Record<Lang, string> = {
   en: 'https://winterframe.net/apps/s5w',
   ru: 'https://winterframe.net/ru/apps/s5w/overview',
 }
+
+// The version leads to its own section of the page of updates: the docs make the anchor of
+// the heading "2.1.0" out of its digits, #210; a pre-release goes to its release. A build that
+// is not a release is "dev" and leads to the page itself.
+const version = computed(() => {
+  const name = info.value?.version
+  if (!name) return null
+  const page = `https://winterframe.net/${lang.value}/apps/s5w/upgrading`
+  if (name === 'dev') return { name, dev: true, href: page, hint: t('nav.devBuild') }
+  return { name: `v${name}`, dev: false, href: `${page}#${name.replace(/-.*/, '').replaceAll('.', '')}`, hint: t('nav.whatsNew') }
+})
 const links = computed(() => [
   { href: DOCS[lang.value], icon: 'book', label: t('nav.docs') },
   { href: 'https://github.com/Flytachi/s5w', icon: 'github', label: 'GitHub' },
@@ -42,8 +48,13 @@ async function logout() {
     <div class="sidebar__top">
       <NuxtLink class="sidebar__logo" to="/">
         <svg class="sidebar__logo-mark"><use href="/icons.svg#i-logo" /></svg>
-        <span class="sidebar__brand">s5w<span v-if="version" class="sidebar__version">v{{ version }}</span></span>
+        <span>S5W</span>
       </NuxtLink>
+      <a
+        v-if="version" class="sidebar__version" :class="{ 'sidebar__version--dev': version.dev }"
+        :href="version.href" target="_blank" rel="noopener"
+        :data-hint="version.hint" :aria-label="`${version.name}: ${version.hint} (${t('nav.newTab')})`"
+      >{{ version.name }}</a>
       <button type="button" class="icon-btn icon-btn--ghost sidebar__close" :aria-label="t('a11y.closeMenu')" :data-hint="t('a11y.closeMenu')" @click="emit('close')">
         <UiIcon name="x" />
       </button>

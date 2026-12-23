@@ -28,6 +28,8 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   says how full it is, folders are no longer listed, and a bucket's icon has the colour of its
   status. The used space follows uploads and deletions at once.
   Below it, a link to the image on Docker Hub.
+- **The version by the logo** is that of the image, taken from its release tag, and opens what
+  is new in it; a build that is not a release says `dev`.
 - **The panel's size** follows the window: from 1600px wide it grows, up to 120% at 2560px. If you
   zoomed the browser in, reset the zoom.
 - **Menus and dialogs** are smaller under a mouse, in step with the list they are opened from.

@@ -18,5 +18,5 @@ export function usePageHeader(header: () => PageHeader) {
   watchEffect(() => {
     state.value = header()
   })
-  useHead({ title: () => pageTitle(state.value) + ' — s5w' })
+  useHead({ title: () => pageTitle(state.value) + ' — S5W' })
 }

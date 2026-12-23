@@ -43,6 +43,8 @@ export const en = {
   "nav.filterBuckets": "Find a bucket",
   "nav.docs": "Documentation",
   "nav.newTab": "opens in a new tab",
+  "nav.whatsNew": "What is new in this version",
+  "nav.devBuild": "Development build",
 
   "bucket.empty": "no buckets yet",
 

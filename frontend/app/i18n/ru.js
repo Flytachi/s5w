@@ -43,6 +43,8 @@ export const ru = {
   "nav.filterBuckets": "Найти бакет",
   "nav.docs": "Документация",
   "nav.newTab": "откроется в новой вкладке",
+  "nav.whatsNew": "Что нового в этой версии",
+  "nav.devBuild": "Сборка для разработки",
 
   "bucket.empty": "бакетов пока нет",
 

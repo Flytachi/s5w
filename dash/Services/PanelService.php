@@ -2,6 +2,7 @@
 
 namespace Dash\Services;
 
+use Composer\InstalledVersions;
 use Dash\Requests\BucketListRequest;
 use Dash\Requests\LinkListRequest;
 use Dash\Requests\PanelListRequest;
@@ -53,14 +54,26 @@ final class PanelService
      * `configured` is false when PUBLIC_BASE_URL is unset and the address is a guess from
      * the request — the panel says so.
      *
-     * @return array{baseUrl: string, configured: bool}
+     * @return array{baseUrl: string, configured: bool, version: string}
      */
     public function info(string $baseUrl): array
     {
         return [
             'baseUrl' => $baseUrl,
             'configured' => (string) env('PUBLIC_BASE_URL', '') !== '',
+            'version' => $this->version(),
         ];
+    }
+
+    /**
+     * The release the image was built from: `2.1.0`. Anything else composer may name — a
+     * branch, `1.0.0+no-version-set` where it knew nothing — is not a release: `dev`.
+     */
+    private function version(): string
+    {
+        $version = ltrim(InstalledVersions::getRootPackage()['pretty_version'], 'v');
+
+        return preg_match('/^\d+\.\d+\.\d+(-[\w.-]+)?$/', $version) === 1 ? $version : 'dev';
     }
 
     public function bucketPage(BucketListRequest $request): CountedPageView
