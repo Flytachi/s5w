@@ -919,17 +919,11 @@
 .fpreview--audio .fpreview__stage { padding: 0 4.5rem; }
 .fpreview--audio .fpreview__media { width: 100%; max-width: 35rem; height: 2.5rem; }
 
-/* Пока картинка грузится — крутится точка. Видео и звуку не нужна: у плеера своё
-   состояние, а iOS до нажатия не грузит даже начало. */
-.fpreview--image.is-loading .fpreview__stage::after {
-  content: "";
-  position: absolute;
-  width: 1.375rem; height: 1.375rem;
-  border: 2px solid var(--gray-4);
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
+/* Пока файл не пришёл — загрузчик посередине; у звука — над плеером, нажать его не мешает. */
+.fpreview .loader { position: absolute; z-index: 1; pointer-events: none; }
+.fpreview:is(.fpreview--pdf, .fpreview--text) .loader { place-self: center; }
+.fpreview--video .loader { color: #fff; }
+.fpreview--audio .loader { translate: 0 -3.5rem; }
 
 /* Документу — свои поля по бокам: стрелки не ложатся на текст и на прокрутку PDF. */
 .fpreview--pdf .fpreview__stage,

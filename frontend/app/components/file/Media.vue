@@ -16,18 +16,24 @@ const media = computed(() => {
 })
 const status = ref<'loading' | 'ready' | 'failed'>('loading')
 watch(src, () => (status.value = 'loading'))
+// A phone may load nothing of a video or a sound until it is played: there the player stands
+// alone, or the loader would never leave.
+const touch = matchMedia('(pointer: coarse)').matches
+const waiting = computed(() => status.value === 'loading' && !(touch && (media.value === 'video' || media.value === 'audio')))
 </script>
 
 <template>
   <div v-if="media && status !== 'failed'" class="fpreview" :class="[`fpreview--${media}`, `is-${status}`]">
     <!-- The key: the next file gets an element of its own, and the last one stops playing. -->
     <div :key="src" class="fpreview__stage">
+      <!-- A video gets its controls once it is here: a waiting player spins a sign of its own. -->
+      <UiLoader v-if="waiting" size="xl" />
       <img
         v-if="media === 'image'" class="fpreview__media" :src="src" :alt="file.name" decoding="async"
         @load="status = 'ready'" @error="status = 'failed'"
       >
       <video
-        v-else-if="media === 'video'" class="fpreview__media" :src="src" controls playsinline preload="metadata"
+        v-else-if="media === 'video'" class="fpreview__media" :src="src" :controls="!waiting" playsinline preload="metadata"
         @loadedmetadata="status = 'ready'" @error="status = 'failed'"
       />
       <iframe v-else-if="media === 'pdf'" class="fpreview__media" :src="src" :title="file.name" @load="status = 'ready'" />
