@@ -72,7 +72,7 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
   <ul class="ftree" :class="{ 'ftree--nested': folders.length > 0 }" role="list" @keydown="onKeydown">
-    <li v-for="node in nodes" :key="node.aim">
+    <li v-for="node in nodes" :key="node.aim" :data-drop="node.name">
       <button
         type="button"
         class="frow frow--folder"

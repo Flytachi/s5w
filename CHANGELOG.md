@@ -24,6 +24,11 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 - **Choosing a folder** on upload and on move: the list has a search, and shows which folders are
   private, keep files for a limited time or have a cache policy of their own.
+- **Files can be dropped right on the list**, or on a folder in it: the upload dialog opens with
+  them and with that folder chosen.
+- **The upload dialog:** files can be dropped anywhere on the page or pasted (a screenshot too),
+  pictures show themselves, the rows are half as high and go in the order they are uploaded in, and
+  the queue can be cleared at once. Files added during an upload are uploaded too.
 - **Files on a phone:** the toolbar keeps to two rows whatever the folder's name, the search is
   wider and takes the whole row while it is used. The files' count moved to the foot of the list, and
   the new-folder button to the bucket's menu.

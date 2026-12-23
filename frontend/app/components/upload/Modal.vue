@@ -24,6 +24,10 @@ interface Item {
   upload: string | null
   xhr: XMLHttpRequest | null
   image: ImageSettings | null
+  /** Its own folder, when dropped on another one during an upload; null — the chosen one. */
+  folder: string | null
+  /** An object URL of the picture itself; null — an icon by the type. */
+  thumb: string | null
 }
 
 class UploadError extends Error {
@@ -34,13 +38,14 @@ class UploadError extends Error {
 
 const queue = ref<Item[]>([])
 const target = ref('')
-const dragging = ref(false)
+const touch = matchMedia('(pointer: coarse)').matches
 const running = ref(false)
 const input = ref<HTMLInputElement | null>(null)
 let seq = 0
 
 watch(open, (value) => {
-  if (value) target.value = props.folder
+  // An upload under way keeps the folder it was started for.
+  if (value && !running.value) target.value = props.folder
 })
 
 const waiting = computed(() => queue.value.filter((item) => item.status !== 'done'))
@@ -49,15 +54,22 @@ const total = computed(() => (waiting.value.length
   ? `${plural('files.count', waiting.value.length)} · ${bytes(waiting.value.reduce((sum, item) => sum + item.file.size, 0))}`
   : ''))
 
-function enqueue(files: FileList | null | undefined) {
+function enqueue(files: Iterable<File> | ArrayLike<File> | null | undefined, folder: string | null = null) {
   for (const file of Array.from(files ?? [])) {
     const image = IMAGE_MIMES.includes(file.type)
-    queue.value.unshift({
-      key: ++seq, file, status: 'waiting', percent: 0, note: t('upload.queued'), badge: t('upload.waiting'), upload: null, xhr: null,
+    queue.value.push({
+      key: ++seq, file, status: 'waiting', percent: 0, note: '', badge: '', upload: null, xhr: null, folder,
+      thumb: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
       image: image ? { resize: false, maxWidth: null, maxHeight: null, compress: false, quality: 82, convert: false, format: 'WEBP' } : null,
     })
   }
 }
+
+/** Files dropped on the page itself: the dialog opens with them. */
+function add(files: File[], folder: string) {
+  enqueue(files, running.value && folder !== target.value ? folder : null)
+}
+defineExpose({ add })
 
 function onPick(event: Event) {
   const el = event.target as HTMLInputElement
@@ -65,16 +77,50 @@ function onPick(event: Event) {
   el.value = ''
 }
 
-function onDrop(event: DragEvent) {
-  dragging.value = false
-  enqueue(event.dataTransfer?.files)
+const dragging = useFileDrop(open, () => true, (files) => enqueue(files))
+
+// Browsers call every pasted picture image.png, and a folder keeps names unique.
+function named(file: File): File {
+  if (file.name !== 'image.png') return file
+  const now = new Date()
+  const two = (n: number) => String(n).padStart(2, '0')
+  const date = [now.getFullYear(), two(now.getMonth() + 1), two(now.getDate())].join('-')
+  const time = [two(now.getHours()), two(now.getMinutes()), two(now.getSeconds())].join('-')
+  return new File([file], `${t('upload.pasted')} ${date} ${time}.png`, { type: file.type })
 }
+
+function onPaste(event: ClipboardEvent) {
+  const files = Array.from(event.clipboardData?.files ?? [])
+  if (files.length === 0) return
+  event.preventDefault()
+  enqueue(files.map(named))
+}
+
+function listen(on: boolean) {
+  const change = on ? window.addEventListener : window.removeEventListener
+  change('paste', onPaste as EventListener)
+}
+watch(open, listen)
+
+function forget(item: Item) {
+  queue.value = queue.value.filter((q) => q.key !== item.key)
+  if (item.thumb) URL.revokeObjectURL(item.thumb)
+}
+
+onBeforeUnmount(() => {
+  listen(false)
+  for (const item of queue.value) if (item.thumb) URL.revokeObjectURL(item.thumb)
+})
 
 /** Removed halfway: the request stops and the server drops what it already has. */
 function drop(item: Item) {
-  queue.value = queue.value.filter((q) => q !== item)
+  forget(item)
   item.xhr?.abort()
   if (item.upload) api.delete(`/buckets/${props.bucketId}/uploads/${item.upload}`).catch(() => {})
+}
+
+function clear() {
+  for (const item of [...queue.value]) drop(item)
 }
 
 /** "Apply to all" — ten pictures need not be set up ten times. */
@@ -157,7 +203,7 @@ function done(item: Item, file: FileItem) {
     tb('upload.uploaded', { name: file.name }),
     file.processed?.applied ? `${bytes(file.processed.source.size)} → ${bytes(file.processed.result.size)}` : undefined,
   )
-  setTimeout(() => (queue.value = queue.value.filter((q) => q !== item)), 2500)
+  setTimeout(() => forget(item), 2500)
 }
 
 function failed(item: Item, err: UploadError, hint: string | null) {
@@ -236,9 +282,15 @@ async function start() {
   // One by one, not in a batch: the bucket has one quota, and one at a time shows on
   // which file it ran out.
   try {
-    for (const item of queue.value.filter((q) => q.status === 'waiting' || q.status === 'failed').reverse()) {
-      if (!queue.value.includes(item)) continue
-      await (item.file.size > CHUNK_THRESHOLD || item.upload ? sendChunked(item, folder) : send(item, folder))
+    // Looked up anew each time: files added meanwhile go too. Failed ones get one more try
+    // per press of the button, or a file the server refuses would go round for ever.
+    const retry = new Set(queue.value.filter((q) => q.status === 'failed').map((q) => q.key))
+    for (;;) {
+      const item = queue.value.find((q) => q.status === 'waiting' || retry.has(q.key))
+      if (!item) break
+      retry.delete(item.key)
+      const to = item.folder ?? folder
+      await (item.file.size > CHUNK_THRESHOLD || item.upload ? sendChunked(item, to) : send(item, to))
     }
   } finally {
     running.value = false
@@ -258,50 +310,48 @@ const tone = (item: Item) => ({ waiting: 'tone--mute', working: 'tone--brand', d
             <FolderSelect id="upload-folder" v-model="target" :folders="folders" :disabled="running" />
           </UiField>
 
-          <label
-            class="file-drop" :class="{ 'is-drag': dragging }"
-            @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true"
-            @dragleave.prevent="dragging = false" @drop.prevent="onDrop"
-          >
-            <UiIcon name="upload" />
-            <div class="file-drop__title">{{ t('modal.upload.drop') }}</div>
-            <div class="text-sm text-muted">{{ waiting.length ? t('upload.inQueue', { n: waiting.length }) : t('modal.upload.pick') }}</div>
+          <label class="file-drop" :class="{ 'file-drop--slim': queue.length > 0, 'file-drop--touch': touch }">
+            <UiIcon :name="queue.length ? 'plus' : 'upload'" />
+            <span class="file-drop__title">{{ t(queue.length ? 'modal.upload.more' : touch ? 'modal.upload.choose' : 'modal.upload.drop') }}</span>
+            <span v-if="!touch" class="text-sm text-muted">{{ t(queue.length ? 'modal.upload.moreHint' : 'modal.upload.pick') }}</span>
             <input ref="input" type="file" multiple @change="onPick">
           </label>
 
           <div v-if="queue.length" data-upload-list>
-            <div v-for="item in queue" :key="item.key" class="upload-item" :class="{ 'upload-item--image': item.image }">
-              <div class="upload-item__head">
-                <div class="fileline">
-                  <div class="ftype" :class="`ftype--${kind(item.file.type).kind}`"><UiIcon :name="kind(item.file.type).icon" /></div>
-                  <div class="fileline__body">
-                    <div class="fileline__name">{{ item.file.name }}</div>
-                    <div class="fileline__meta">{{ bytes(item.file.size) }}<span class="dot-sep" /><span data-state>{{ item.note }}</span></div>
-                  </div>
-                </div>
-                <div class="upload-item__side">
-                  <span class="tone" :class="tone(item)" data-badge>{{ item.badge }}</span>
-                  <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('upload.remove')" @click="drop(item)">
-                    <UiIcon name="x" size="sm" />
-                  </button>
-                </div>
+            <div v-for="item in queue" :key="item.key" class="upload-item">
+              <img v-if="item.thumb" class="upload-item__art" :src="item.thumb" alt="" loading="lazy" decoding="async" @error="item.thumb = null">
+              <span v-else class="ftype upload-item__art" :class="`ftype--${kind(item.file.type).kind}`"><UiIcon :name="kind(item.file.type).icon" /></span>
+              <div class="fileline__body">
+                <div class="fileline__name" :title="item.file.name">{{ item.file.name }}</div>
+                <div class="fileline__meta" :title="item.note">{{ bytes(item.file.size) }}<template v-if="item.folder !== null"><span class="dot-sep" />→ {{ item.folder || t('files.bucketRoot') }}</template><template v-if="item.note"><span class="dot-sep" />{{ item.note }}</template></div>
               </div>
-              <div class="progress mt-2"><div class="progress__bar" :class="{ 'is-failed': item.status === 'failed' }" :style="{ width: item.percent + '%' }" /></div>
               <UploadImageOptions
-                v-if="item.image && item.status !== 'done'" v-model="item.image" :mime="item.file.type"
+                v-if="item.image && (item.status === 'waiting' || item.status === 'failed')" v-model="item.image" :mime="item.file.type"
                 :can-share="images > 1" @share="share(item)"
               />
+              <div class="upload-item__side">
+                <span v-if="item.badge" class="tone tone--sm" :class="tone(item)" data-badge>{{ item.badge }}</span>
+                <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" :aria-label="t('upload.remove')" :title="t('upload.remove')" @click="drop(item)">
+                  <UiIcon name="x" size="sm" />
+                </button>
+              </div>
+              <div v-if="item.status === 'working' || item.status === 'failed'" class="progress upload-item__progress">
+                <div class="progress__bar" :class="{ 'is-failed': item.status === 'failed' }" :style="{ width: item.percent + '%' }" />
+              </div>
             </div>
           </div>
         </div>
       </div>
       <footer class="modal__footer">
-        <span class="text-sm text-muted grow">{{ total }}</span>
+        <span class="text-sm text-muted">{{ total }}</span>
+        <button v-if="waiting.length > 0 && !running" type="button" class="btn btn--ghost btn--sm upload-clear" @click="clear">{{ t('upload.clear') }}</button>
+        <span class="grow" />
         <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.close') }}</button>
         <button type="button" class="btn btn--primary" :class="{ 'is-busy': running }" :disabled="running || waiting.length === 0" data-upload-start @click="start">
           <UiIcon name="upload" size="sm" /> <span>{{ t('files.upload') }}</span>
         </button>
       </footer>
+      <div v-if="dragging" class="drop-veil"><UiIcon name="upload" /> {{ t('upload.release') }}</div>
     </div>
   </UiModal>
 </template>

@@ -57,7 +57,7 @@ function nearest(tiles: HTMLElement[], from: HTMLElement, way: 1 | -1) {
     <section v-if="folders.length" class="fgrid__group">
       <h3 class="fgrid__title">{{ t('files.folders') }}</h3>
       <ul class="fgrid__list" role="list">
-        <li v-for="card in folders" :key="card.folder.name">
+        <li v-for="card in folders" :key="card.folder.name" :data-drop="card.folder.name">
           <button
             type="button"
             class="ftile ftile--folder"

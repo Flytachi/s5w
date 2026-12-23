@@ -88,6 +88,23 @@ function enter(name: string) {
   go({ kind: 'folder', name })
 }
 
+/* ---------- files dropped on the list ---------- */
+
+// Over a folder or anything in its branch — that folder (`data-drop`), elsewhere in the
+// manager — the place being shown. Nowhere while a dialog covers the list.
+const uploader = useTemplateRef<{ add: (files: File[], folder: string) => void }>('uploader')
+const dropTo = useFileDrop(
+  computed(() => !files.uploadOpen),
+  (el) => {
+    if (document.querySelector('dialog[open]') || !el.closest('.fm')) return null
+    return el.closest<HTMLElement>('[data-drop]')?.dataset.drop ?? placeFolder.value
+  },
+  (dropped, folder) => {
+    uploader.value?.add(dropped, folder)
+    files.upload(folder)
+  },
+)
+
 /* ---------- menus: a right click, a long press, the breadcrumb ---------- */
 
 function fileMenu(file: FileItem): MenuAction[] {
@@ -123,7 +140,10 @@ const placeMenu = computed(() => (card.value ? folderMenu(card.value, true) : ro
 // `folder:<name>` — or null for the list itself, whose menu is the place's.
 const aim = ref<string | null>(null)
 const menuOpen = ref(false)
-const aimed = computed(() => (menuOpen.value ? aim.value : null))
+const aimed = computed(() => {
+  if (dropTo.value) return `folder:${dropTo.value}`
+  return menuOpen.value ? aim.value : null
+})
 
 function findFile(fileId: string): FileItem | undefined {
   return data.value?.data.find((file) => file.id === fileId)
@@ -192,7 +212,7 @@ watch(menuOpen, (value) => {
     <div class="alert__body"><div class="alert__text">{{ error.message }}</div></div>
   </div>
 
-  <section v-else-if="data" class="fm" :aria-label="t('nav.files')">
+  <section v-else-if="data" :class="['fm', { 'is-drop': dropTo !== null }]" :aria-label="t('nav.files')">
     <div class="fm__bar">
       <FileCrumbs
         :bucket="bucket?.name ?? ''" :place="place" :card="card" :count="data.meta.total"
@@ -265,6 +285,11 @@ watch(menuOpen, (value) => {
       <span class="fm__count grow text-xs text-muted">{{ plural('files.count', data.meta.total) }}</span>
       <UiPagination :meta="data.meta" />
     </div>
+
+    <div v-if="dropTo !== null" class="fm__drop">
+      <UiIcon name="upload" size="sm" />
+      <span>{{ dropTo ? t('files.dropTo', { folder: dropTo }) : t('files.dropToRoot') }}</span>
+    </div>
   </section>
 
   <FolderFormModal v-model:open="folders.formOpen" :bucket-id="id" :folder="folders.editing" @created="folders.onCreated" @updated="folders.onUpdated" />
@@ -279,5 +304,5 @@ watch(menuOpen, (value) => {
   />
   <FilePlaceModal v-model:open="files.placeOpen" :bucket-id="id" :file="files.selected" :mode="files.placeMode" :folders="cards" @saved="files.onPlaced" />
   <FileLinkModal v-model:open="files.linkOpen" :bucket-id="id" :file="files.selected" @issued="files.onIssued" />
-  <UploadModal v-model:open="files.uploadOpen" :bucket-id="id" :folders="cards" :folder="files.uploadFolder" @uploaded="files.onUploaded" />
+  <UploadModal ref="uploader" v-model:open="files.uploadOpen" :bucket-id="id" :folders="cards" :folder="files.uploadFolder" @uploaded="files.onUploaded" />
 </template>
