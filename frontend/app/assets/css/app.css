@@ -258,6 +258,7 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
   .metrics-row:has(+ .panel) .stat__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .metrics-row:has(+ .panel) .stat__note { display: none; }
   .metrics-row:has(+ .panel) .stat__value { order: 1; font-size: var(--fs-base); white-space: nowrap; }
+  .metrics-row:has(+ .panel) .stat .loader { width: 1.25rem; height: 1.25rem; }
 }
 @media (max-width: 374.98px) {
   .metrics-row:has(+ .panel) .stat { gap: 0.3125rem; padding-right: 0.5rem; }

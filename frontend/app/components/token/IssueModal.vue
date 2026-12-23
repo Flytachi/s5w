@@ -33,9 +33,9 @@ async function issue() {
 </script>
 
 <template>
-  <UiModal v-model:open="open" variant="modal--token" labelledby="modal-token-title">
+  <UiModal v-model:open="open" variant="modal--token" labelledby="modal-token-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="issue">
-      <UiModalHead id="modal-token-title" :title="t('modal.token.title')" icon="key" @close="open = false" />
+      <UiModalHead id="modal-token-title" :title="t('modal.token.title')" icon="key" :locked="busy" @close="open = false" />
       <div class="modal__body">
         <div class="stack">
           <UiField :label="t('modal.token.name')" for="token-name" :hint="t('modal.token.nameHint')" :error="errors.name">
@@ -77,7 +77,7 @@ async function issue() {
         </div>
       </div>
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn btn--ghost" :disabled="busy" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy"><UiLoader v-if="busy" size="sm" />{{ t('modal.issue') }}</button>
       </footer>
     </form>

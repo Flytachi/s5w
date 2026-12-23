@@ -483,7 +483,6 @@
 /* Пока ответа нет, менеджер стоит в полный рост: путь готов, инструменты на местах, но
    бледные. Прежний список бледнеет не сразу — быстрый ответ сменяет его без мигания. */
 .seg, .fm__tools { transition: opacity 0.2s ease; }
-.is-idle { opacity: 0.45; }
 .is-waiting .fm__list > * { opacity: 0.35; pointer-events: none; transition: opacity 0.2s ease 0.15s; }
 .fm__wait { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
 

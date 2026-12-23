@@ -71,7 +71,7 @@
 .loader__core { fill: currentColor; stroke: none; animation: loader-core 1.4s ease-in-out infinite; }
 .loader--sm { width: 1.125rem; height: 1.125rem; }
 .loader--md { width: 1.5rem; height: 1.5rem; }
-.loader--lg { width: 2.25rem; height: 2.25rem; }
+.loader--lg { width: 1.75rem; height: 1.75rem; }
 .loader--xl { width: 3.25rem; height: 3.25rem; }
 /* В мелком размере линии толще, а бледный знак заметнее: иначе он теряется на заливке. */
 .loader--sm svg { stroke-width: 2.6; }
@@ -853,6 +853,23 @@
   .panel__tools .search-pill { flex: 0 1 16.25rem; }
 }
 
+/* Во весь остаток экрана: сколько бы строк ни пришло, карточка не растёт на глазах.
+   Низ вровень с сайдбаром, как у менеджера файлов. */
+.content:has(> .panel--fill) { flex: 1 1 auto; }
+.panel--fill { flex: 1 1 auto; position: relative; }
+.panel--fill > .pagination { margin-top: auto; padding-top: 1rem; }
+@media (min-width: 640px) {
+  .main:has(> .content > .panel--fill) { padding-bottom: 1rem; }
+}
+
+/* Пока ответа нет: инструменты на местах, но бледные; прежние строки бледнеют не сразу —
+   быстрый ответ сменяет их без мигания. Загрузчик держится в видимой части длинного списка. */
+.panel__tools { transition: opacity 0.2s ease; }
+.is-idle { opacity: 0.45; }
+.panel.is-waiting :is(tbody, .empty, .pagination) { opacity: 0.35; pointer-events: none; transition: opacity 0.2s ease 0.15s; }
+.panel__wait { position: absolute; inset: 9rem 0 1rem; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
+.panel__wait .loader { position: sticky; top: 58vh; }
+
 .panel__scroll { overflow-x: auto; overflow-y: visible; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
 
 @media (max-width: 1023.98px) {
@@ -1092,6 +1109,11 @@
 }
 .stat__icon .icon { width: 1.25rem; height: 1.25rem; }
 .stat__value { font-size: var(--fs-2xl); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+/* Загрузчик ростом с цифру: с ответом плитка не меняет ни роста, ни строк. */
+.stat { transition: background 0.25s ease, border-color 0.25s ease; }
+.stat:has(.is-loading) { background: var(--white); border-color: transparent; }
+.stat:has(.is-loading) .stat__icon { background: var(--gray-2); color: var(--gray-5); }
+.stat__value.is-loading { display: flex; align-items: center; height: 1.05em; }
 .stat__body { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .stat__label { font-size: var(--fs-base); font-weight: 600; overflow-wrap: anywhere; }
 .stat__note { font-size: var(--fs-sm); color: var(--gray-5); }

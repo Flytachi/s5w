@@ -4,7 +4,12 @@
 // Kept here: page scroll lock, focus back to the trigger, toasts above the dialog, and
 // the way out: a dialog plays its exit animation before it leaves the top layer.
 const open = defineModel<boolean>('open', { required: true })
-const props = defineProps<{ variant?: string; labelledby?: string }>()
+const props = defineProps<{
+  variant?: string
+  labelledby?: string
+  /** A request is on its way: neither Escape nor a click outside closes the dialog. */
+  locked?: boolean
+}>()
 const emit = defineEmits<{ closed: [] }>()
 const dialog = ref<HTMLDialogElement | null>(null)
 // The content stays while the dialog is leaving: `open` is already false by then.
@@ -17,7 +22,11 @@ let live = false
 // A dialog opened by a double click gets the second click on its backdrop at once: that
 // one belongs to the opening — the browser counts it as click 2 — not a click outside.
 function onBackdrop(event: MouseEvent) {
-  if (event.detail < 2) open.value = false
+  if (event.detail < 2) dismiss()
+}
+
+function dismiss() {
+  if (!props.locked) open.value = false
 }
 
 // [data-closing] switches the dialog to its exit animation (shell.css); it closes when that
@@ -100,7 +109,8 @@ onBeforeUnmount(() => {
     tabindex="-1"
     :aria-labelledby="labelledby"
     @close="onClose"
-    @cancel.prevent="open = false"
+    :closedby="locked ? 'none' : undefined"
+    @cancel.prevent="dismiss"
     @click.self="onBackdrop"
   >
     <slot v-if="shown" />
