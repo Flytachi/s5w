@@ -10,6 +10,11 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-23
+
+The panel release: the client API, delivery and the database are as they were. Nothing to do when
+upgrading from 2.0.0.
+
 ### Added
 
 - **Image previews in the panel's tiles**, private files included. The small copies are made on the
@@ -19,7 +24,6 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   the arrows walk the list; anything else is offered as a download. Viewing or downloading through
   the panel is not counted in the bucket's statistics, and private files no longer need a temporary
   link for it. The file's card has a button to it in place of its own small preview.
-
 - **The panel says when a newer version is out:** a note above "Sign out" with a link to what is new
   in it, hidden by its cross until the next version. Once a day the service asks Docker Hub for the
   list of its versions; `UPDATE_CHECK=false` turns this off, and without the internet nothing
@@ -31,8 +35,7 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
   private, keep files for a limited time or have a cache policy of their own.
 - **The sidebar** is denser: every bucket you open stays unfolded, as a card of its own, a folded one
   says how full it is, folders are no longer listed, and a bucket's icon has the colour of its
-  status. The used space follows uploads and deletions at once.
-  Below it, a link to the image on Docker Hub.
+  status. The used space follows uploads and deletions at once. Below it, a link to the image on Docker Hub.
 - **The version by the logo** is that of the image, taken from its release tag, and opens what
   is new in it; a build that is not a release says `dev`.
 - **The panel's size** follows the window: from 1600px wide it grows, up to 120% at 2560px. If you
@@ -275,7 +278,8 @@ First release.
 - Traffic statistics per bucket and day.
 - Bundled PostgreSQL and scheduled maintenance in one container, all data in one volume.
 
-[Unreleased]: https://github.com/Flytachi/s5w/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/Flytachi/s5w/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/Flytachi/s5w/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Flytachi/s5w/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/Flytachi/s5w/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/Flytachi/s5w/compare/v1.1.2...v1.1.3
