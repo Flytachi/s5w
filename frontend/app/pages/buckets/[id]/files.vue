@@ -33,6 +33,8 @@ const request = computed(() => {
 })
 // Both views of one search ask the same: the list reloads only when the question changes.
 const requestKey = computed(() => JSON.stringify(request.value))
+// Where the list is from: a folder, the root or all the files of this bucket.
+const placeKey = computed(() => `${id.value}:${query.value.folder ?? ''}`)
 
 // Tiles: what follows the first page. Declared here, for the first load starts right below.
 const feed = reactive({ loading: false, error: null as string | null })
@@ -54,6 +56,7 @@ function feedAfter(cursor: string, limit: number) {
 
 async function load() {
   const key = requestKey.value
+  const at = placeKey.value
   const count = tiles.value ? keep : 0
   keep = 0
   feed.error = null
@@ -63,7 +66,7 @@ async function load() {
     page.data.push(...part.data)
     page.next = part.next
   }
-  return { ...page, key }
+  return { ...page, key, at }
 }
 
 async function loadMore() {
@@ -87,6 +90,9 @@ async function loadMore() {
 const stale = computed(() => data.value?.key !== requestKey.value)
 const { acting, act: hold } = useActing()
 const waiting = computed(() => stale.value || acting.value)
+// A new order, page or search keeps the old rows, pale, till the answer comes. Another place
+// does not: the files of the one just left are not its own.
+const shown = computed(() => (data.value?.at === placeKey.value ? data.value : null))
 
 const cards = computed(() => data.value?.folders ?? [])
 const card = computed(() => {
@@ -362,21 +368,21 @@ watch(menuOpen, (value) => {
 
     <UiContextMenu v-model:open="menuOpen" @aim="aim = $event">
       <div ref="scroller" class="fm__list">
-        <template v-if="data && (treeFolders.length > 0 || data.data.length > 0)">
+        <template v-if="shown && (treeFolders.length > 0 || shown.data.length > 0)">
           <FileGrid
             v-if="tiles"
-            :bucket-id="id" :folders="treeFolders" :files="data.data" :show-folder="place.kind !== 'folder'"
+            :bucket-id="id" :folders="treeFolders" :files="shown.data" :show-folder="place.kind !== 'folder'"
             :active="activeFile" :aimed="aimed"
             @enter="openFolder" @open="files.view"
           />
           <FileTree
             v-else
-            :folders="treeFolders" :files="data.data" :branches="branches" :held="held"
+            :folders="treeFolders" :files="shown.data" :branches="branches" :held="held"
             :show-folder="place.kind !== 'folder'"
             :active="activeFile" :aimed="aimed"
             @toggle="toggle" @enter="enter" @more="more" @retry="retry" @open="files.view"
           />
-          <div v-if="tiles && data.next" ref="tail" class="fgrid__tail text-sm text-muted">
+          <div v-if="tiles && shown.next" ref="tail" class="fgrid__tail text-sm text-muted">
             <template v-if="feed.error">
               <span class="text-warn">{{ feed.error }}</span>
               <button type="button" class="btn btn--ghost btn--sm" @click="loadMore">{{ t('files.retry') }}</button>
@@ -384,7 +390,7 @@ watch(menuOpen, (value) => {
             <UiLoader v-else />
           </div>
         </template>
-        <div v-else-if="data" class="empty">
+        <div v-else-if="shown" class="empty">
           <UiIcon :name="place.kind === 'folder' ? 'folder' : 'file'" />
           <template v-if="searching">
             <div class="empty__title">{{ t('empty.nothing') }}</div>
@@ -405,8 +411,8 @@ watch(menuOpen, (value) => {
     <div class="fm__foot" :class="{ 'is-learned': learned, 'fm__foot--pages': !tiles }">
       <span class="fm__hint grow text-xs text-muted">{{ hint }}</span>
       <span class="fm__count grow text-xs text-muted">{{ count === null ? '' : plural('files.count', count) }}</span>
-      <span v-if="tiles && data?.next" class="fm__shown text-xs text-muted">{{ t('files.shown', { n: num(data.data.length), total: num(data.meta.total) }) }}</span>
-      <UiPagination v-if="!tiles && data" :meta="data.meta" />
+      <span v-if="tiles && shown?.next" class="fm__shown text-xs text-muted">{{ t('files.shown', { n: num(shown.data.length), total: num(shown.meta.total) }) }}</span>
+      <UiPagination v-if="!tiles && shown" :meta="shown.meta" />
     </div>
 
     <div v-if="waiting" class="fm__wait"><UiLoader size="xl" /></div>
