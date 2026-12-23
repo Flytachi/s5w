@@ -41,7 +41,7 @@ async function save() {
   <UiModal v-model:open="open" labelledby="modal-folder-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="save">
       <UiModalHead id="modal-folder-title" :title="t(editing ? 'folder.editTitle' : 'files.newFolder')" icon="folder" tone="ok" :locked="busy" @close="open = false" />
-      <div class="modal__body">
+      <div class="modal__body" :inert="busy">
         <div class="stack">
           <UiField :label="t('modal.file.name')" for="folder-name" :hint="t('modal.folder.nameHint')" :error="errors.name">
             <input id="folder-name" v-model="name" class="input" :class="{ 'is-invalid': errors.name }" placeholder="photos" autocomplete="off">

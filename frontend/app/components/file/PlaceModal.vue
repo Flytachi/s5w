@@ -39,7 +39,7 @@ async function save() {
   <UiModal v-model:open="open" labelledby="modal-file-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="save">
       <UiModalHead id="modal-file-title" :title="t(renaming ? 'file.rename' : 'file.move')" :icon="renaming ? 'edit' : 'folder'" :locked="busy" @close="open = false" />
-      <div class="modal__body">
+      <div class="modal__body" :inert="busy">
         <UiField v-if="renaming" :label="t('modal.file.name')" for="file-name" :hint="t('modal.file.nameHint')" :error="errors.name">
           <input id="file-name" v-model="name" class="input" :class="{ 'is-invalid': errors.name }" autocomplete="off" @focus="($event.target as HTMLInputElement).select()">
         </UiField>

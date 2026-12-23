@@ -57,7 +57,7 @@ async function issue() {
   <UiModal v-model:open="open" labelledby="modal-link-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="issue">
       <UiModalHead id="modal-link-title" :title="t('file.tempLink')" icon="link" tone="temp" :locked="busy" @close="open = false" />
-      <div class="modal__body">
+      <div class="modal__body" :inert="busy">
         <p class="modal__text break">{{ t('modal.link.forFile') }} <b>{{ file?.name }}</b></p>
         <div class="stack">
           <UiField :label="t('modal.link.ttl')" for="link-ttl" :hint="t('modal.link.ttlHint')" :error="errors.ttl">

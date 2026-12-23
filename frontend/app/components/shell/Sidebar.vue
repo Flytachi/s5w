@@ -26,7 +26,8 @@ const links = computed(() => [
   { href: 'https://hub.docker.com/r/flytachi/s5w', icon: 'docker', label: 'Docker Hub' },
 ])
 
-// One wait, up to the sign-in page: the button is held till it is shown.
+// One wait, up to the sign-in page: the button is held till it is shown. A request that failed
+// leaves the session alive, so the page stays too and says so — as do the uploads.
 const leaving = ref(false)
 async function logout() {
   const uploads = useUploads()
@@ -35,11 +36,13 @@ async function logout() {
     if (!ok) return
   }
   leaving.value = true
-  uploads.dropAll()
   try {
     await api.post('/auth/logout')
-  } finally {
+    uploads.dropAll()
     await navigateTo('/login')
+  } catch {
+    toast.error(t('nav.logoutFailed'))
+  } finally {
     leaving.value = false
   }
 }

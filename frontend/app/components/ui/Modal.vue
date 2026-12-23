@@ -80,6 +80,21 @@ watch(open, async (value) => {
   }
 }, { immediate: true })
 
+// While a request is on its way the form is inert and lets the focus go. If it was refused, the
+// focus returns to where it was: what is wrong is put right without reaching for the mouse.
+let held: HTMLElement | null = null
+watch(() => props.locked, async (locked) => {
+  if (locked) {
+    const active = document.activeElement
+    held = active instanceof HTMLElement && dialog.value?.contains(active) ? active : null
+    return
+  }
+  const back = held
+  held = null
+  await nextTick()
+  if (open.value && back?.isConnected && !dialog.value?.querySelector(':focus')) back.focus({ preventScroll: true })
+})
+
 // Runs right after close(), not by its event: that one comes a task later, and a dialog opened
 // again in between would be emptied by it. The event still covers a close by the browser.
 function onClose() {

@@ -138,7 +138,7 @@ const choices = computed(() => [
         </template>
       </UiModalHead>
 
-      <div class="modal__body">
+      <div class="modal__body" :inert="busy">
         <p class="modal__text">{{ t(`cache.intro.${level}`) }}</p>
         <div class="cache-grid">
           <div class="stack">

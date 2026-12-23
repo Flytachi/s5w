@@ -38,6 +38,7 @@ export const ru = {
   "nav.links": "Ссылки",
   "nav.stats": "Статистика",
   "nav.logout": "Выйти",
+  "nav.logoutFailed": "Не удалось выйти, попробуйте ещё раз",
   "nav.prefs": "Настройки",
   "nav.bucketList": "Бакеты",
   "nav.filterBuckets": "Найти бакет",

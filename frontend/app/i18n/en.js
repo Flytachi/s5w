@@ -38,6 +38,7 @@ export const en = {
   "nav.links": "Links",
   "nav.stats": "Statistics",
   "nav.logout": "Sign out",
+  "nav.logoutFailed": "Could not sign out, please try again",
   "nav.prefs": "Preferences",
   "nav.bucketList": "Buckets",
   "nav.filterBuckets": "Find a bucket",

@@ -264,6 +264,8 @@
 .input::placeholder, .textarea::placeholder { color: var(--gray-5); }
 .input.is-invalid { border-color: var(--danger); background: var(--danger-soft); }
 .input:disabled { opacity: 0.6; }
+.input[readonly] { opacity: 0.6; cursor: default; caret-color: transparent; }
+.input[readonly]:focus { border-color: var(--gray-3); box-shadow: none; }
 .textarea { min-height: 6.875rem; resize: vertical; }
 
 .input[type="date"] { min-width: 0; }

@@ -20,7 +20,10 @@ const next = computed(() => {
   return value.startsWith('/') && !value.startsWith('//') ? value : '/'
 })
 
+// While it is sent, the fields are read-only rather than disabled: the focus stays where it was,
+// and the browser still offers to save the password.
 async function submit() {
+  if (busy.value) return
   busy.value = true
   error.value = null
   try {
@@ -70,7 +73,7 @@ async function submit() {
             <UiIcon name="user" />
             <input
               id="login" v-model="login" class="input" name="login" placeholder="admin"
-              autocomplete="username" autocapitalize="off" spellcheck="false" autofocus required
+              autocomplete="username" autocapitalize="off" spellcheck="false" autofocus required :readonly="busy"
             >
           </div>
         </div>
@@ -81,11 +84,11 @@ async function submit() {
             <UiIcon name="lock" />
             <input
               id="password" ref="passwordInput" v-model="password" class="input" name="password"
-              :type="peek ? 'text' : 'password'" placeholder="••••••••" autocomplete="current-password" required
+              :type="peek ? 'text' : 'password'" placeholder="••••••••" autocomplete="current-password" required :readonly="busy"
             >
             <button
               type="button" class="icon-btn icon-btn--ghost icon-btn--sm input-group__end"
-              :aria-label="t(peek ? 'login.hide' : 'login.peek')" :data-hint="t(peek ? 'login.hide' : 'login.peek')" :aria-pressed="peek"
+              :aria-label="t(peek ? 'login.hide' : 'login.peek')" :data-hint="t(peek ? 'login.hide' : 'login.peek')" :aria-pressed="peek" :disabled="busy"
               @click="peek = !peek; passwordInput?.focus()"
             >
               <UiIcon :name="peek ? 'eye-off' : 'eye'" size="sm" />

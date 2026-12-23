@@ -609,6 +609,8 @@ dialog.modal[data-closing]::backdrop { animation: backdrop-out 0.22s ease forwar
   padding: 0.75rem var(--pad-card) 1.25rem;
   scrollbar-width: thin;
 }
+/* Запрос ушёл: поля заперты; на быстром ответе бледность не успевает мигнуть. */
+.modal__body[inert] { opacity: 0.55; transition: opacity 0.2s ease 0.15s; }
 
 .modal__text { color: var(--gray-6); font-size: var(--fs-base); }
 .modal__text + .stack, .modal__text + .cache-grid { margin-top: 1rem; }

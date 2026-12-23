@@ -36,7 +36,7 @@ async function issue() {
   <UiModal v-model:open="open" variant="modal--token" labelledby="modal-token-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="issue">
       <UiModalHead id="modal-token-title" :title="t('modal.token.title')" icon="key" :locked="busy" @close="open = false" />
-      <div class="modal__body">
+      <div class="modal__body" :inert="busy">
         <div class="stack">
           <UiField :label="t('modal.token.name')" for="token-name" :hint="t('modal.token.nameHint')" :error="errors.name">
             <input id="token-name" v-model="name" class="input" :class="{ 'is-invalid': errors.name }" :placeholder="t('modal.token.namePlaceholder')" autocomplete="off">
