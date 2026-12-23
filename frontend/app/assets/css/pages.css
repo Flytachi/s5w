@@ -480,6 +480,13 @@
   .fm { padding: 1rem; }
 }
 
+/* Пока ответа нет, менеджер стоит в полный рост: путь готов, инструменты на местах, но
+   бледные. Прежний список бледнеет не сразу — быстрый ответ сменяет его без мигания. */
+.seg, .fm__tools { transition: opacity 0.2s ease; }
+.is-idle { opacity: 0.45; }
+.is-waiting .fm__list > * { opacity: 0.35; pointer-events: none; transition: opacity 0.2s ease 0.15s; }
+.fm__wait { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+
 /* Вид: папки деревом или все файлы одним списком. */
 /* У правого края — и рядом с крошками, и когда длинные крошки сталкивают его на свою строку. */
 .seg { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; margin-left: auto; padding: 0.1875rem; border-radius: var(--r-pill); background: var(--gray-1); }
@@ -751,6 +758,10 @@
   flex-wrap: wrap;
   padding-top: 0.625rem;
   border-top: 1px solid var(--gray-2);
+}
+/* Место под номера страниц держится и без них: иначе с ответом список подпрыгивал бы. */
+@container fm (min-width: 53.75rem) {
+  .fm__foot--pages { min-height: calc(var(--h-ctl-sm) + 0.625rem + 1px); }
 }
 .fm__foot .pagination { margin: 0; flex: 0 1 auto; }
 .fm__foot .pagination__info { flex: 0 0 auto; margin: 0 0.375rem 0 0; text-align: left; }

@@ -10,7 +10,8 @@ const props = defineProps<{
   bucket: string
   place: FilePlace
   card: FolderCard | null
-  count: number
+  /** Null — not known yet. */
+  count: number | null
   actions: MenuAction[]
   /** The bucket's root: the first crumb links there. */
   rootTo: RouteLocationRaw
@@ -47,6 +48,6 @@ const here = computed(() => {
         </UiRowMenu>
       </li>
     </ol>
-    <span class="crumbs__count text-xs text-muted nowrap">{{ plural('files.count', count) }}</span>
+    <span v-if="count !== null" class="crumbs__count text-xs text-muted nowrap">{{ plural('files.count', count) }}</span>
   </nav>
 </template>

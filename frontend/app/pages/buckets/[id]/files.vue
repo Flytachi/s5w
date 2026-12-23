@@ -81,10 +81,19 @@ async function loadMore() {
   }
 }
 
+// The list on the screen does not answer the question asked: there is none yet, or it is the
+// previous place's. The manager itself stands from the first frame, at its full size.
+const waiting = computed(() => data.value?.key !== requestKey.value)
+
 const cards = computed(() => data.value?.folders ?? [])
 const card = computed(() => {
   const here = place.value
   return here.kind === 'folder' ? cards.value.find((c) => c.folder.name === here.name) ?? null : null
+})
+// A folder's card knows its count before its files come.
+const count = computed(() => {
+  if (!waiting.value) return data.value?.meta.total ?? null
+  return searching.value ? null : card.value?.files ?? null
 })
 // Folders head the first page of the root and of a search in the whole bucket; the pages
 // after it are files only. Every list brings all the folders, so they are searched here.
@@ -287,13 +296,13 @@ watch(menuOpen, (value) => {
     <div class="alert__body"><div class="alert__text">{{ error.message }}</div></div>
   </div>
 
-  <section v-else-if="data" :class="['fm', { 'is-drop': dropTo !== null }]" :aria-label="t('nav.files')">
+  <section v-else :class="['fm', { 'is-drop': dropTo !== null, 'is-waiting': waiting }]" :aria-label="t('nav.files')" :aria-busy="waiting">
     <div class="fm__bar">
       <FileCrumbs
-        :bucket="bucket?.name ?? ''" :place="place" :card="card" :count="data.meta.total"
+        :bucket="bucket?.name ?? ''" :place="place" :card="card" :count="count"
         :actions="placeMenu" :root-to="linkTo({ kind: 'root' })"
       />
-      <nav class="seg" :aria-label="t('files.view')">
+      <nav class="seg" :class="{ 'is-idle': !data }" :inert="!data" :aria-label="t('files.view')">
         <NuxtLink
           v-for="view in views" :key="view.kind"
           class="seg__item" :class="{ 'is-on': view.on }" :aria-current="view.on ? 'page' : undefined"
@@ -302,7 +311,7 @@ watch(menuOpen, (value) => {
           <UiIcon :name="view.icon" size="sm" /><span class="fm__label">{{ view.label }}</span>
         </NuxtLink>
       </nav>
-      <div class="fm__tools" :class="{ 'is-searching': searching }">
+      <div class="fm__tools" :class="{ 'is-searching': searching, 'is-idle': !data }" :inert="!data">
         <UiSearch :value="query.search" :placeholder="t(place.kind === 'folder' ? 'files.searchInFolder' : 'files.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
         <UiSortMenu :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
         <button
@@ -322,7 +331,7 @@ watch(menuOpen, (value) => {
 
     <UiContextMenu v-model:open="menuOpen" @aim="aim = $event">
       <div ref="scroller" class="fm__list">
-        <template v-if="treeFolders.length > 0 || data.data.length > 0">
+        <template v-if="data && (treeFolders.length > 0 || data.data.length > 0)">
           <FileGrid
             v-if="tiles"
             :bucket-id="id" :folders="treeFolders" :files="data.data" :show-folder="place.kind !== 'folder'"
@@ -344,7 +353,7 @@ watch(menuOpen, (value) => {
             <UiLoader v-else />
           </div>
         </template>
-        <div v-else class="empty">
+        <div v-else-if="data" class="empty">
           <UiIcon :name="place.kind === 'folder' ? 'folder' : 'file'" />
           <template v-if="searching">
             <div class="empty__title">{{ t('empty.nothing') }}</div>
@@ -362,20 +371,20 @@ watch(menuOpen, (value) => {
       <template #menu><UiMenuActions :actions="menu" /></template>
     </UiContextMenu>
 
-    <div class="fm__foot" :class="{ 'is-learned': learned }">
+    <div class="fm__foot" :class="{ 'is-learned': learned, 'fm__foot--pages': !tiles }">
       <span class="fm__hint grow text-xs text-muted">{{ hint }}</span>
-      <span class="fm__count grow text-xs text-muted">{{ plural('files.count', data.meta.total) }}</span>
-      <span v-if="tiles && data.next" class="fm__shown text-xs text-muted">{{ t('files.shown', { n: num(data.data.length), total: num(data.meta.total) }) }}</span>
-      <UiPagination v-if="!tiles" :meta="data.meta" />
+      <span class="fm__count grow text-xs text-muted">{{ count === null ? '' : plural('files.count', count) }}</span>
+      <span v-if="tiles && data?.next" class="fm__shown text-xs text-muted">{{ t('files.shown', { n: num(data.data.length), total: num(data.meta.total) }) }}</span>
+      <UiPagination v-if="!tiles && data" :meta="data.meta" />
     </div>
+
+    <div v-if="waiting" class="fm__wait"><UiLoader size="xl" /></div>
 
     <div v-if="dropTo !== null" class="fm__drop">
       <UiIcon name="upload" size="sm" />
       <span>{{ dropTo ? t('files.dropTo', { folder: dropTo }) : t('files.dropToRoot') }}</span>
     </div>
   </section>
-
-  <div v-else class="card loading"><UiLoader size="xl" /></div>
 
   <FolderFormModal v-model:open="folders.formOpen" :bucket-id="id" :folder="folders.editing" @created="folders.onCreated" @updated="folders.onUpdated" />
   <CachePolicyModal v-model:open="folders.cacheOpen" :target="folders.cacheTarget" @saved="changed()" />
