@@ -15,6 +15,12 @@ export function useBucketActions(changed: () => unknown) {
     return changed()
   }
 
+  /** One bucket's settings changed: the sidebar asks for that one, not for all of them. */
+  const reloadOne = (id: string) => {
+    refreshUsage(id)
+    return changed()
+  }
+
   function create() {
     editing.value = null
     formOpen.value = true
@@ -49,7 +55,11 @@ export function useBucketActions(changed: () => unknown) {
 
   function onUpdated(bucket: Bucket) {
     toast.ok(tb('bucket.saved', { name: bucket.name }))
-    reload()
+    reloadOne(bucket.id)
+  }
+
+  function onCached() {
+    if (cacheTarget.value) reloadOne(cacheTarget.value.bucketId)
   }
 
   /** Irreversible and done in the background: PENDING at once, gone when the server stops answering for it. */
@@ -67,5 +77,5 @@ export function useBucketActions(changed: () => unknown) {
     })
   }
 
-  return { formOpen, editing, cacheOpen, cacheTarget, create, edit, cache, remove, onCreated, onUpdated, reload }
+  return { formOpen, editing, cacheOpen, cacheTarget, create, edit, cache, remove, onCreated, onUpdated, onCached, reload }
 }

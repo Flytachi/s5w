@@ -202,12 +202,12 @@ onBeforeUnmount(() => {
     <span class="legend__item">
       <span class="legend__swatch legend__swatch--out" />{{ labels[0] }}
       <span class="legend__hint">· {{ t('chart.hint.' + labels[0].toLowerCase()) }}</span>
-      <b v-if="totals">{{ fmt(totals[0]) }}</b>
+      <b v-if="totals">{{ blank ? '…' : fmt(totals[0]) }}</b>
     </span>
     <span class="legend__item">
       <span class="legend__swatch legend__swatch--in" />{{ labels[1] }}
       <span class="legend__hint">· {{ t('chart.hint.' + labels[1].toLowerCase()) }}</span>
-      <b v-if="totals">{{ fmt(totals[1]) }}</b>
+      <b v-if="totals">{{ blank ? '…' : fmt(totals[1]) }}</b>
     </span>
     <span v-if="peakHint && (blank || peak > 0)" class="legend__item legend__hint">{{ t('stats.peak') }} — {{ blank ? '…' : fmt(peak) }}</span>
     <slot name="legend" />

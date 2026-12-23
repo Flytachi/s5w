@@ -352,6 +352,8 @@
 
 .stat-tile { margin-top: 0.375rem; font-size: var(--fs-2xl); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
 .stat-tile .loader { display: block; width: 1.1em; height: 1.1em; }
+.usage__value .loader { display: block; width: 1.1em; height: 1.1em; color: #fff; }
+.pair__value .loader { display: block; width: 1em; height: 1em; }
 
 /* ============ Обзор бакета ============ */
 
@@ -368,7 +370,13 @@
 @media (min-width: 640px) {
   .ring-row { flex-direction: row; align-items: center; gap: 1.875rem; }
   .ring { width: 16.25rem; height: 16.25rem; }
+  /* Как с полным списком рядом: пришёл ответ — кольцо не сдвинулось. */
+  .ring-row:has(.ring-box--wait) { min-height: 17.5rem; }
 }
+
+/* Ответа ещё нет: кольцо на своём месте, загрузчик в середине. */
+.ring-box--wait { display: grid; place-items: center; }
+.ring-box--wait > * { grid-area: 1 / 1; }
 
 .ring__track { fill: none; stroke: var(--gray-2); stroke-width: 15; }
 .ring__slice {

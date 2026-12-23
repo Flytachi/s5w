@@ -146,19 +146,29 @@ final class BucketStatsService
         );
     }
 
+    /**
+     * Where the files lie, and by the sum of it how many there are.
+     *
+     * Files are counted by folder first and only then sorted into kinds: one pass over the
+     * index, with the folder looked up once per folder and not once per file.
+     */
     public function placement(string $bucketId): PlacementCounts
     {
-        return $this->fileRepo
-            ->select(sprintf(
-                'count(*) FILTER (WHERE folder_id IS NULL) AS root,'
-                . ' count(*) FILTER (WHERE EXISTS (SELECT 1 FROM %1$s d'
-                . ' WHERE d.id = folder_id AND d.retention = %2$d)) AS in_folders,'
-                . ' count(*) FILTER (WHERE EXISTS (SELECT 1 FROM %1$s d'
-                . ' WHERE d.id = folder_id AND d.retention <> %2$d)) AS in_temp',
+        return $this->fileRepo->rawFetch(
+            sprintf(
+                'SELECT coalesce(sum(t.total) FILTER (WHERE t.folder_id IS NULL), 0)::bigint AS root,'
+                . ' coalesce(sum(t.total) FILTER (WHERE d.retention = %3$d), 0)::bigint AS in_folders,'
+                . ' coalesce(sum(t.total) FILTER (WHERE d.retention <> %3$d), 0)::bigint AS in_temp'
+                . ' FROM (SELECT folder_id, count(*) AS total FROM %1$s'
+                . ' WHERE bucket_id = :bucket GROUP BY folder_id) t'
+                . ' LEFT JOIN %2$s d ON d.id = t.folder_id',
+                $this->fileRepo->originTable(),
                 $this->folderRepo->originTable(),
                 Retention::NONE->value,
-            ))
-            ->findBy(Qb::eq('bucket_id', $bucketId), PlacementCounts::class) ?? new PlacementCounts();
+            ),
+            [new CDOBind('bucket', $bucketId)],
+            PlacementCounts::class,
+        )[0] ?? new PlacementCounts();
     }
 
     public function folderCounts(string $bucketId): FolderCounts

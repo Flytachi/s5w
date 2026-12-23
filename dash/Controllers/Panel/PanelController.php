@@ -66,6 +66,15 @@ final class PanelController extends Controller
         );
     }
 
+    /** What the bucket holds: the slow part of the overview, asked beside it. */
+    #[GetMapping('buckets/{id}/contents')]
+    public function contents(#[PathVariable, Uuid] string $id): ResponseEntity
+    {
+        return ResponseEntity::ok(
+            $this->service->contents($id)
+        );
+    }
+
     #[GetMapping('buckets/{id}/stats')]
     public function stats(
         #[PathVariable, Uuid] string $id,

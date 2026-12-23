@@ -167,5 +167,5 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
   <div v-else class="card loading"><UiLoader size="xl" /></div>
 
   <BucketFormModal v-model:open="actions.formOpen.value" :bucket="actions.editing.value" @created="actions.onCreated" @updated="actions.onUpdated" />
-  <CachePolicyModal v-model:open="actions.cacheOpen.value" :target="actions.cacheTarget.value" @saved="actions.reload()" />
+  <CachePolicyModal v-model:open="actions.cacheOpen.value" :target="actions.cacheTarget.value" @saved="actions.onCached" />
 </template>

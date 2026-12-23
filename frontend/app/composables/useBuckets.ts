@@ -13,7 +13,7 @@ async function load(): Promise<void> {
 const USAGE_MS = 500
 const usageTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
-/** Files were added to a bucket or deleted from it: its used space is asked again. */
+/** One bucket changed — its files, its settings: it alone is asked again. */
 export function refreshUsage(id: string) {
   if (usageTimers.has(id)) return
   usageTimers.set(id, setTimeout(async () => {

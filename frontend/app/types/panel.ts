@@ -56,15 +56,20 @@ export interface FolderCard { folder: Folder; files: number }
 export interface ExtUsage { ext: string; bytes: number; total: number }
 
 export interface Overview {
-  card: BucketCard
+  bucket: Bucket
   traffic: Traffic
-  folders: FolderCard[]
-  usage: ExtUsage[]
-  placement: { root: number; in_folders: number; in_temp: number }
-  folderCounts: { total: number; temp: number }
   tokens: TokenCounts
   links: LinkCounts
   cacheDefaultMaxAge: number
+}
+
+/** What the bucket holds, counted from its files: asked apart, as it may take seconds. */
+export interface Contents {
+  files: number
+  blobs: number
+  usage: ExtUsage[]
+  placement: { root: number; in_folders: number; in_temp: number }
+  folderCounts: { total: number; temp: number }
 }
 
 export interface AccessToken {

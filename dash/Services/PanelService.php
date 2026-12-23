@@ -9,6 +9,7 @@ use Dash\Requests\PanelListRequest;
 use Dash\Requests\TokenListRequest;
 use Dash\Requests\TrafficRangeRequest;
 use Dash\Responses\BucketCardView;
+use Dash\Responses\BucketContentsView;
 use Dash\Responses\BucketOverviewView;
 use Dash\Responses\CountedPageView;
 use Dash\Responses\DashboardView;
@@ -158,19 +159,34 @@ final class PanelService
     public function overview(string $bucketId, ?string $timezone): BucketOverviewView
     {
         $tz = $this->timezone($timezone);
-        $card = $this->bucketStatsService->card($bucketId);
+        $bucket = $this->bucketService->get($bucketId);
         $today = new \DateTimeImmutable('now', $tz);
 
         return new BucketOverviewView(
-            card: $card,
+            bucket: $bucket,
             traffic: $this->traffic($bucketId, $today->format('Y-m-01'), $today->format('Y-m-d'), $tz),
-            folders: $this->bucketStatsService->folderCards($bucketId),
-            usage: $this->bucketStatsService->usage($bucketId),
-            placement: $this->bucketStatsService->placement($bucketId),
-            folderCounts: $this->bucketStatsService->folderCounts($bucketId),
             tokens: $this->tokenStatsService->counts($bucketId),
             links: $this->linkStatsService->counts($bucketId),
-            cacheDefaultMaxAge: CacheVisibility::from($card->bucket->cache_visibility)->defaultMaxAge(),
+            cacheDefaultMaxAge: CacheVisibility::from($bucket->cache_visibility)->defaultMaxAge(),
+        );
+    }
+
+    /**
+     * Apart from {@see overview()}: millions of files take seconds to count, and neither the
+     * rest of the page nor a change of the bucket's settings should wait for that.
+     */
+    public function contents(string $bucketId): BucketContentsView
+    {
+        $this->bucketService->get($bucketId);
+        $placement = $this->bucketStatsService->placement($bucketId);
+        $usage = $this->bucketStatsService->usage($bucketId);
+
+        return new BucketContentsView(
+            files: $placement->total(),
+            blobs: array_sum(array_column($usage, 'total')),
+            usage: $usage,
+            placement: $placement,
+            folderCounts: $this->bucketStatsService->folderCounts($bucketId),
         );
     }
 

@@ -1,17 +1,18 @@
 <script setup lang="ts">
-// Space by extension: a ring and a table that light each other up on hover.
+// Space by extension: a ring and a table that light each other up on hover. Without `usage`
+// yet the ring stands empty, a loader in its middle.
 import type { ExtUsage } from '~/types/panel'
 
-const props = defineProps<{ usage: ExtUsage[] }>()
+const props = defineProps<{ usage?: ExtUsage[] }>()
 const { t, bytes, num } = useLang()
 const CIRCLE = 2 * Math.PI * 54
 const active = ref<number | null>(null)
 const tip = ref<{ index: number; x: number; y: number } | null>(null)
 
-const total = computed(() => props.usage.reduce((sum, row) => sum + row.bytes, 0))
+const total = computed(() => (props.usage ?? []).reduce((sum, row) => sum + row.bytes, 0))
 const slices = computed(() => {
   let offset = 0
-  return props.usage.map((row, i) => {
+  return (props.usage ?? []).map((row, i) => {
     const share = total.value > 0 ? row.bytes / total.value : 0
     const length = CIRCLE * share
     const slice = {
@@ -41,7 +42,13 @@ function hide() {
 </script>
 
 <template>
-  <div v-if="usage.length === 0" class="empty-inline">
+  <div v-if="!usage" class="ring-row">
+    <div class="ring-box ring-box--wait">
+      <svg class="ring" viewBox="0 0 140 140" aria-hidden="true"><circle class="ring__track" cx="70" cy="70" r="54" /></svg>
+      <UiLoader size="xl" />
+    </div>
+  </div>
+  <div v-else-if="usage.length === 0" class="empty-inline">
     <UiIcon name="file" />
     <div>
       <div class="empty-inline__title">{{ t('files.empty.title') }}</div>

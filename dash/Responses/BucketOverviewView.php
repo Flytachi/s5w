@@ -2,26 +2,19 @@
 
 namespace Dash\Responses;
 
-use Dash\Dto\ExtUsage;
-use Dash\Dto\FolderCounts;
-use Dash\Dto\PlacementCounts;
+use Main\Entities\Bucket;
 
+/** The part of a bucket's overview that is known at once, however many files it holds. */
 final readonly class BucketOverviewView
 {
     /**
-     * @param list<FolderCardView> $folders
-     * @param list<ExtUsage> $usage space taken by extension, largest first
      * @param array{total: int, active: int, full: int, inactive: int, expired: int} $tokens
      * @param array{total: int, active: int, revoked: int, expired: int} $links
      * @param int $cacheDefaultMaxAge `max-age` when the bucket sets none: CACHE_DEFAULT_MAX_AGE or the private one
      */
     public function __construct(
-        public BucketCardView $card,
+        public Bucket $bucket,
         public TrafficView $traffic,
-        public array $folders,
-        public array $usage,
-        public PlacementCounts $placement,
-        public FolderCounts $folderCounts,
         public array $tokens,
         public array $links,
         public int $cacheDefaultMaxAge,
