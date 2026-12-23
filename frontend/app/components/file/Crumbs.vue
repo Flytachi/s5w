@@ -47,6 +47,6 @@ const here = computed(() => {
         </UiRowMenu>
       </li>
     </ol>
-    <span class="text-xs text-muted nowrap">{{ plural('files.count', count) }}</span>
+    <span class="crumbs__count text-xs text-muted nowrap">{{ plural('files.count', count) }}</span>
   </nav>
 </template>

@@ -77,6 +77,8 @@ export const en = {
 
   "table.uploaded": "Uploaded",
 
+  "folder.search": "Find a folder",
+  "folder.notFound": "No such folder",
   "folder.mark.private": "token only",
   "folder.mark.retention": "retention: {value}",
   "folder.mark.cacheBoth": "own cache: {vis} · {age}",
@@ -201,14 +203,11 @@ export const en = {
   "modal.issue": "Issue",
   "modal.upload.title": "Upload files",
   "modal.upload.where": "Where to put it",
-  "modal.upload.rootOption": "bucket root — public and permanent",
   "modal.upload.hint": "The file inherits visibility and retention from the folder.",
   "modal.upload.drop": "Drag files here",
   "modal.upload.pick": "or click to choose",
   "folder.public": "public",
   "folder.private": "token only",
-  "modal.upload.folderOpt": "{name} — {vis}",
-  "modal.upload.folderOptRet": "{name} — {vis}, {ret}",
 
   "modal.file.id": "File ID",
   "modal.file.copyId": "Copy ID",

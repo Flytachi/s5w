@@ -463,18 +463,36 @@
   gap: 8px 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--gray-2);
+  /* Всё в панели одного роста: поиск обычной высоты был крупнее кнопок рядом. */
+  --h-ctl: var(--h-ctl-sm);
+  --h-ctl-xs: var(--h-ctl-sm);
 }
+
+.fm__count { display: none; }
 
 .fm__tools { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; }
-.fm__tools .search-pill { flex: 1 1 140px; }
-
-@container fm (min-width: 760px) {
-  .fm__tools { flex: 0 1 auto; margin-left: auto; }
-  /* Ширина, а не flex-basis: Firefox считает блок по содержимому поля, оно шире 240px,
-     и справа от кнопок оставалась пустота. */
-  .fm__tools .search-pill { flex: 0 1 auto; width: 240px; }
+.fm__tools .search-pill { flex: 1 1 140px; padding: 0 14px; }
+.fm__tools .search-pill input::placeholder { font-size: var(--fs-md); }
+/* Пальцу — 16px: в поле мельче iOS приближает страницу. */
+@media not all and (pointer: coarse) {
+  .fm__tools .search-pill input { font-size: var(--fs-md); }
 }
 
+/* Инструменты — второй строкой: в первой крошки уступают место переключателю вида и
+   обрезают имя, а не сталкивают его на третью — иначе панель прыгала бы от папки к папке. */
+@container fm (max-width: 859.98px) {
+  .fm__bar > .crumbs { flex: 1 1 0; }
+}
+
+/* Одна строка: уступают поиск — от 240px до 180px, — слова у переключателя, бакета и меток,
+   затем у сортировки, и только потом имя папки. */
+@container fm (min-width: 860px) {
+  .fm__bar { flex-wrap: nowrap; }
+  .fm__tools { flex: 0 0 auto; }
+  /* Ширина, а не flex-basis: Firefox считает блок по содержимому поля, оно шире 240px,
+     и справа от кнопок оставалась пустота. */
+  .fm__tools .search-pill { flex: 0 0 auto; width: clamp(180px, 30cqi - 90px, 240px); }
+}
 .crumbs { display: flex; align-items: center; gap: 4px 10px; flex: 1 1 auto; min-width: 0; }
 .crumbs__list { display: flex; align-items: center; min-width: 0; list-style: none; }
 .crumbs__item { display: flex; align-items: center; gap: 2px; min-width: 0; }
@@ -563,6 +581,17 @@
 
 .frow__when { min-width: 72px; font-size: var(--fs-sm); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .frow__when-inline { display: none; }
+
+/* Под мышью строки теснее — на экран их входит больше; пальцу нужна прежняя высота. */
+@media not all and (pointer: coarse) {
+  .ftree, .ftree__branch { gap: 1px; }
+  .ftree__branch { margin-bottom: 4px; }
+  .frow { min-height: 38px; padding-block: 3px; }
+  .frow .ftype { width: 30px; height: 30px; border-radius: 9px; }
+  .frow .ftype .icon { width: 16px; height: 16px; }
+  .frow .fileline__name, .frow .fileline__meta { line-height: 1.3; }
+  .ftree__note { padding-block: 6px; }
+}
 
 /* ---- Плитки: папки и файлы квадратами ---- */
 
@@ -673,13 +702,42 @@
 .fm__foot .pagination { margin: 0; flex: 0 1 auto; }
 .fm__foot .pagination__info { flex: 0 0 auto; margin: 0 6px 0 0; text-align: left; }
 
+@container fm (min-width: 860px) and (max-width: 1399.98px) {
+  .seg .fm__label, .crumbs .fm__label, .crumbs .marks__text { display: none; }
+  .seg__item { padding: 0 10px; }
+  .crumbs__link { padding: 4px 8px; }
+  .crumbs__item:has(> .crumbs__link) { flex: 0 0 auto; }
+  .crumbs .marks--chips .tone { padding: 0; background: none; }
+}
+@container fm (min-width: 860px) and (max-width: 999.98px) {
+  .fm__tools .btn__label { display: none; }
+  /* Крестик поиска забирает место у имени папки — отдаёт его счётчик. */
+  .fm__bar:has(.is-searching) .crumbs__count { display: none; }
+}
+
 /* Узкий блок: подписи уступают место. У кнопок, вида и бакета в крошках остаются значки —
    их имена в aria-label; у меток — значки; дата файла уходит в подпись под именем. */
 @container fm (max-width: 559.98px) {
+  /* Обе строки панели — одного роста и ниже обычного: иначе вторая спорит с первой. Палец
+     попадает в прежние 44px: область нажатия шире самой кнопки. */
+  .fm__bar { --h-ctl-sm: 38px; }
+  .fm__bar :is(.crumbs__link, .crumbs__here, .fm__tools .btn, .fm__tools .icon-btn) { position: relative; }
+  .fm__bar :is(.crumbs__link, .crumbs__here, .fm__tools .btn, .fm__tools .icon-btn)::after { content: ""; position: absolute; inset: -3px; }
+  .fm__bar .seg__item::after { content: ""; position: absolute; inset: -6px 0; }
+  .fm__tools .btn, .fm__tools .icon-btn { flex: 0 0 auto; width: 38px; padding: 0; }
   .fm__label, .fm__tools .btn__label, .fm__tools .btn__chev { display: none; }
-  .fm__tools .btn { padding: 0 12px; }
+  /* Поиску — всё, что можно: сортировка одним значком, новая папка — в меню бакета, а пока
+     ищут, остальных кнопок нет вовсе. Счётчик файлов — в подвале, сменяет подсказку. */
+  .fm__new, .crumbs__count { display: none; }
+  .fm__tools .dropdown .btn { background: var(--gray-1); }
+  .fm__tools .dropdown .btn > .text-muted { display: none; }
+  .fm__tools:is(.is-searching, :has(.search-pill:focus-within)) > :is(.dropdown, .fm__btn, .btn--primary) { display: none; }
+  .is-learned .fm__hint { display: none; }
+  .is-learned .fm__count { display: block; }
   .seg__item { padding: 0 10px; }
   .crumbs__link { padding: 4px 8px; }
+  /* Значок бакета — возврат в корень: длинное имя папки его не вытесняет. */
+  .crumbs__item:has(> .crumbs__link) { flex: 0 0 auto; }
   .crumbs .marks--chips .tone { padding: 0; background: none; }
   .crumbs .marks__text { display: none; }
   .frow { gap: 10px; padding: 7px 8px; }

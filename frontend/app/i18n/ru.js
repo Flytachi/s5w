@@ -77,6 +77,8 @@ export const ru = {
 
   "table.uploaded": "Загружен",
 
+  "folder.search": "Найти папку",
+  "folder.notFound": "Такой папки нет",
   "folder.mark.private": "только по токену",
   "folder.mark.retention": "срок хранения: {value}",
   "folder.mark.cacheBoth": "свой кэш: {vis} · {age}",
@@ -201,14 +203,11 @@ export const ru = {
   "modal.issue": "Выпустить",
   "modal.upload.title": "Загрузка файлов",
   "modal.upload.where": "Куда положить",
-  "modal.upload.rootOption": "корень бакета — публичный и бессрочный",
   "modal.upload.hint": "Видимость и срок хранения файл получает от папки.",
   "modal.upload.drop": "Перетащите файлы сюда",
   "modal.upload.pick": "или нажмите, чтобы выбрать",
   "folder.public": "публичная",
   "folder.private": "по токену",
-  "modal.upload.folderOpt": "{name} — {vis}",
-  "modal.upload.folderOptRet": "{name} — {vis}, {ret}",
 
   "modal.file.id": "ID файла",
   "modal.file.copyId": "Копировать ID",

@@ -22,6 +22,13 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 ### Changed
 
+- **Choosing a folder** on upload and on move: the list has a search, and shows which folders are
+  private, keep files for a limited time or have a cache policy of their own.
+- **Files on a phone:** the toolbar keeps to two rows whatever the folder's name, the search is
+  wider and takes the whole row while it is used. The files' count moved to the foot of the list, and
+  the new-folder button to the bucket's menu.
+- **Files on a desktop:** the toolbar is one row from a 1280px window up, with all its controls of
+  one height, and the list's rows are closer together.
 - **The panel's temporary link form:** revoking is on by default, so a new link is in the list.
   Turned off with no download limit set, the form says at once that the link will be in no list, and
   the note, which such a link never kept, cannot be typed. The API is as it was.

@@ -8,7 +8,7 @@ definePageMeta({ fit: true })
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
-const { t } = useLang()
+const { t, plural } = useLang()
 const bucket = useBucketHeader()
 const folderStore = useFolderCards()
 
@@ -176,6 +176,14 @@ watch(() => route.fullPath, () => {
 
 // The menus have no button any more: say once, under the list, how they open here.
 const hint = computed(() => t(matchMedia('(pointer: coarse)').matches ? 'files.hint.touch' : 'files.hint.mouse'))
+// On a phone the hint stands in the place of the files' count: once followed, it gives it back.
+const LEARNED_KEY = 'files.menuUsed'
+const learned = ref(recall(LEARNED_KEY) === '1')
+watch(menuOpen, (value) => {
+  if (!value || learned.value) return
+  learned.value = true
+  remember(LEARNED_KEY, '1')
+})
 </script>
 
 <template>
@@ -199,7 +207,7 @@ const hint = computed(() => t(matchMedia('(pointer: coarse)').matches ? 'files.h
           <UiIcon :name="view.icon" size="sm" /><span class="fm__label">{{ view.label }}</span>
         </NuxtLink>
       </nav>
-      <div class="fm__tools">
+      <div class="fm__tools" :class="{ 'is-searching': searching }">
         <UiSearch :value="query.search" :placeholder="t('files.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
         <UiSortMenu :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
         <button
@@ -208,7 +216,7 @@ const hint = computed(() => t(matchMedia('(pointer: coarse)').matches ? 'files.h
         >
           <UiIcon :name="layoutSwitch.icon" />
         </button>
-        <button type="button" class="icon-btn icon-btn--sm fm__btn" :aria-label="t('files.newFolder')" :title="t('files.newFolder')" @click="folders.create()">
+        <button type="button" class="icon-btn icon-btn--sm fm__btn fm__new" :aria-label="t('files.newFolder')" :title="t('files.newFolder')" @click="folders.create()">
           <UiIcon name="folder-plus" />
         </button>
         <button type="button" class="btn btn--primary btn--sm" :aria-label="t('files.upload')" @click="files.upload(placeFolder)">
@@ -252,8 +260,9 @@ const hint = computed(() => t(matchMedia('(pointer: coarse)').matches ? 'files.h
       <template #menu><UiMenuActions :actions="menu" /></template>
     </UiContextMenu>
 
-    <div class="fm__foot">
-      <span class="grow text-xs text-muted">{{ hint }}</span>
+    <div class="fm__foot" :class="{ 'is-learned': learned }">
+      <span class="fm__hint grow text-xs text-muted">{{ hint }}</span>
+      <span class="fm__count grow text-xs text-muted">{{ plural('files.count', data.meta.total) }}</span>
       <UiPagination :meta="data.meta" />
     </div>
   </section>

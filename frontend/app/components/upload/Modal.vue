@@ -43,15 +43,6 @@ watch(open, (value) => {
   if (value) target.value = props.folder
 })
 
-const folderOptions = computed(() => [
-  { value: '', label: t('modal.upload.rootOption') },
-  ...props.folders.map(({ folder }) => {
-    const vars: Record<string, string> = { name: folder.name, vis: folder.public ? '@folder.public' : '@folder.private' }
-    if (folder.retention.id > 0) vars.ret = '@retention.' + folder.retention.name
-    return { value: folder.name, label: t(folder.retention.id > 0 ? 'modal.upload.folderOptRet' : 'modal.upload.folderOpt', vars) }
-  }),
-])
-
 const waiting = computed(() => queue.value.filter((item) => item.status !== 'done'))
 const images = computed(() => waiting.value.filter((item) => item.image).length)
 const total = computed(() => (waiting.value.length
@@ -264,7 +255,7 @@ const tone = (item: Item) => ({ waiting: 'tone--mute', working: 'tone--brand', d
       <div class="modal__body">
         <div class="stack">
           <UiField :label="t('modal.upload.where')" for="upload-folder" :hint="t('modal.upload.hint')">
-            <UiSelect id="upload-folder" v-model="target" :options="folderOptions" :disabled="running" />
+            <FolderSelect id="upload-folder" v-model="target" :folders="folders" :disabled="running" />
           </UiField>
 
           <label

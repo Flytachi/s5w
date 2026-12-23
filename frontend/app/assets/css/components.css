@@ -374,6 +374,24 @@
 .cselect__option:hover, .cselect__option:focus-visible { background: var(--gray-2); outline: none; }
 .cselect__option .icon--check { margin-left: auto; width: 15px; height: 15px; opacity: 0; }
 
+/* ---- Выбор папки: поиск сверху, у каждой папки её метки ---- */
+
+.ftype.fpick__icon { width: 28px; height: 28px; border-radius: 8px; }
+.ftype.fpick__icon .icon { width: 15px; height: 15px; }
+.ftype.fpick__icon--root { background: var(--brand-soft); color: var(--brand-600); }
+.fpick__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cselect__menu.is-reka-select.fpick { max-height: min(400px, var(--reka-combobox-content-available-height)); width: var(--reka-combobox-trigger-width); overflow: hidden; }
+.fpick__search { flex: 0 0 auto; min-height: var(--h-ctl-sm); padding: 0 12px; margin-bottom: 6px; border-radius: var(--r-sm); }
+.fpick__list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.fpick .cselect__option { padding: 4px 10px; cursor: pointer; }
+.fpick .cselect__option[data-state="checked"] { background: var(--brand-soft); }
+.fpick .cselect__option .icon--check { margin-left: 0; color: var(--brand); }
+/* Корень — не папка: от списка его отделяет черта. */
+.fpick__root { position: relative; margin-bottom: 9px; }
+.fpick__root::after { content: ""; position: absolute; inset: auto 0 -5px; height: 1px; background: var(--gray-2); }
+.fpick__empty { padding: 20px 12px; text-align: center; font-size: var(--fs-md); color: var(--gray-5); }
+
 /* ---- Флажки, переключатели ---- */
 
 .check, .radio {
@@ -1099,7 +1117,7 @@
 
 /* Пустое состояние. */
 .empty { text-align: center; padding: 40px 20px; color: var(--gray-5); }
-.empty .icon { width: 34px; height: 34px; margin: 0 auto 12px; opacity: 0.5; }
+.empty > .icon { width: 34px; height: 34px; margin: 0 auto 12px; opacity: 0.5; }
 .empty__title { font-weight: 600; color: var(--dark); margin-bottom: 4px; }
 .empty-inline { display: flex; align-items: center; gap: 12px; }
 .empty-inline .icon { width: 22px; height: 22px; color: var(--gray-5); flex: 0 0 auto; }
