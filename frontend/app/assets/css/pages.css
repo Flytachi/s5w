@@ -723,6 +723,23 @@
 .auth__theme { position: fixed; top: max(16px, env(safe-area-inset-top)); right: 16px; }
 .auth__lang { position: fixed; top: max(16px, env(safe-area-inset-top)); right: calc(16px + var(--h-ctl) + 8px); }
 
+/* ============ Карточка файла ============
+   Разделы с подписью сверху: ID, сведения, адреса, ссылки и хеш, который нужен реже всего. */
+
+.fcard + .fcard { margin-top: 22px; }
+.fcard__title { margin-bottom: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--gray-6); }
+.fcard__hint { margin-left: 6px; font-weight: 400; color: var(--gray-5); }
+.fcard__name { font-size: var(--fs-md); font-weight: 600; }
+.fcard__url { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--gray-6); }
+.fcard__hash { flex: 1; min-width: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--gray-6); word-break: break-all; }
+
+.facts { border: 1px solid var(--gray-2); border-radius: var(--r-md); }
+.facts__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; padding: 8px 12px; }
+.facts__row + .facts__row { border-top: 1px solid var(--gray-2); }
+.facts dt { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; font-size: var(--fs-md); color: var(--gray-5); }
+.facts dd { min-width: 0; font-size: var(--fs-md); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.facts__note { margin-left: 4px; font-size: var(--fs-sm); font-weight: 400; color: var(--gray-5); }
+
 /* ID файла в карточке: его переносят в клиентское приложение. Крупно, целиком, и одним
    кликом выделяется весь. */
 .file-id .url-row__value {

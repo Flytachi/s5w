@@ -14,8 +14,8 @@ const urls = computed(() => {
   const file = props.file
   if (!file) return []
   return [
-    ...(file.publicUrl ? [{ url: file.publicUrl, channel: 'o', label: t('file.urlPublic') }] : []),
-    { url: file.privateUrl, channel: 'p', label: t('file.urlToken') },
+    ...(file.publicUrl ? [{ url: file.publicUrl, channel: 'o', label: t('file.urlPublic'), hint: t('file.urlPublicHint') }] : []),
+    { url: file.privateUrl, channel: 'p', label: t('file.urlToken'), hint: t('file.urlTokenHint') },
   ]
 })
 const ticking = (link: ShareLink) => (toDate(link.expiresAt)?.getTime() ?? 0) > Date.now()
@@ -80,70 +80,99 @@ async function revoke(link: ShareLink) {
       </header>
 
       <div class="modal__body">
-        <div class="field__label">{{ t('modal.file.id') }}</div>
-        <div class="url-row file-id mt-1">
-          <span class="url-row__value mono">{{ file.id }}</span>
-          <UiCopyButton class="icon-btn--sm" :value="file.id" :label="t('modal.file.copyId')" :title="t('modal.file.copyId')" />
-        </div>
-
-        <div class="row mt-3">
-          <template v-if="file.public">
-            <span class="tone chan chan--o">/o</span><span class="text-sm text-muted">{{ t('file.openToAll') }}</span>
-          </template>
-          <template v-else>
-            <span class="tone chan chan--p">/p</span><span class="text-sm text-muted">{{ t('file.tokenOnly') }}</span>
-          </template>
-        </div>
-
-        <dl class="kv mt-3">
-          <dt>{{ t('modal.file.size') }}</dt><dd>{{ bytes(file.content.size) }}</dd>
-          <dt>{{ t('modal.file.type') }}</dt><dd class="mono">{{ file.content.mime }}</dd>
-          <dt>{{ t('modal.file.folder') }}</dt><dd>{{ file.folder ?? t('files.bucketRoot') }}</dd>
-          <dt>{{ t('table.uploaded') }}</dt><dd>{{ dateTime(file.createdAt) }}</dd>
-          <dt>{{ t('modal.file.retention') }}</dt>
-          <dd>{{ file.expiresAt === null ? t('time.forever') : `${left(file.expiresAt)} (${dateTime(file.expiresAt)})` }}</dd>
-        </dl>
-
-        <div class="field__label mt-3">{{ t('modal.file.content') }}</div>
-        <div class="secret mt-1">
-          <span>{{ file.content.hash }}</span>
-          <UiCopyButton class="icon-btn--sm" :value="file.content.hash" :label="t('modal.file.copyHash')" />
-        </div>
-
-        <div class="field__label mt-3">{{ t('modal.file.permanent') }}</div>
-        <div class="stack mt-1">
-          <div v-for="row in urls" :key="row.channel" class="url-row">
-            <span class="tone chan" :class="`chan--${row.channel}`">/{{ row.channel }}</span>
-            <span class="url-row__value mono" :title="row.label">{{ row.url }}</span>
-            <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="row.url" />
-            <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="row.url" />
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.id') }}</h3>
+          <div class="url-row file-id">
+            <span class="url-row__value mono">{{ file.id }}</span>
+            <UiCopyButton class="icon-btn--sm" :value="file.id" :label="t('modal.file.copyId')" :title="t('modal.file.copyId')" />
           </div>
-        </div>
+        </section>
 
-        <div class="field__label mt-3">{{ t('links.title') }}</div>
-        <p class="text-sm text-muted">{{ t('modal.file.linksNote') }}</p>
-        <div class="stack mt-1" data-file-links>
-          <span v-if="failed" class="text-sm text-warn">{{ failed }}</span>
-          <span v-else-if="links === null" class="text-sm text-muted">{{ t('file.loading') }}</span>
-          <span v-else-if="links.length === 0" class="text-sm text-muted">{{ t('file.noLinks') }}</span>
-          <div v-for="link in links ?? []" v-else :key="link.id ?? link.url" class="link-row" :class="{ 'is-off': !state(link).live }">
-            <span class="tone chan chan--t">/t</span>
-            <span class="link-row__body">
-              <span class="link-row__head">
-                <span class="tone" :class="`tone--${state(link).tone}`">{{ state(link).text }}</span>
-                <span v-if="link.note" class="text-sm">{{ link.note }}</span>
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.about') }}</h3>
+          <dl class="facts">
+            <div class="facts__row">
+              <dt><UiIcon :name="file.public ? 'globe' : 'lock'" size="sm" /> {{ t('modal.file.access') }}</dt>
+              <dd><span class="tone" :class="file.public ? 'tone--ok' : 'tone--brand'">{{ t(file.public ? 'file.public' : 'file.private') }}</span></dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="folder" size="sm" /> {{ t('modal.file.folder') }}</dt>
+              <dd>{{ file.folder ?? t('files.bucketRoot') }}</dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon :name="badge.icon" size="sm" /> {{ t('modal.file.type') }}</dt>
+              <dd>
+                <template v-if="file.content.extension">{{ file.content.extension.toUpperCase() }} </template>
+                <span class="facts__note mono">{{ file.content.mime }}</span>
+              </dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="database" size="sm" /> {{ t('modal.file.size') }}</dt>
+              <dd>{{ bytes(file.content.size) }}</dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="calendar" size="sm" /> {{ t('table.uploaded') }}</dt>
+              <dd>{{ dateTime(file.createdAt) }}</dd>
+            </div>
+            <div class="facts__row">
+              <dt><UiIcon name="clock" size="sm" /> {{ t('modal.file.retention') }}</dt>
+              <dd v-if="file.expiresAt === null">{{ t('time.forever') }}</dd>
+              <dd v-else>{{ left(file.expiresAt) }} <span class="facts__note">{{ dateTime(file.expiresAt) }}</span></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.permanent') }}</h3>
+          <div class="stack">
+            <div v-for="row in urls" :key="row.channel" class="link-row">
+              <span class="tone chan" :class="`chan--${row.channel}`">/{{ row.channel }}</span>
+              <span class="link-row__body">
+                <span class="fcard__name">{{ row.label }}</span>
+                <span class="text-sm text-muted">{{ row.hint }}</span>
+                <span class="fcard__url mono" :title="row.url">{{ row.url }}</span>
               </span>
-              <span class="text-sm text-muted">{{ facts(link) }}</span>
-            </span>
-            <span v-if="!link.revoked && ticking(link)" class="link-row__actions">
-              <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="link.url" :title="t('link.copy')" />
-              <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="link.url" />
-              <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" data-revoke :aria-label="t('link.revoke')" :title="t('link.revokeOne')" @click="revoke(link)">
-                <UiIcon name="x-circle" size="sm" />
-              </button>
-            </span>
+              <span class="link-row__actions">
+                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="row.url" :label="t('link.copy')" :title="t('link.copy')" />
+                <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="row.url" />
+              </span>
+            </div>
           </div>
-        </div>
+        </section>
+
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('links.title') }} <span class="fcard__hint">{{ t('modal.file.linksNote') }}</span></h3>
+          <div class="stack" data-file-links>
+            <span v-if="failed" class="text-sm text-warn">{{ failed }}</span>
+            <span v-else-if="links === null" class="text-sm text-muted">{{ t('file.loading') }}</span>
+            <span v-else-if="links.length === 0" class="text-sm text-muted">{{ t('file.noLinks') }}</span>
+            <div v-for="link in links ?? []" v-else :key="link.id ?? link.url" class="link-row" :class="{ 'is-off': !state(link).live }">
+              <span class="tone chan chan--t">/t</span>
+              <span class="link-row__body">
+                <span class="link-row__head">
+                  <span class="tone" :class="`tone--${state(link).tone}`">{{ state(link).text }}</span>
+                  <span v-if="link.note" class="text-sm">{{ link.note }}</span>
+                </span>
+                <span class="text-sm text-muted">{{ facts(link) }}</span>
+              </span>
+              <span v-if="!link.revoked && ticking(link)" class="link-row__actions">
+                <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="link.url" :title="t('link.copy')" />
+                <UiOpenLink class="icon-btn--ghost icon-btn--sm" :href="link.url" />
+                <button type="button" class="icon-btn icon-btn--ghost icon-btn--sm" data-revoke :aria-label="t('link.revoke')" :title="t('link.revokeOne')" @click="revoke(link)">
+                  <UiIcon name="x-circle" size="sm" />
+                </button>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="fcard">
+          <h3 class="fcard__title">{{ t('modal.file.hash') }}</h3>
+          <div class="url-row">
+            <span class="fcard__hash mono">{{ file.content.hash }}</span>
+            <UiCopyButton class="icon-btn--ghost icon-btn--sm" :value="file.content.hash" :label="t('modal.file.copyHash')" :title="t('modal.file.copyHash')" />
+          </div>
+        </section>
       </div>
 
       <footer class="modal__footer">
