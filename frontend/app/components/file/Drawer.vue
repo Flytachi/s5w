@@ -3,7 +3,7 @@
 import type { FileItem, ShareLink } from '~/types/panel'
 
 const open = defineModel<boolean>('open', { required: true })
-const props = defineProps<{ bucketId: string; file: FileItem | null; linksVersion: number }>()
+const props = defineProps<{ bucketId: string; file: FileItem | null; linksVersion: number; removing?: boolean }>()
 const emit = defineEmits<{ view: [file: FileItem]; rename: [file: FileItem]; move: [file: FileItem]; link: [file: FileItem]; remove: [file: FileItem] }>()
 const { t, plural, bytes, left } = useLang()
 
@@ -38,7 +38,9 @@ watch([open, () => props.file?.id], ([isOpen, slug], [wasOpen, before]) => {
   if (!wasOpen || before !== slug) links.value = null
   load()
 }, { immediate: true })
-watch(() => props.linksVersion, load)
+// A link issued or revoked: the ones shown are held until the list says what became of them.
+const { acting, act } = useActing()
+watch(() => props.linksVersion, () => act(load))
 
 function state(link: ShareLink): { tone: string; text: string; live: boolean } {
   if (link.revoked) return { tone: 'mute', text: t('link.dead.revoked'), live: false }
@@ -57,24 +59,26 @@ function facts(link: ShareLink): string {
 async function revoke(link: ShareLink) {
   const ok = await confirmDialog({ title: t('link.revokeTitle'), html: esc(t('link.revokeText')), confirmLabel: t('link.revoke') })
   if (!ok || link.id === null) return
-  if (!(await attempt(() => api.delete(`/buckets/${props.bucketId}/links/${link.id}`)))) return
-  toast.ok(t('link.revoked'))
-  load()
+  await act(async () => {
+    if (!(await attempt(() => api.delete(`/buckets/${props.bucketId}/links/${link.id}`)))) return
+    await load()
+    toast.ok(t('link.revoked'))
+  })
 }
 </script>
 
 <template>
-  <UiModal v-model:open="open" variant="modal--drawer" labelledby="drawer-file-title">
+  <UiModal v-model:open="open" variant="modal--drawer" labelledby="drawer-file-title" :locked="removing">
     <div v-if="file" class="modal__inner">
       <header class="modal__header">
         <span class="ftype" :class="`ftype--${badge.kind}`"><UiIcon :name="badge.icon" /></span>
         <div class="grow">
           <h2 id="drawer-file-title" class="modal__title break">{{ file.name }}</h2>
         </div>
-        <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('file.view')" :data-hint="t('file.view')" @click="emit('view', file)">
+        <button type="button" class="icon-btn icon-btn--ghost" :aria-label="t('file.view')" :data-hint="t('file.view')" :disabled="removing" @click="emit('view', file)">
           <UiIcon name="eye" />
         </button>
-        <button type="button" class="icon-btn icon-btn--ghost modal__close" autofocus :aria-label="t('common.close')" :data-hint="t('common.close')" @click="open = false">
+        <button type="button" class="icon-btn icon-btn--ghost modal__close" autofocus :disabled="removing" :aria-label="t('common.close')" :data-hint="t('common.close')" @click="open = false">
           <UiIcon name="x" />
         </button>
       </header>
@@ -141,8 +145,8 @@ async function revoke(link: ShareLink) {
         </section>
 
         <section class="fcard">
-          <h3 class="fcard__title">{{ t('links.title') }} <span class="fcard__hint">{{ t('modal.file.linksNote') }}</span></h3>
-          <div class="stack" data-file-links>
+          <h3 class="fcard__title">{{ t('links.title') }} <span class="fcard__hint">{{ t('modal.file.linksNote') }}</span> <UiLoader v-if="acting && links" /></h3>
+          <div class="stack" :class="{ 'is-held': acting }" data-file-links>
             <span v-if="failed" class="text-sm text-warn">{{ failed }}</span>
             <UiLoader v-else-if="links === null" />
             <span v-else-if="links.length === 0" class="text-sm text-muted">{{ t('file.noLinks') }}</span>
@@ -176,10 +180,10 @@ async function revoke(link: ShareLink) {
       </div>
 
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost btn--sm" @click="emit('rename', file)"><UiIcon name="edit" size="sm" /> <span>{{ t('modal.file.name') }}</span></button>
-        <button type="button" class="btn btn--ghost btn--sm" @click="emit('move', file)"><UiIcon name="folder" size="sm" /> <span>{{ t('modal.file.folder') }}</span></button>
-        <button type="button" class="btn btn--ghost btn--sm" @click="emit('link', file)"><UiIcon name="link" size="sm" /> <span>{{ t('modal.file.link') }}</span></button>
-        <button type="button" class="btn btn--danger btn--sm" @click="emit('remove', file)"><UiIcon name="trash" size="sm" /> <span>{{ t('common.delete') }}</span></button>
+        <button type="button" class="btn btn--ghost btn--sm" :disabled="removing" @click="emit('rename', file)"><UiIcon name="edit" size="sm" /> <span>{{ t('modal.file.name') }}</span></button>
+        <button type="button" class="btn btn--ghost btn--sm" :disabled="removing" @click="emit('move', file)"><UiIcon name="folder" size="sm" /> <span>{{ t('modal.file.folder') }}</span></button>
+        <button type="button" class="btn btn--ghost btn--sm" :disabled="removing" @click="emit('link', file)"><UiIcon name="link" size="sm" /> <span>{{ t('modal.file.link') }}</span></button>
+        <button type="button" class="btn btn--danger btn--sm" :class="{ 'is-busy': removing }" :disabled="removing" @click="emit('remove', file)"><UiLoader v-if="removing" size="sm" /><UiIcon v-else name="trash" size="sm" /> <span>{{ t('common.delete') }}</span></button>
       </footer>
     </div>
   </UiModal>

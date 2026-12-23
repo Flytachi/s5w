@@ -36,9 +36,9 @@ async function save() {
 </script>
 
 <template>
-  <UiModal v-model:open="open" labelledby="modal-file-title">
+  <UiModal v-model:open="open" labelledby="modal-file-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="save">
-      <UiModalHead id="modal-file-title" :title="t(renaming ? 'file.rename' : 'file.move')" :icon="renaming ? 'edit' : 'folder'" @close="open = false" />
+      <UiModalHead id="modal-file-title" :title="t(renaming ? 'file.rename' : 'file.move')" :icon="renaming ? 'edit' : 'folder'" :locked="busy" @close="open = false" />
       <div class="modal__body">
         <UiField v-if="renaming" :label="t('modal.file.name')" for="file-name" :hint="t('modal.file.nameHint')" :error="errors.name">
           <input id="file-name" v-model="name" class="input" :class="{ 'is-invalid': errors.name }" autocomplete="off" @focus="($event.target as HTMLInputElement).select()">
@@ -48,7 +48,7 @@ async function save() {
         </UiField>
       </div>
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn btn--ghost" :disabled="busy" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy">
           <UiLoader v-if="busy" size="sm" />
           {{ t(renaming ? 'file.rename' : 'file.move') }}

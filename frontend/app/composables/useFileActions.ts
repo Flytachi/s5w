@@ -3,8 +3,13 @@
 // `changed` is told which folders' lists went stale.
 import type { FileItem, ShareLink } from '~/types/panel'
 import type { FilesChange } from '~/types/ui'
+import type { Act } from '~/composables/useActing'
 
-export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change: FilesChange) => unknown) {
+export function useFileActions(
+  bucketId: Readonly<Ref<string>>,
+  changed: (change: FilesChange) => Promise<unknown>,
+  act: Act,
+) {
   const selected = ref<FileItem | null>(null)
   const viewerOpen = ref(false)
   const drawerOpen = ref(false)
@@ -12,6 +17,7 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
   const placeMode = ref<'rename' | 'move'>('rename')
   const linkOpen = ref(false)
   const linksVersion = ref(0)
+  const removing = ref(false)
   const uploadOpen = ref(false)
   const uploadFolder = ref('')
 
@@ -50,7 +56,7 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
     const from = selected.value?.folder ?? null
     selected.value = file
     toast.ok(tb('file.saved', { name: file.name }), file.folder ? esc(t('file.inFolder', { folder: file.folder })) : t('file.inRoot'))
-    changed({ folders: [from, file.folder] })
+    act(() => changed({ folders: [from, file.folder] }))
   }
 
   function onIssued(link: ShareLink) {
@@ -63,17 +69,23 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
   async function remove(file: FileItem) {
     const ok = await confirmDialog({ title: t('file.deleteTitle'), html: tb('file.deleteText', { name: file.name }) })
     if (!ok) return
-    if (!(await attempt(() => api.delete(`/buckets/${bucketId.value}/files/${file.id}`)))) return
-    if (selected.value?.id === file.id) {
-      drawerOpen.value = false
-      viewerOpen.value = false
-    }
-    toast.ok(tb('file.deleted', { name: file.name }))
-    refreshUsage()
-    changed({ folders: [file.folder] })
+    await act(async () => {
+      removing.value = true
+      const done = await attempt(() => api.delete(`/buckets/${bucketId.value}/files/${file.id}`))
+      removing.value = false
+      if (!done) return
+      if (selected.value?.id === file.id) {
+        drawerOpen.value = false
+        viewerOpen.value = false
+      }
+      refreshUsage()
+      await changed({ folders: [file.folder] })
+      toast.ok(tb('file.deleted', { name: file.name }))
+    })
   }
 
-  // The queue uploads one file after another: one reload once it has been quiet a moment.
+  // The queue uploads one file after another: one reload once it has been quiet a moment. It
+  // goes on behind other work, so the list is not held for it.
   const UPLOAD_QUIET_MS = 800
   let reloadTimer: ReturnType<typeof setTimeout> | undefined
   const landed = new Set<string | null>()
@@ -88,7 +100,7 @@ export function useFileActions(bucketId: Readonly<Ref<string>>, changed: (change
   onBeforeUnmount(() => clearTimeout(reloadTimer))
 
   return {
-    selected, viewerOpen, drawerOpen, placeOpen, placeMode, linkOpen, linksVersion, uploadOpen, uploadFolder,
+    selected, viewerOpen, drawerOpen, placeOpen, placeMode, linkOpen, linksVersion, removing, uploadOpen, uploadFolder,
     view, details, place, issueLink, copyLink, upload, remove, onPlaced, onIssued, onUploaded,
   }
 }

@@ -54,9 +54,9 @@ async function issue() {
 </script>
 
 <template>
-  <UiModal v-model:open="open" labelledby="modal-link-title">
+  <UiModal v-model:open="open" labelledby="modal-link-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="issue">
-      <UiModalHead id="modal-link-title" :title="t('file.tempLink')" icon="link" tone="temp" @close="open = false" />
+      <UiModalHead id="modal-link-title" :title="t('file.tempLink')" icon="link" tone="temp" :locked="busy" @close="open = false" />
       <div class="modal__body">
         <p class="modal__text break">{{ t('modal.link.forFile') }} <b>{{ file?.name }}</b></p>
         <div class="stack">
@@ -91,7 +91,7 @@ async function issue() {
         </div>
       </div>
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn btn--ghost" :disabled="busy" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy"><UiLoader v-if="busy" size="sm" />{{ t('modal.issue') }}</button>
       </footer>
     </form>

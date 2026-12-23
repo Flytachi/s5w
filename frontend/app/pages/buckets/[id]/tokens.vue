@@ -19,19 +19,8 @@ const { data, error, refresh } = useAsyncData(
 )
 // The page stands from the first frame; what waits is its figures and rows. The rows of the
 // previous question stay, pale, until the new ones come.
-const waiting = computed(() => acting.value > 0 || data.value?.key !== requestKey.value)
-
-// An action holds the rows until the list shows what it has done: its request and the
-// reload after it are one wait.
-const acting = ref(0)
-async function act(run: () => Promise<unknown>) {
-  acting.value++
-  try {
-    await run()
-  } finally {
-    acting.value--
-  }
-}
+const { acting, act } = useActing()
+const waiting = computed(() => acting.value || data.value?.key !== requestKey.value)
 const issueOpen = ref(false)
 const searching = computed(() => !!query.value.search)
 const sorts = computed(() => [

@@ -127,9 +127,9 @@ const choices = computed(() => [
 </script>
 
 <template>
-  <UiModal v-model:open="open" variant="modal--cache modal--full" labelledby="modal-cache-title">
+  <UiModal v-model:open="open" variant="modal--cache modal--full" labelledby="modal-cache-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="save">
-      <UiModalHead id="modal-cache-title" title="" icon="clock" @close="open = false">
+      <UiModalHead id="modal-cache-title" title="" icon="clock" :locked="busy" @close="open = false">
         <template #title>
           <h2 id="modal-cache-title" class="modal__title">
             {{ t('bucket.cachePolicy') }}
@@ -189,7 +189,7 @@ const choices = computed(() => [
       </div>
 
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn btn--ghost" :disabled="busy" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy"><UiLoader v-if="busy" size="sm" />{{ t('common.save') }}</button>
       </footer>
     </form>

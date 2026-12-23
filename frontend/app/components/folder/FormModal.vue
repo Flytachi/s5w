@@ -38,9 +38,9 @@ async function save() {
 </script>
 
 <template>
-  <UiModal v-model:open="open" labelledby="modal-folder-title">
+  <UiModal v-model:open="open" labelledby="modal-folder-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="save">
-      <UiModalHead id="modal-folder-title" :title="t(editing ? 'folder.editTitle' : 'files.newFolder')" icon="folder" tone="ok" @close="open = false" />
+      <UiModalHead id="modal-folder-title" :title="t(editing ? 'folder.editTitle' : 'files.newFolder')" icon="folder" tone="ok" :locked="busy" @close="open = false" />
       <div class="modal__body">
         <div class="stack">
           <UiField :label="t('modal.file.name')" for="folder-name" :hint="t('modal.folder.nameHint')" :error="errors.name">
@@ -57,7 +57,7 @@ async function save() {
         </div>
       </div>
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn btn--ghost" :disabled="busy" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy">
           <UiLoader v-if="busy" size="sm" />
           {{ t(editing ? 'common.save' : 'common.create') }}

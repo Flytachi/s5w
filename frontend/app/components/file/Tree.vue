@@ -34,6 +34,9 @@ const nodes = computed(() => props.folders.map((card, i) => ({
   branch: props.branches[card.folder.name] ?? null,
 })))
 
+// A folder unfolds once there is something to show: till then its row alone says it is loading.
+const unfolded = (branch: Branch | null) => branch !== null && (branch.files.length > 0 || branch.loading === null)
+
 const KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End', 'ArrowRight', 'ArrowLeft'])
 
 function onKeydown(event: KeyboardEvent) {
@@ -81,7 +84,8 @@ function onKeydown(event: KeyboardEvent) {
         :data-folder="node.name"
         :data-aim="node.aim"
         :aria-expanded="node.branch !== null"
-        :aria-controls="node.branch ? node.id : undefined"
+        :aria-busy="node.branch?.loading === 'list'"
+        :aria-controls="unfolded(node.branch) ? node.id : undefined"
         @click="$event.detail < 2 && emit('toggle', node.name)"
         @dblclick="emit('enter', node.name)"
       >
@@ -89,12 +93,13 @@ function onKeydown(event: KeyboardEvent) {
         <span class="ftype ftype--sm ftype--folder"><UiIcon name="folder" /></span>
         <span class="fileline__body">
           <span class="fileline__name" :title="node.name">{{ node.name }}</span>
+          <UiLoader v-if="node.branch?.loading === 'list'" size="sm" />
         </span>
         <FolderMarks :folder="node.card.folder" />
         <span class="frow__when text-muted">{{ node.count }}</span>
       </button>
 
-      <ul v-if="node.branch" :id="node.id" class="ftree__branch" role="list">
+      <ul v-if="node.branch && unfolded(node.branch)" :id="node.id" class="ftree__branch" :class="{ 'is-held': node.branch.loading === 'list' }" role="list">
         <li v-for="file in node.branch.files" :key="file.id">
           <FileRow
             :file="file" :parent="node.name"
@@ -102,15 +107,17 @@ function onKeydown(event: KeyboardEvent) {
             @open="emit('open', $event)"
           />
         </li>
-        <li v-if="node.branch.loading" class="ftree__note"><UiLoader /></li>
-        <li v-else-if="node.branch.error" class="ftree__note text-warn">
+        <li v-if="node.branch.error" class="ftree__note text-warn">
           <span>{{ node.branch.error }}</span>
           <button type="button" class="btn btn--ghost btn--sm" @click="emit('retry', node.name)">{{ t('files.retry') }}</button>
         </li>
         <li v-else-if="node.branch.files.length === 0" class="ftree__note">{{ t('files.emptyFolder') }}</li>
-        <li v-if="node.branch.meta?.next && !node.branch.loading">
-          <button type="button" class="btn btn--ghost btn--sm ftree__more" @click="emit('more', node.name)">
-            <UiIcon name="chevron-down" size="sm" />
+        <li v-if="node.branch.meta?.next">
+          <button
+            type="button" class="btn btn--ghost btn--sm ftree__more" :class="{ 'is-busy': node.branch.loading === 'more' }"
+            :disabled="node.branch.loading === 'more'" @click="emit('more', node.name)"
+          >
+            <UiLoader v-if="node.branch.loading === 'more'" size="sm" /><UiIcon v-else name="chevron-down" size="sm" />
             <span>{{ t('files.more', { n: num(node.branch.meta.total - node.branch.files.length) }) }}</span>
           </button>
         </li>

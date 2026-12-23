@@ -83,7 +83,9 @@ async function loadMore() {
 
 // The list on the screen does not answer the question asked: there is none yet, or it is the
 // previous place's. The manager itself stands from the first frame, at its full size.
-const waiting = computed(() => data.value?.key !== requestKey.value)
+const stale = computed(() => data.value?.key !== requestKey.value)
+const { acting, act } = useActing()
+const waiting = computed(() => stale.value || acting.value)
 
 const cards = computed(() => data.value?.folders ?? [])
 const card = computed(() => {
@@ -92,7 +94,7 @@ const card = computed(() => {
 })
 // A folder's card knows its count before its files come.
 const count = computed(() => {
-  if (!waiting.value) return data.value?.meta.total ?? null
+  if (!stale.value) return data.value?.meta.total ?? null
   return searching.value ? null : card.value?.files ?? null
 })
 // Folders head the first page of the root and of a search in the whole bucket; the pages
@@ -127,13 +129,12 @@ async function changed({ folders = [], renamed }: FilesChange = {}) {
     await go(renamed.to === null ? { kind: 'root' } : { kind: 'folder', name: renamed.to })
     return
   }
-  reload(folders)
   keep = data.value?.data.length ?? 0
-  await refresh()
+  await Promise.all([reload(folders, true), refresh()])
 }
 
-const folders = reactive(useFolderActions(id, bucket, changed))
-const files = reactive(useFileActions(id, changed))
+const folders = reactive(useFolderActions(id, bucket, changed, act))
+const files = reactive(useFileActions(id, changed, act))
 const activeFile = computed(() => (files.viewerOpen || files.drawerOpen ? files.selected?.id ?? null : null))
 // The viewer's arrows walk the list its file is in: the page, or an open folder's branch.
 const neighbours = computed(() => {
@@ -387,13 +388,13 @@ watch(menuOpen, (value) => {
   </section>
 
   <FolderFormModal v-model:open="folders.formOpen" :bucket-id="id" :folder="folders.editing" @created="folders.onCreated" @updated="folders.onUpdated" />
-  <CachePolicyModal v-model:open="folders.cacheOpen" :target="folders.cacheTarget" @saved="changed()" />
+  <CachePolicyModal v-model:open="folders.cacheOpen" :target="folders.cacheTarget" @saved="act(() => changed())" />
   <FileViewer
     v-model:open="files.viewerOpen" :bucket-id="id" :file="files.selected" :list="neighbours"
     @show="files.view" @details="files.details"
   />
   <FileDrawer
-    v-model:open="files.drawerOpen" :bucket-id="id" :file="files.selected" :links-version="files.linksVersion"
+    v-model:open="files.drawerOpen" :bucket-id="id" :file="files.selected" :links-version="files.linksVersion" :removing="files.removing"
     @view="files.view" @rename="files.place($event, 'rename')" @move="files.place($event, 'move')" @link="files.issueLink" @remove="files.remove"
   />
   <FilePlaceModal v-model:open="files.placeOpen" :bucket-id="id" :file="files.selected" :mode="files.placeMode" :folders="cards" @saved="files.onPlaced" />

@@ -866,6 +866,7 @@
    быстрый ответ сменяет их без мигания. Загрузчик держится в видимой части длинного списка. */
 .panel__tools { transition: opacity 0.2s ease; }
 .is-idle { opacity: 0.45; }
+.is-held { opacity: 0.35; pointer-events: none; transition: opacity 0.2s ease 0.15s; }
 .panel.is-waiting :is(tbody, .empty, .pagination) { opacity: 0.35; pointer-events: none; transition: opacity 0.2s ease 0.15s; }
 .panel__wait { position: absolute; inset: 9rem 0 1rem; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
 .panel__wait .loader { position: sticky; top: 58vh; }
