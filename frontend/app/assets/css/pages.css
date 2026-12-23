@@ -56,6 +56,7 @@
 .usage__line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.625rem; }
 .main .card--brand .usage--lead .usage__value { font-size: 2.25rem; }
 .usage__for { color: rgba(255, 255, 255, 0.78); }
+.dashtop .card--brand .quota__meta { flex-wrap: wrap; row-gap: 0.125rem; }
 .tone--link .icon:last-child { width: 0.875rem; height: 0.875rem; }
 .card--brand .tone--link:hover { background: rgba(255, 255, 255, 0.28); }
 
