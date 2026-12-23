@@ -11,7 +11,7 @@ const { data, error, refresh } = useAsyncData(() => `overview-${id.value}`, () =
 const { data: contents, error: contentsError, refresh: recount } = useAsyncData(() => `contents-${id.value}`, () => api.get<Contents>(`/panel/buckets/${id.value}/contents`), { watch: [id] })
 const listed = useBucketHeader()
 const { acting, act } = useActing()
-const actions = useBucketActions(() => act(refresh))
+const actions = useBucketActions(refresh, act)
 const { copied: idCopied, copy: copyId } = useCopyFeedback()
 
 // The page stands from the first frame. The sidebar knows the bucket already, so on the way

@@ -41,9 +41,9 @@ async function save() {
 </script>
 
 <template>
-  <UiModal v-model:open="open" labelledby="modal-bucket-title">
+  <UiModal v-model:open="open" labelledby="modal-bucket-title" :locked="busy">
     <form class="modal__inner" @submit.prevent="save">
-      <UiModalHead id="modal-bucket-title" :title="t(editing ? 'bucket.editTitle' : 'buckets.new')" icon="database" @close="open = false" />
+      <UiModalHead id="modal-bucket-title" :title="t(editing ? 'bucket.editTitle' : 'buckets.new')" icon="database" :locked="busy" @close="open = false" />
       <div class="modal__body">
         <p v-if="!editing" class="modal__text">{{ t('modal.bucket.noteA') }} <b>{{ t('status.ACTIVE') }}</b> {{ t('modal.bucket.noteB') }}</p>
         <div class="stack">
@@ -62,7 +62,7 @@ async function save() {
         </div>
       </div>
       <footer class="modal__footer">
-        <button type="button" class="btn btn--ghost" @click="open = false">{{ t('common.cancel') }}</button>
+        <button type="button" class="btn btn--ghost" :disabled="busy" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="btn btn--primary" :class="{ 'is-busy': busy }" :disabled="busy">
           <UiLoader v-if="busy" size="sm" />
           {{ t(editing ? 'common.save' : 'common.create') }}

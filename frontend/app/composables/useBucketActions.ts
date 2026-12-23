@@ -1,9 +1,11 @@
 // Create, edit, cache policy and delete of a bucket — shared by the list and the
-// bucket's own pages. `changed` is called whenever what is shown may be stale.
+// bucket's own pages. `changed` is called whenever what is shown may be stale; `act` holds the
+// list while the viewer's own action goes on, not when the background work is over.
 import type { Bucket } from '~/types/panel'
 import type { CacheTarget, Visibility } from '~/types/ui'
+import type { Act } from './useActing'
 
-export function useBucketActions(changed: () => unknown) {
+export function useBucketActions(changed: () => Promise<unknown>, act: Act) {
   const { refresh } = useBuckets()
   const formOpen = ref(false)
   const editing = ref<Bucket | null>(null)
@@ -18,7 +20,7 @@ export function useBucketActions(changed: () => unknown) {
   /** One bucket's settings changed: the sidebar asks for that one, not for all of them. */
   const reloadOne = (id: string) => {
     refreshUsage(id)
-    return changed()
+    return act(changed)
   }
 
   function create() {
@@ -42,7 +44,7 @@ export function useBucketActions(changed: () => unknown) {
 
   async function onCreated(bucket: Bucket) {
     toast.info(tb('bucket.creating', { name: bucket.name }), t('bucket.creatingNote'))
-    await reload()
+    await act(reload)
     // A 202: the row exists, the directory not yet. Asked until the provisioner reports
     // ACTIVE — its actual work, not an animation.
     watchBucket(bucket.id, (status) => {
@@ -66,9 +68,14 @@ export function useBucketActions(changed: () => unknown) {
   async function remove(bucket: Bucket, after?: () => unknown) {
     const ok = await confirmDialog({ title: t('bucket.deleteTitle'), html: tb('bucket.deleteText', { name: bucket.name }) })
     if (!ok) return
-    if (!(await attempt(() => api.delete(`/buckets/${bucket.id}`)))) return
-    toast.info(tb('bucket.deleting', { name: bucket.name }), t('bucket.deletingNote'))
-    await (after ? after() : reload())
+    let sent = false
+    await act(async () => {
+      sent = await attempt(() => api.delete(`/buckets/${bucket.id}`))
+      if (!sent) return
+      toast.info(tb('bucket.deleting', { name: bucket.name }), t('bucket.deletingNote'))
+      await (after ? after() : reload())
+    })
+    if (!sent) return
     watchBucket(bucket.id, (status) => {
       if (status !== 'GONE') return false
       toast.ok(tb('bucket.deleted', { name: bucket.name }))

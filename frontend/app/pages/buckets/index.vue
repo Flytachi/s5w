@@ -5,12 +5,20 @@ const { t, plural, num, bytes } = useLang()
 usePageHeader(() => ({ titleKey: 'page.buckets.title' }))
 
 const { query, set } = useListQuery({ page: 1, limit: 15, search: null, sort: 'created', dir: 'desc' })
+const requestKey = computed(() => JSON.stringify(query.value))
 const { data, refresh, error } = useAsyncData(
   'buckets',
-  () => api.get<CountedPage<BucketCard, BucketCounts>>('/panel/buckets', query.value),
-  { watch: [query] },
+  async () => {
+    const key = requestKey.value
+    return { ...(await api.get<CountedPage<BucketCard, BucketCounts>>('/panel/buckets', query.value)), key }
+  },
+  { watch: [requestKey] },
 )
-const actions = useBucketActions(() => refresh())
+// The page stands from the first frame; what waits is its figures and rows. The rows of the
+// previous question stay, pale, until the new ones come.
+const { acting, act } = useActing()
+const waiting = computed(() => acting.value || data.value?.key !== requestKey.value)
+const actions = useBucketActions(refresh, act)
 
 const searching = computed(() => !!query.value.search)
 const sorts = computed(() => [
@@ -29,52 +37,30 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
     <div class="alert__body"><div class="alert__text">{{ error.message }}</div></div>
   </div>
 
-  <template v-else-if="data">
+  <template v-else>
     <div class="grid grid--4 metrics-row mb-3">
-      <div class="card stat stat--ok">
-        <span class="stat__icon"><UiIcon name="database" /></span>
-        <span class="stat__value" :class="{ 'is-zero': data.counts.active === 0 }">{{ num(data.counts.active) }}</span>
-        <span class="stat__body">
-          <span class="stat__label">{{ t('buckets.stat.active') }}</span>
-          <span class="stat__note">{{ t('common.total') }} {{ num(data.counts.total) }}</span>
-        </span>
-      </div>
-      <div class="card stat stat--brand">
-        <span class="stat__icon"><UiIcon name="layers" /></span>
-        <span class="stat__value">{{ bytes(data.counts.used) }}</span>
-        <span class="stat__body">
-          <span class="stat__label">{{ t('buckets.stat.used') }}</span>
-          <span class="stat__note">{{ t('quota.of') }} {{ bytes(data.counts.quota) }}</span>
-        </span>
-      </div>
-      <div class="card stat stat--warn">
-        <span class="stat__icon"><UiIcon name="alert-triangle" /></span>
-        <span class="stat__value" :class="{ 'is-zero': data.counts.full === 0 }">{{ num(data.counts.full) }}</span>
-        <span class="stat__body">
-          <span class="stat__label">{{ t('buckets.stat.full') }}</span>
-          <span class="stat__note">{{ t('buckets.stat.fullNote') }}</span>
-        </span>
-      </div>
-      <div class="card stat stat--mute">
-        <span class="stat__icon"><UiIcon name="clock" /></span>
-        <span class="stat__value" :class="{ 'is-zero': data.counts.pending === 0 }">{{ num(data.counts.pending) }}</span>
-        <span class="stat__body">
-          <span class="stat__label">{{ t('buckets.stat.pending') }}</span>
-          <span class="stat__note">{{ t('buckets.stat.pendingNote') }}</span>
-        </span>
-      </div>
+      <UiStat
+        icon="database" tone="ok" :value="data?.counts.active" :label="t('buckets.stat.active')"
+        :note="`${t('common.total')} ${data ? num(data.counts.total) : '…'}`"
+      />
+      <UiStat
+        icon="layers" tone="brand" :value="data?.counts.used" :format="bytes" :label="t('buckets.stat.used')"
+        :note="`${t('quota.of')} ${data ? bytes(data.counts.quota) : '…'}`"
+      />
+      <UiStat icon="alert-triangle" tone="warn" :value="data?.counts.full" :label="t('buckets.stat.full')" :note="t('buckets.stat.fullNote')" />
+      <UiStat icon="clock" tone="mute" :value="data?.counts.pending" :label="t('buckets.stat.pending')" :note="t('buckets.stat.pendingNote')" />
     </div>
 
-    <div class="card panel panel--buckets">
+    <div class="card panel panel--buckets panel--fill" :class="{ 'is-waiting': waiting }" :aria-busy="waiting">
       <div class="card__header">
         <div>
           <h2 class="card__title">{{ t('page.buckets.title') }}</h2>
           <div class="card__subtitle">
-            {{ plural('buckets.count', data.meta.total) }} {{ t(searching ? 'buckets.inSearch' : 'buckets.inStorage') }}
+            {{ data ? plural('buckets.count', data.meta.total) : '…' }} {{ t(searching ? 'buckets.inSearch' : 'buckets.inStorage') }}
           </div>
         </div>
         <div class="card__spacer" />
-        <div class="panel__tools">
+        <div class="panel__tools" :class="{ 'is-idle': !data }" :inert="!data">
           <UiSearch :value="query.search" :placeholder="t('buckets.searchPlaceholder')" @search="set({ search: $event, page: 1 })" />
           <UiSortMenu menu-class="only-cards" :options="sorts" :sort="query.sort" :dir="query.dir" @change="set($event)" />
           <button type="button" class="btn btn--primary btn--sm" :aria-label="t('buckets.new')" @click="actions.create()">
@@ -84,7 +70,7 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
       </div>
 
       <div class="panel__scroll">
-        <table class="table table--cards">
+        <table v-if="data" class="table table--cards">
           <thead>
             <tr>
               <UiSortTh field="name" :label="t('table.bucket')" :sort="query.sort" :dir="query.dir" @change="set($event)" />
@@ -148,7 +134,7 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
         </table>
       </div>
 
-      <div v-if="data.data.length === 0" class="empty">
+      <div v-if="data?.data.length === 0" class="empty">
         <UiIcon name="database" />
         <template v-if="searching">
           <div class="empty__title">{{ t('empty.nothing') }}</div>
@@ -160,11 +146,10 @@ const percent = (card: BucketCard) => percentOf(card.bucket.bytes.used, card.buc
         </template>
       </div>
 
-      <UiPagination :meta="data.meta" />
+      <UiPagination v-if="data" :meta="data.meta" />
+      <div v-if="waiting" class="panel__wait"><UiLoader size="xl" /></div>
     </div>
   </template>
-
-  <div v-else class="card loading"><UiLoader size="xl" /></div>
 
   <BucketFormModal v-model:open="actions.formOpen.value" :bucket="actions.editing.value" @created="actions.onCreated" @updated="actions.onUpdated" />
   <CachePolicyModal v-model:open="actions.cacheOpen.value" :target="actions.cacheTarget.value" @saved="actions.onCached" />
