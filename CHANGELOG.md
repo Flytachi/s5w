@@ -10,6 +10,11 @@ data, tokens and issued links are kept. Notes marked **⚠ Upgrade** need attent
 
 ## [Unreleased]
 
+### Fixed
+
+- **A dark rectangle around the panel's header** no longer shows when a page is scrolled on a
+  desktop: what hides the page behind the header is now painted as the background itself.
+
 ## [2.2.0] — 2026-12-24
 
 Large buckets and a calmer panel. The client API, delivery and the settings are as they were.

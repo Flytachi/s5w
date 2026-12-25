@@ -405,25 +405,22 @@ html { scroll-padding-top: calc(var(--topbar-h) + 1rem + env(safe-area-inset-top
     box-shadow: var(--shadow-sm);
   }
 
-  /* От верха окна до низа карточки и на всю колонку: страница проезжает под ней
-     размытой, в тон фона, а не мелькает в щели над карточкой и у скруглённых углов;
-     ниже карточки пелена тает. Отдельный слой, а не псевдоэлемент шапки: у липкой
-     шапки свой контекст наложения, и Safari размывал бы в нём пустоту — сквозь щель
-     были видны тёмные карточки. Тон плотный (88%): и там, где размытия нет вовсе,
-     сквозь пелену проступает лишь светлая дымка. Пока страница стоит, пелены нет. */
+  /* От верха окна до низа карточки и на всю колонку: страница уходит под неё, а не
+     мелькает в щели над карточкой и у скруглённых углов; ниже карточки пелена тает.
+     Это тот же фон окна, того же размера, что у body::before, лишь срезанный маской:
+     оттенки совпадают в каждой точке, и границ у пелены не видно. Слева она проступает
+     в зазоре у сайдбара, не срезая его тень. Пока страница стоит, пелены нет. */
   .topbar-veil {
+    --veil: 5.25rem;
     display: block;
     position: fixed;
-    top: 0;
-    left: var(--sidebar-w);
-    right: 0;
-    height: 6.5rem;
+    inset: 0;
     z-index: var(--z-sticky);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    -webkit-backdrop-filter: blur(1rem);
-    backdrop-filter: blur(1rem);
-    -webkit-mask-image: linear-gradient(to bottom, #000 5.25rem, transparent);
-    mask-image: linear-gradient(to bottom, #000 5.25rem, transparent);
+    background: var(--page-bg);
+    mask:
+      linear-gradient(to bottom, #000 var(--veil), transparent calc(var(--veil) + 1.25rem)),
+      linear-gradient(to right, transparent var(--sidebar-w), #000 calc(var(--sidebar-w) + 1.25rem));
+    mask-composite: intersect;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;

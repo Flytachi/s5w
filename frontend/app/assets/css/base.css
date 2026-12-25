@@ -48,6 +48,12 @@
   --gray-1: #f4f6fa;
   --white: #ffffff;
   --bg: #dfe6f2;
+  /* Фон окна целиком: им же рисуется пелена за шапкой (shell.css). */
+  --page-bg:
+    radial-gradient(1200px 43.75rem at 10% -12%, rgba(59, 91, 219, 0.30), transparent 60%),
+    radial-gradient(900px 38.75rem at 94% 4%, rgba(112, 72, 232, 0.22), transparent 60%),
+    radial-gradient(1000px 48.75rem at 62% 112%, rgba(12, 166, 120, 0.18), transparent 62%),
+    linear-gradient(160deg, #eff3fa 0%, #dde5f2 46%, #d5dcee 100%);
 
   /* бренд */
   --brand: #3b5bdb;
@@ -155,6 +161,11 @@
   --gray-1: #1b2740;
   --white: #162033;
   --bg: #0a1020;
+  --page-bg:
+    radial-gradient(1200px 43.75rem at 10% -12%, rgba(59, 91, 219, 0.30), transparent 60%),
+    radial-gradient(900px 38.75rem at 94% 4%, rgba(112, 72, 232, 0.22), transparent 60%),
+    radial-gradient(1000px 48.75rem at 62% 112%, rgba(12, 166, 120, 0.14), transparent 62%),
+    linear-gradient(160deg, #0d1424 0%, #0a1020 50%, #0b1526 100%);
 
   --brand: #6f8bff;
   --brand-600: #8ba2ff;
@@ -212,19 +223,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(1200px 43.75rem at 10% -12%, rgba(59, 91, 219, 0.30), transparent 60%),
-    radial-gradient(900px 38.75rem at 94% 4%, rgba(112, 72, 232, 0.22), transparent 60%),
-    radial-gradient(1000px 48.75rem at 62% 112%, rgba(12, 166, 120, 0.18), transparent 62%),
-    linear-gradient(160deg, #eff3fa 0%, #dde5f2 46%, #d5dcee 100%);
-}
-
-:root[data-theme="dark"] body::before {
-  background:
-    radial-gradient(1200px 43.75rem at 10% -12%, rgba(59, 91, 219, 0.30), transparent 60%),
-    radial-gradient(900px 38.75rem at 94% 4%, rgba(112, 72, 232, 0.22), transparent 60%),
-    radial-gradient(1000px 48.75rem at 62% 112%, rgba(12, 166, 120, 0.14), transparent 62%),
-    linear-gradient(160deg, #0d1424 0%, #0a1020 50%, #0b1526 100%);
+  background: var(--page-bg);
 }
 
 /* Открытая модалка или боковое меню: страница под ними не прокручивается. */

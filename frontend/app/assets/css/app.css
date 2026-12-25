@@ -204,11 +204,7 @@ button.nav-item { width: 100%; border: 0; background: none; font: inherit; text-
     .topbar__title { font-size: 1.4375rem; }
     .topbar__tz, .topbar__uploads { height: 2.125rem; }
     .topbar__notice { width: 2.125rem; height: 2.125rem; }
-    .topbar-veil {
-      height: 6.125rem;
-      -webkit-mask-image: linear-gradient(to bottom, #000 4.875rem, transparent);
-      mask-image: linear-gradient(to bottom, #000 4.875rem, transparent);
-    }
+    .topbar-veil { --veil: 4.875rem; }
   }
 }
 
